@@ -1,0 +1,3476 @@
+<!DOCTYPE html>
+<html lang="uk"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjkwOTc2OTU0MjE2MzU2Nzg0NyIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzM3ZmM0N2Q0MjcwNDU1ZDVfZGlmZmVyZW50aWFsLWVxdWF0aW9ucy1jb3Vyc2UuaHRtbC05MDgifSwiZXhwIjoxNzk1NzEyNjEyLCJpYXQiOjE3OTU3MDkwMTIsImFsZyI6IlJTMjU2In0.QzUqmVGu4woGmSH6qy0INZqovmHlAjhgr6IDAQ5is5KOqfI4TvSHbiBbYqbMEycCZb1C5NyAMkahPExFAawQu_Jr0HoKviZXaB1KFytnal0xppa_Y9fosmL2fe9OGKZNhwCQIvV2kKcEXHhO2BHPgfMq3-pYgpbFa_d58ESCx0MDNrGprEJT2dV7f82-VYTsmbYuz6AhPIz1Zv-TCTlTMGP2QbG8XK0LMkMCtKvRfcvVdhhU5gsYC_LNfp23itKiAH6tW-40OP_1ttFAIl0YhhPMCYeB-2iV0TPDiRh_x6vYBh73Rr3Gji89AA-jazg6jEEnFmyBvN5pQW_4BBhhuQ","c_37fc47d4270455d5_differential-equations-course.html-908")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function(){'use strict';var k=typeof Object.defineProperties=="function"?Object.defineProperty:function(a,b,d){if(a==Array.prototype||a==Object.prototype)return a;a[b]=d.value;return a};function m(a){a=["object"==typeof globalThis&&globalThis,a,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var b=0;b<a.length;++b){var d=a[b];if(d&&d.Math==Math)return d}throw Error("Cannot find global object");}var q=m(this);
+function r(a,b){if(b)a:{var d=q;a=a.split(".");for(var c=0;c<a.length-1;c++){var e=a[c];if(!(e in d))break a;d=d[e]}a=a[a.length-1];c=d[a];b=b(c);b!=c&&b!=null&&k(d,a,{configurable:!0,writable:!0,value:b})}}function t(a){function b(c){return a.next(c)}function d(c){return a.throw(c)}return new Promise(function(c,e){function f(g){g.done?c(g.value):Promise.resolve(g.value).then(b,d).then(f,e)}f(a.next())})}function u(a){return t(a())}
+r("Object.values",function(a){return a?a:function(b){var d=[],c;for(c in b)Object.prototype.hasOwnProperty.call(b,c)&&d.push(b[c]);return d}});r("Array.prototype.includes",function(a){return a?a:function(b,d){var c=this;c instanceof String&&(c=String(c));var e=c.length;d=d||0;for(d<0&&(d=Math.max(d+e,0));d<e;d++){var f=c[d];if(f===b||Object.is(f,b))return!0}return!1}});/*
+
+ MIT License
+
+ Copyright (c) 2017-2023 W.Y.
+
+ Permission is hereby granted, free of charge, to any person obtaining a copy
+ of this software and associated documentation files (the "Software"), to deal
+ in the Software without restriction, including without limitation the rights
+ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ copies of the Software, and to permit persons to whom the Software is
+ furnished to do so, subject to the following conditions:
+
+ The above copyright notice and this permission notice shall be included in
+ all copies or substantial portions of the Software.
+
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+*/
+function v(a,b){var d=a.style;b.backgroundColor&&(d.backgroundColor=b.backgroundColor);b.width&&(d.width=`${b.width}px`);b.height&&(d.height=`${b.height}px`);var c=b.style;c!=null&&Object.keys(c).forEach(e=>{d[e]=c[e]})};var aa=(()=>{var a=0;return()=>{a+=1;return`u${`0000${(Math.random()*1679616<<0).toString(36)}`.slice(-4)}${a}`}})();function w(a){var b=[];for(let d=0,c=a.length;d<c;d++)b.push(a[d]);return b}let y=null;function z(a={}){return y?y:a.u?y=a.u:y=w(window.getComputedStyle(document.documentElement))}function A(a,b){return(a=(a.ownerDocument.defaultView||window).getComputedStyle(a).getPropertyValue(b))?parseFloat(a.replace("px","")):0}
+function B(a,b={}){var d;if(!(d=b.width)){d=A(a,"border-left-width");var c=A(a,"border-right-width");d=a.clientWidth+d+c}(b=b.height)||(b=A(a,"border-top-width"),c=A(a,"border-bottom-width"),b=a.clientHeight+b+c);return{width:d,height:b}}function C(a){return new Promise((b,d)=>{var c=new Image;c.onload=()=>{c.decode().then(()=>{requestAnimationFrame(()=>b(c))})};c.onerror=d;c.crossOrigin="anonymous";c.decoding="async";c.src=a})}
+function ba(a){return u(function*(){return Promise.resolve().then(()=>(new XMLSerializer).serializeToString(a)).then(encodeURIComponent).then(b=>`data:image/svg+xml;charset=utf-8,${b}`)})}
+function ca(a,b,d){return u(function*(){var c=document.createElementNS("http://www.w3.org/2000/svg","svg"),e=document.createElementNS("http://www.w3.org/2000/svg","foreignObject");c.setAttribute("width",`${b}`);c.setAttribute("height",`${d}`);c.setAttribute("viewBox",`0 0 ${b} ${d}`);e.setAttribute("width","100%");e.setAttribute("height","100%");e.setAttribute("x","0");e.setAttribute("y","0");e.setAttribute("externalResourcesRequired","true");c.appendChild(e);e.appendChild(a);return ba(c)})}
+var D=(a,b)=>{if(a instanceof b)return!0;a=Object.getPrototypeOf(a);return a===null?!1:a.constructor.name===b.name||D(a,b)};function da(a,b){return z(b).map(d=>{var c=a.getPropertyValue(d),e=a.getPropertyPriority(d);return`${d}: ${c}${e?" !important":""};`}).join(" ")}
+function E(a,b,d,c){a=window.getComputedStyle(a,d);var e=a.getPropertyValue("content");if(e!==""&&e!=="none"){var f=aa();try{b.className=`${b.className} ${f}`}catch(h){return}e=document.createElement("style");var g=e.appendChild;d=`.${f}:${d}`;a.cssText?(c=a.getPropertyValue("content"),c=`${a.cssText} content: '${c.replace(/'|"/g,"")}';`):c=da(a,c);g.call(e,document.createTextNode(`${d}{${c}}`));b.appendChild(e)}};function F(a){return a.search(/^(data:)/)!==-1}function G(a,b,d){return u(function*(){var c=yield fetch(a,b);if(c.status===404)throw Error(`Resource "${c.url}" not found`);var e=yield c.blob();return new Promise((f,g)=>{var h=new FileReader;h.onerror=g;h.onloadend=()=>{try{f(d({v:c,result:h.result}))}catch(l){g(l)}};h.readAsDataURL(e)})})}const H={};function ea(a,b,d){var c=a.replace(/\?.*/,"");d&&(c=a);/ttf|otf|eot|woff2?/i.test(c)&&(c=c.replace(/.*\//,""));return b?`[${b}]${c}`:c}
+function I(a,b,d){return u(function*(){var c=ea(a,b,d.F);if(H[c]!=null)return H[c];d.B&&(a+=(/\?/.test(a)?"&":"?")+(new Date).getTime());try{let f=yield G(a,d.l,({v:g,result:h})=>{b||(b=g.headers.get("Content-Type")||"");return h.split(/,/)[1]});var e=`data:${b};base64,${f}`}catch(f){e=d.o||""}return H[c]=e})};const J={R:"application/font-woff",S:"application/font-woff",O:"application/font-truetype",C:"application/vnd.ms-fontobject",J:"image/png",H:"image/jpeg",G:"image/jpeg",D:"image/gif",N:"image/tiff",M:"image/svg+xml",P:"image/webp"};function K(a){return(a=/\.([^./]*?)$/g.exec(a))?a[1]:""};function fa(a){return u(function*(){var b=a.toDataURL();return b==="data:,"?a.cloneNode(!1):C(b)})}function ha(a,b){return u(function*(){if(a.currentSrc){var d=document.createElement("canvas");let c=d.getContext("2d");d.width=a.clientWidth;d.height=a.clientHeight;c==null||c.drawImage(a,0,0,d.width,d.height);d=d.toDataURL();return C(d)}d=a.poster;d=yield I(d,J[K(d).toLowerCase()]||"",b);return C(d)})}
+function ia(a,b){return u(function*(){try{let d;if(a==null?0:(d=a.contentDocument)==null?0:d.body)return yield L(a.contentDocument.body,b,!0)}catch(d){}return a.cloneNode(!1)})}function ja(a,b){return u(function*(){return D(a,HTMLCanvasElement)?fa(a):D(a,HTMLVideoElement)?ha(a,b):D(a,HTMLIFrameElement)?ia(a,b):a.cloneNode(a.tagName!=null&&a.tagName.toUpperCase()==="SVG")})}
+function ka(a,b,d){return u(function*(){if(b.tagName!=null&&b.tagName.toUpperCase()==="SVG")return b;var c=[];if(a.tagName!=null&&a.tagName.toUpperCase()==="SLOT"&&a.assignedNodes)c=w(a.assignedNodes());else{let e;if(D(a,HTMLIFrameElement)&&((e=a.contentDocument)==null?0:e.body))c=w(a.contentDocument.body.childNodes);else{let f;c=w(((f=a.shadowRoot)!=null?f:a).childNodes)}}if(c.length===0||D(a,HTMLVideoElement))return b;yield c.reduce((e,f)=>e.then(()=>L(f,d)).then(g=>{g&&b.appendChild(g)}),Promise.resolve());
+return b})}function la(a,b,d){var c=b.style;if(c){var e=window.getComputedStyle(a);e.cssText?(c.cssText=e.cssText,c.transformOrigin=e.transformOrigin):z(d).forEach(f=>{var g=e.getPropertyValue(f);f==="font-size"&&g.endsWith("px")&&(g=`${Math.floor(parseFloat(g.substring(0,g.length-2)))-.1}px`);D(a,HTMLIFrameElement)&&f==="display"&&g==="inline"&&(g="block");f==="d"&&b.getAttribute("d")&&(g=`path(${b.getAttribute("d")})`);c.setProperty(f,g,e.getPropertyPriority(f))})}}
+function ma(a,b){D(a,HTMLSelectElement)&&(b=Array.from(b.children).find(d=>a.value===d.getAttribute("value")))&&b.setAttribute("selected","")}
+function na(a,b){return u(function*(){var d=a.querySelectorAll?a.querySelectorAll("use"):[];if(d.length===0)return a;var c={};for(var e=0;e<d.length;e++){var f=d[e].getAttribute("xlink:href");if(f){let g=document.querySelector(f);a.querySelector(f)||!g||c[f]||(c[f]=yield L(g,b,!0))}}d=Object.values(c);if(d.length){c=document.createElementNS("http://www.w3.org/1999/xhtml","svg");c.setAttribute("xmlns","http://www.w3.org/1999/xhtml");c.style.position="absolute";c.style.width="0";c.style.height="0";
+c.style.overflow="hidden";c.style.display="none";e=document.createElementNS("http://www.w3.org/1999/xhtml","defs");c.appendChild(e);for(f=0;f<d.length;f++)e.appendChild(d[f]);a.appendChild(c)}return a})}
+function L(a,b,d){return u(function*(){return d||!b.filter||b.filter(a)?Promise.resolve(a).then(c=>ja(c,b)).then(c=>ka(a,c,b)).then(c=>{D(c,Element)&&(la(a,c,b),E(a,c,":before",b),E(a,c,":after",b),D(a,HTMLTextAreaElement)&&(c.textContent=a.value),D(a,HTMLInputElement)&&c.setAttribute("value",a.value),ma(a,c));return c}).then(c=>na(c,b)):null})};const M=/url\((['"]?)([^'"]+?)\1\)/g,oa=/url\([^)]+\)\s*format\((["']?)([^"']+)\1\)/g,pa=/src:\s*(?:url\([^)]+\)\s*format\([^)]+\)[,;]\s*)+/g;function qa(a){var b=[];a.replace(M,(d,c,e)=>{b.push(e);return d});return b.filter(d=>!F(d))}
+function ra(a,b,d,c){return u(function*(){try{let e=d?(new URL(b,d||void 0)).toString():b,f;f=yield I(e,J[K(b).toLowerCase()]||"",c);return a.replace(new RegExp(`(url\\(['"]?)(${b.replace(/([.*+?^${}()|\[\]\/\\])/g,"\\$1")})(['"]?\\))`,"g"),`$1${f}$3`)}catch(e){}return a})}function sa(a,{K:b}){return b?a.replace(pa,d=>{for(;;){let [c,,e]=oa.exec(d)||[];if(!e)return"";if(e===b)return`src: ${c};`}}):a}
+function N(a,b,d){return u(function*(){if(a.search(M)===-1)return a;var c=sa(a,d);return qa(c).reduce((e,f)=>e.then(g=>ra(g,f,b,d)),Promise.resolve(c))})};function O(a,b,d){return u(function*(){var c,e=(c=b.style)==null?void 0:c.getPropertyValue(a);return e?(c=yield N(e,null,d),b.style.setProperty(a,c,b.style.getPropertyPriority(a)),!0):!1})}function ta(a,b){return u(function*(){(yield O("background",a,b))||(yield O("background-image",a,b));(yield O("mask",a,b))||(yield O("-webkit-mask",a,b))||(yield O("mask-image",a,b))||(yield O("-webkit-mask-image",a,b))})}
+function ua(a,b){return u(function*(){var d=D(a,HTMLImageElement);if(d&&!F(a.src)||D(a,SVGImageElement)&&!F(a.href.baseVal)){var c=d?a.src:a.href.baseVal,e=yield I(c,J[K(c).toLowerCase()]||"",b);yield new Promise((f,g)=>{a.onload=f;a.onerror=b.h?(...h)=>{try{f(b.h(...h))}catch(l){g(l)}}:g;a.decode&&(a.decode=f);a.loading==="lazy"&&(a.loading="eager");d?(a.srcset="",a.src=e):a.href.baseVal=e})}})}
+function va(a,b){return u(function*(){var d=w(a.childNodes).map(c=>P(c,b));yield Promise.all(d).then(()=>a)})}function P(a,b){return u(function*(){D(a,Element)&&(yield ta(a,b),yield ua(a,b),yield va(a,b))})};const Q={};function R(a){return u(function*(){var b=Q[a];if(b!=null)return b;b=yield(yield fetch(a)).text();b={url:a,cssText:b};return Q[a]=b})}function S(a,b){return u(function*(){var d=a.cssText,c=/url\(["']?([^"')]+)["']?\)/g,e=(d.match(/url\([^)]+\)/g)||[]).map(f=>u(function*(){var g=f.replace(c,"$1");g.startsWith("https://")||(g=(new URL(g,a.url)).href);return G(g,b.l,({result:h})=>{d=d.replace(f,`url(${h})`);return[f,h]})}));return Promise.all(e).then(()=>d)})}
+function T(a){if(a==null)return[];var b=[];a=a.replace(/(\/\*[\s\S]*?\*\/)/gi,"");for(var d=RegExp("((@.*?keyframes [\\s\\S]*?){([\\s\\S]*?}\\s*?)})","gi");;){var c=d.exec(a);if(c===null)break;b.push(c[0])}a=a.replace(d,"");d=/@import[\s\S]*?url\([^)]*\)[\s\S]*?;/gi;for(c=RegExp("((\\s*?(?:\\/\\*[\\s\\S]*?\\*\\/)?\\s*?@media[\\s\\S]*?){([\\s\\S]*?)}\\s*?})|(([\\s\\S]*?){([\\s\\S]*?)})","gi");;){let e=d.exec(a);if(e===null)if(e=c.exec(a),e===null)break;else d.lastIndex=c.lastIndex;else c.lastIndex=
+d.lastIndex;b.push(e[0])}return b}
+function wa(a,b){return u(function*(){var d=[],c=[];a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach((f,g)=>{if(f.type===CSSRule.IMPORT_RULE){let h=g+1;f=R(f.href).then(l=>S(l,b)).then(l=>T(l).forEach(p=>{try{e.insertRule(p,p.startsWith("@import")?h+=1:e.cssRules.length)}catch(x){}})).catch(()=>{});c.push(f)}})}catch(f){let g=a.find(h=>h.href==null)||document.styleSheets[0];e.href!=null&&c.push(R(e.href).then(h=>S(h,b)).then(h=>T(h).forEach(l=>{g.insertRule(l,g.cssRules.length)})).catch(()=>
+{}))}});return Promise.all(c).then(()=>{a.forEach(e=>{if("cssRules"in e)try{w(e.cssRules||[]).forEach(f=>{d.push(f)})}catch(f){}});return d})})}function xa(a){return a.filter(b=>b.type===CSSRule.FONT_FACE_RULE).filter(b=>b.style.getPropertyValue("src").search(M)!==-1)}function ya(a,b){return u(function*(){if(a.ownerDocument==null)throw Error("Provided element is not within a Document");var d=yield wa(w(a.ownerDocument.styleSheets),b);return xa(d)})}
+function za(a){function b(c){(c.style.fontFamily||getComputedStyle(c).fontFamily).split(",").forEach(e=>{d.add(e.trim().replace(/["']/g,""))});Array.from(c.children).forEach(e=>{e instanceof HTMLElement&&b(e)})}var d=new Set;b(a);return d}function Aa(a,b){return u(function*(){var d=yield ya(a,b),c=za(a);return(yield Promise.all(d.filter(e=>c.has(e.style.fontFamily.trim().replace(/["']/g,""))).map(e=>N(e.cssText,e.parentStyleSheet?e.parentStyleSheet.href:null,b)))).join("\n")})}
+function Ba(a,b){return u(function*(){var d=b.m!=null?b.m:b.A?null:yield Aa(a,b);if(d){let c=document.createElement("style");c.appendChild(document.createTextNode(d));a.firstChild?a.insertBefore(c,a.firstChild):a.appendChild(c)}})};function Ca(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield L(a,b,!0);yield Ba(e,b);yield P(e,b);v(e,b);return yield ca(e,d,c)})}
+function Da(a,b={}){return u(function*(){var {width:d,height:c}=B(a,b),e=yield Ca(a,b);e=yield C(e);var f=document.createElement("canvas"),g=f.getContext("2d"),h=b.I||window.devicePixelRatio||1,l=b.j||d,p=b.i||c;f.width=l*h;f.height=p*h;!b.L&&(f.width>16384||f.height>16384)&&(f.width>16384&&f.height>16384?f.width>f.height?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384):f.width>16384?(f.height*=16384/f.width,f.width=16384):(f.width*=16384/f.height,f.height=16384));
+f.style.width=`${l}`;f.style.height=`${p}`;b.backgroundColor&&(g.fillStyle=b.backgroundColor,g.fillRect(0,0,f.width,f.height));g.drawImage(e,0,0,f.width,f.height);return f})}function Ea(a,b={}){return u(function*(){return(yield Da(a,b)).toDataURL()})};const Fa=["gemini.google.com","corp.google.com","proxy.googlers.com"];function V(a){a=Number(a.replace(/px$/,""));return Number.isFinite(a)?a:0}function W(){return document.body.querySelectorAll('[class*="animate"]').length>0}function X(a,b){var d=document.createElement("canvas");d.width=a;d.height=b;return d.toDataURL("image/png")}const Y=X(1,1);
+function Z(a,b){return u(function*(){var d=Math.max(b?b.width:a.offsetWidth,1),c=Math.max(b?b.height:a.offsetHeight,1),e=HTMLCanvasElement.prototype.toDataURL;b&&(HTMLCanvasElement.prototype.toDataURL=function(f,g){var h;if(h=this.isConnected&&a.contains(this)){{let n=this.getBoundingClientRect();if(n.width===0||n.height===0)h=!1;else if(window.getComputedStyle(this).position==="fixed")h=n.bottom>0&&n.top<b.height&&n.right>0&&n.left<b.width;else{h=a.getBoundingClientRect();var l=n.top-h.top,p=n.left-
+h.left,x=n.right-h.left;h=n.bottom-h.top>b.scrollTop&&l<b.scrollTop+b.height&&x>b.scrollLeft&&p<b.scrollLeft+b.width}}h=!h}return h?"data:,":e.call(this,f,g)});try{let f=window.getComputedStyle(a),g=b?`${V(f.marginTop)-b.scrollTop}px`:void 0,h=b?`${V(f.marginLeft)-b.scrollLeft}px`:void 0,l=`${Math.max(a.offsetWidth,d)}px`,p,x=`${Math.max(a.offsetHeight,c+((p=b==null?void 0:b.scrollTop)!=null?p:0))}px`;return yield Ea(a,Object.assign({},{width:d,height:c,j:d,i:c},b?{style:{width:l,height:x,marginTop:g,
+marginLeft:h,marginBlockStart:g,marginInlineStart:h}}:{},{A:!0,filter:n=>{if(n.tagName==="IMG"){let U=n.getAttribute("src");if(!U||U.trim()===""||n.style.display==="none")return!1}return!0},o:Y,h:()=>Y}))}catch(f){return X(d,c)}finally{HTMLCanvasElement.prototype.toDataURL=e}})}
+function Ga(){return u(function*(){var a=document.body.offsetWidth,b=document.body.offsetHeight,d=document.body.cloneNode(!0);d.querySelectorAll('[class*="animate"]').forEach(c=>{c.classList.remove(...Array.from(c.classList).filter(e=>e.startsWith("animate")))});d.style.width=`${a}px`;d.style.height=`${b}px`;return d})}
+function Ha(a){return u(function*(){var b={width:window.innerWidth||document.documentElement.clientWidth||document.body.offsetWidth,height:window.innerHeight||document.documentElement.clientHeight||document.body.offsetHeight,scrollTop:window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0,scrollLeft:window.scrollX||document.documentElement.scrollLeft||document.body.scrollLeft||0},d=document.body;if(W()){let c=yield Ga();d=c;document.body.appendChild(c)}b=yield Z(d,b);W()&&
+document.body.removeChild(d);window.parent.postMessage({type:"SEND_SCREENSHOT",image:b,topOffset:0},a.origin)})}function Ia(a){return u(function*(){var b={type:"SEND_SCREENSHOT_FOR_DATA_VISUALIZATION",image:yield Z(document.body),topOffset:0};window.parent.postMessage(b,a.origin)})}window.addEventListener("message",a=>u(function*(){if(Fa.some(d=>a.origin.includes(d))){var b=a.data;b&&(b.type==="MAKE_SCREENSHOT"&&(yield Ha(a)),b.type==="MAKE_SCREENSHOT_FOR_DATA_VISUALIZATION"&&(yield Ia(a)))}}));
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Диференціальні рівняння: теорія та практика — Курс для спеціальності «Інформатика»</title>
+  <style>
+    /* ==========================================================================
+       1. ЗМІННІ ДИЗАЙНУ ТА БАЗОВІ СТИЛІ (АКАДЕМІЧНИЙ ІНТЕРФЕЙС)
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef2f8;
+      --bg-code: #1e293b;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #1e3a8a;       /* Глибокий академічний синій */
+      --primary-hover: #172554;
+      --accent: #4f46e5;        /* Індиго */
+      --accent-soft: #e0e7ff;
+      --emerald: #059669;       /* Смарагдовий акцент для графіків */
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.12);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       2. ВЕРХНЯ НАВІГАЦІЙНА ПАНЕЛЬ (HEADER & TABS)
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, #273c75 100%);
+      color: #ffffff;
+      padding: 1rem 1.5rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.1rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .brand-text h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text span {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .btn-download {
+      background-color: var(--emerald);
+      color: #ffffff;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background-color 0.2s, transform 0.1s;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.35);
+    }
+
+    .btn-download:hover {
+      background-color: #047857;
+    }
+
+    .btn-download:active {
+      transform: scale(0.98);
+    }
+
+    .nav-bar {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 1.5rem;
+      overflow-x: auto;
+    }
+
+    .nav-tabs {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 0.9rem 1.25rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .tab-btn:hover {
+      color: var(--primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--accent);
+      background-color: #f8fafc;
+    }
+
+    .tab-badge {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       3. ОСНОВНИЙ КОНТЕЙНЕР ТА СЕКЦІЇ ВКЛАДОК
+       ========================================================================== */
+    main {
+      max-width: 1360px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      flex: 1;
+    }
+
+    .tab-section {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.5rem;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* ==========================================================================
+       4. ВКЛАДКА 1: ФЛІП-КАРТКИ ТЕОРІЇ ТА АЛГОРИТМ КЛАСИФІКАЦІЇ
+       ========================================================================== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .flip-card {
+      background-color: transparent;
+      height: 270px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      -webkit-backface-visibility: hidden;
+      backface-visibility: hidden;
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flip-card-front {
+      background-color: var(--bg-surface);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .flip-card:hover .flip-card-front {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-md);
+    }
+
+    .flip-card-back {
+      background: linear-gradient(145deg, #f8fafc 0%, #eef2ff 100%);
+      border-color: #c7d2fe;
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    .card-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      align-self: flex-start;
+    }
+
+    .flip-card-front h3 {
+      font-size: 1.15rem;
+      color: var(--text-main);
+      margin: 0.75rem 0;
+    }
+
+    .formula-box {
+      background-color: var(--bg-subtle);
+      border-left: 3px solid var(--primary);
+      padding: 0.65rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      color: var(--primary);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin: 0.5rem 0;
+      overflow-x: auto;
+    }
+
+    .flip-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .flip-card-back h4 {
+      font-size: 0.95rem;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .flip-card-back p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.6rem;
+    }
+
+    .cs-note {
+      background-color: #ffffff;
+      border: 1px dashed var(--emerald);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      color: #065f46;
+    }
+
+    /* Інтерактивний покроковий алгоритм розв'язку ДР */
+    .algo-panel {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+    }
+
+    .algo-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .algo-step-box {
+      background-color: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .algo-question {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .algo-desc {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+
+    .algo-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn-choice {
+      background-color: var(--bg-surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-main);
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-choice:hover {
+      border-color: var(--accent);
+      background-color: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    .btn-reset {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 0.45rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .algo-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .crumb-pill {
+      background: var(--bg-subtle);
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-light);
+    }
+
+    /* ==========================================================================
+       5. ВКЛАДКА 2 І 3: СИМУЛЯЦІЇ ТА ЧИСЕЛЬНІ МЕТОДИ (CANVAS + CONTROLS)
+       ========================================================================== */
+    .sim-block {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-light);
+      margin-bottom: 2rem;
+    }
+
+    .sim-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .sim-title-row h3 {
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sim-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controls-panel {
+      background-color: var(--bg-subtle);
+      padding: 1.25rem;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .control-val {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      background: #ffffff;
+      padding: 0.05rem 0.4rem;
+      border-radius: 4px;
+      border: 1px solid var(--border-light);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .segmented-control {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background-color: #e2e8f0;
+      padding: 0.25rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 80px;
+      border: none;
+      background: transparent;
+      padding: 0.45rem 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+    }
+
+    .seg-btn.active {
+      background-color: #ffffff;
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .dual-canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .dual-canvas-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-banner {
+      background-color: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-left: 4px solid var(--emerald);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-main);
+      margin-top: 0.75rem;
+      line-height: 1.5;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* Чекбокси для методів */
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Таблиця похибок */
+    .table-container {
+      overflow-x: auto;
+      margin-top: 1.25rem;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--bg-subtle);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.65rem 1rem;
+      border-bottom: 1px solid var(--border-light);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ==========================================================================
+       6. ВКЛАДКА 4: ПЕРЕВІРЕНІ ДЖЕРЕЛА ТА АНАЛІТИЧНІ НОТАТКИ
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-btn {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .source-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .source-badges {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .badge-ua {
+      background-color: #dbeafe;
+      color: #1e40af;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .badge-west {
+      background-color: #ede9fe;
+      color: #5b21b6;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .badge-type {
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .source-card h4 {
+      font-size: 1.05rem;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .source-authors {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .source-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .source-guide {
+      background-color: var(--bg-subtle);
+      padding: 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .notes-panel {
+      background-color: var(--bg-surface);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      border: 1px solid var(--border-light);
+      box-shadow: var(--shadow-md);
+    }
+
+    .notes-panel textarea {
+      width: 100%;
+      min-height: 120px;
+      margin-top: 0.75rem;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      resize: vertical;
+    }
+
+    .notes-panel textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: var(--text-main);
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-light);
+      background-color: var(--bg-surface);
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ВЕРХНЯ ПАНЕЛЬ ЗАСТОСУНКУ -->
+  <header>
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-icon">dy/dx</div>
+        <div class="brand-text">
+          <h1>Диференціальні рівняння: теорія та практика</h1>
+          <span>Інтерактивний практикум курсу «Вища математика» • Спеціальність «Інформатика»</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="downloadHtmlBtn" class="btn-download" title="Зберегти автономний HTML-файл на пристрій">
+          <span>⬇ Завантажити автономний HTML</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- НАВІГАЦІЯ ПО РОЗДІЛАХ -->
+  <nav class="nav-bar" aria-label="Розділи курсу">
+    <div class="nav-tabs">
+      <button class="tab-btn active" data-tab="theory">
+        <span>1. Теорія та алгоритми</span>
+        <span class="tab-badge">8 понять</span>
+      </button>
+      <button class="tab-btn" data-tab="simulations">
+        <span>2. Симуляції та фізика</span>
+        <span class="tab-badge">Canvas</span>
+      </button>
+      <button class="tab-btn" data-tab="numerical">
+        <span>3. Порівняння чисельних методів</span>
+        <span class="tab-badge">Euler vs RK4</span>
+      </button>
+      <button class="tab-btn" data-tab="sources">
+        <span>4. Перевірені джерела</span>
+        <span class="tab-badge">8 підручників</span>
+      </button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ========================================================================
+         ВКЛАДКА 1: ТЕОРІЯ ТА АЛГОРИТМИ
+         ======================================================================== -->
+    <section id="tab-theory" class="tab-section active">
+      <div class="section-header">
+        <h2>Фундаментальні поняття та класифікація ДР</h2>
+        <p>Натисніть на будь-яку картку, щоб перевернути її та побачити математичне означення, метод розв'язку та застосування в комп'ютерних науках.</p>
+      </div>
+
+      <div class="cards-grid" id="theoryCardsGrid">
+        <!-- Картки генеруються через JS -->
+      <div class="flip-card" tabindex="0" role="button" aria-label="Порядок диференціального рівняння. Натисніть для перегляду пояснення">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">Базове означення</span>
+              <h3>Порядок диференціального рівняння</h3>
+              <div class="formula-box">F(x, y, y', y'', ..., y^(n)) = 0</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>Порядком звичайного диференціального рівняння (ЗДР) називається найвищий порядок похідної невідомої функції y(x), що входить до рівняння.</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> У фізичних рушіях рівняння руху Ньютона (F = m·x'') мають 2-й порядок, але зводяться до системи двох рівнянь 1-го порядку для чисельного інтегрування.
+              </div>
+            </div>
+          </div>
+        </div><div class="flip-card" tabindex="0" role="button" aria-label="Загальний та частинний розв'язки. Натисніть для перегляду пояснення">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">Розв'язки ДР</span>
+              <h3>Загальний та частинний розв'язки</h3>
+              <div class="formula-box">y = φ(x, C₁, C₂, ..., Cₙ)</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>Загальний розв'язок містить n незалежних довільних сталих (де n — порядок ДР) і охоплює всю сім'ю інтегральних кривих. Частинний розв'язок отримується при фіксації конкретних значень сталих.</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> Довільні сталі Cᵢ визначають початковий стан системи (позицію та швидкість об'єкта в момент запуску симуляції t = 0).
+              </div>
+            </div>
+          </div>
+        </div><div class="flip-card" tabindex="0" role="button" aria-label="Задача Коші та теорема Пікара. Натисніть для перегляду пояснення">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">Початкові умови</span>
+              <h3>Задача Коші та теорема Пікара</h3>
+              <div class="formula-box">y' = f(x, y),   y(x₀) = y₀</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>Задача Коші полягає у знаходженні частинного розв'язку ДР, що задовольняє заданим початковим умовам. Якщо f(x,y) та ∂f/∂y неперервні в околі (x₀, y₀), розв'язок існує і єдиний.</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> Єдиність розв'язку гарантує детермінованість симуляції: за однакових початкових даних траєкторія об'єкта не може роздвоїтися.
+              </div>
+            </div>
+          </div>
+        </div><div class="flip-card" tabindex="0" role="button" aria-label="Рівняння з відокремлюваними змінними. Натисніть для перегляду пояснення">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">ДР 1-го порядку</span>
+              <h3>Рівняння з відокремлюваними змінними</h3>
+              <div class="formula-box">dy/dx = g(x)·h(y)  ⇒  ∫dy/h(y) = ∫g(x)dx + C</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>Рівняння, у якому змінні x та y можна рознести по різні боки рівності (разом із диференціалами dx та dy), після чого проінтегрувати обидві частини окремо.</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> Описує класичні процеси радіоактивного розпаду, охолодження процесора за законом Ньютона та базове експоненційне зростання.
+              </div>
+            </div>
+          </div>
+        </div><div class="flip-card" tabindex="0" role="button" aria-label="Лінійні ДР 1-го порядку (Метод Бернуллі). Натисніть для перегляду пояснення">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">ДР 1-го порядку</span>
+              <h3>Лінійні ДР 1-го порядку (Метод Бернуллі)</h3>
+              <div class="formula-box">y' + P(x)·y = Q(x),   y = u(x)·v(x)</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>Рівняння лінійне відносно невідомої функції y та її похідної y'. Розв'язується підстановкою y = u·v або методом варіації довільної сталої (Лагранжа).</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> Моделює перехідні процеси в RC- та RL-електричних колах, а також згладжування сигналів (експоненційне ковзне середнє).
+              </div>
+            </div>
+          </div>
+        </div><div class="flip-card" tabindex="0" role="button" aria-label="Лінійні однорідні ДР зі сталими коеф.. Натисніть для перегляду пояснення">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">ДР 2-го порядку</span>
+              <h3>Лінійні однорідні ДР зі сталими коеф.</h3>
+              <div class="formula-box">y'' + p·y' + q·y = 0  ⇒  λ² + p·λ + q = 0</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>Розв'язок визначається коренями λ₁, λ₂ характеристичного квадратного рівняння: дійсні різні (експоненти), кратні (x·e^λx) або комплексно-спряжені (затухаючі синусоїди).</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> Фундамент для анімації пружинних інтерфейсів (UI spring physics), підвіски автомобілів у симуляторах та аналізу стійкості систем.
+              </div>
+            </div>
+          </div>
+        </div><div class="flip-card" tabindex="0" role="button" aria-label="Лінійні неоднорідні ДР (ЛНДР). Натисніть для перегляду пояснення">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">ДР 2-го порядку</span>
+              <h3>Лінійні неоднорідні ДР (ЛНДР)</h3>
+              <div class="formula-box">y'' + p·y' + q·y = f(x),   y = y_заг.одн + y*</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>Загальний розв'язок ЛНДР дорівнює сумі загального розв'язку відповідного однорідного рівняння та будь-якого частинного розв'язку y* неоднорідного рівняння.</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> Описує вимушені коливання під дією зовнішньої періодичної сили та явище резонансу в механічних і цифрових системах.
+              </div>
+            </div>
+          </div>
+        </div><div class="flip-card" tabindex="0" role="button" aria-label="Дискретизація та метод Рунге-Кутти (RK4). Натисніть для перегляду пояснення">
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">Чисельний аналіз</span>
+              <h3>Дискретизація та метод Рунге-Кутти (RK4)</h3>
+              <div class="formula-box">yₙ₊₁ = yₙ + (h/6)·(k₁ + 2k₂ + 2k₃ + k₄)</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>Коли аналітичний розв'язок не виражається в елементарних функціях, область інтегрування розбивають із кроком h і обчислюють значення покроково з точністю O(h⁴).</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> Золотий стандарт чисельного інтегрування ЗДР у наукових пакетах (SciPy, MATLAB) та високоточних фізичних симуляціях.
+              </div>
+            </div>
+          </div>
+        </div></div>
+
+      <!-- ІНТЕРАКТИВНИЙ АЛГОРИТМ КЛАСИФІКАЦІЇ ТА РОЗВ'ЯЗКУ -->
+      <div class="algo-panel">
+        <div class="algo-header">
+          <div>
+            <h3 style="color: var(--primary); font-size: 1.2rem;">Інтерактивний алгоритм класифікації та розв'язку ЗДР</h3>
+            <p style="font-size: 0.875rem; color: var(--text-secondary);">Оберіть властивості вашого рівняння крок за кроком, щоб визначити оптимальний аналітичний або чисельний метод.</p>
+          </div>
+          <button id="algoResetBtn" class="btn-reset">↺ Почати спочатку</button>
+        </div>
+
+        <div id="algoBreadcrumbs" class="algo-breadcrumb" style="margin-bottom: 1rem;"><span class="crumb-pill">1. Який порядок має диференціальне рівняння?</span></div>
+
+        <div class="algo-step-box" id="algoContainer">
+            <div class="algo-question">Крок 1. Який порядок має диференціальне рівняння?</div>
+            <div class="algo-desc">Визначте найвищий порядок похідної невідомої функції y(x), що присутня в рівнянні.</div>
+            <div class="algo-options">
+              <button class="btn-choice" data-next="order1">Перший порядок (містить лише y')</button><button class="btn-choice" data-next="order2">Другий порядок (містить y'')</button><button class="btn-choice" data-next="numerical_leaf">Система рівнянь або нелінійне високого порядку</button>
+            </div>
+          </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ВКЛАДКА 2: СИМУЛЯЦІЇ ТА ФІЗИКА
+         ======================================================================== -->
+    <section id="tab-simulations" class="tab-section">
+      <div class="section-header">
+        <h2>Інтерактивне моделювання та фізичні процеси</h2>
+        <p>Досліджуйте поведінку інтегральних кривих у полі напрямків та спостерігайте за динамікою коливальної системи в реальному часі.</p>
+      </div>
+
+      <!-- СИМУЛЯЦІЯ А: ПОЛЕ НАПРЯМКІВ ТА ІНТЕГРАЛЬНІ КРИВІ -->
+      <div class="sim-block">
+        <div class="sim-title-row">
+          <h3>Симуляція А: Поле напрямків (ізокліни) та задача Коші для ДР 1-го порядку</h3>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">Клікніть по графіку, щоб задати нову точку (x₀, y₀)</span>
+        </div>
+
+        <div class="sim-layout">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="control-label">Модель рівняння dy/dx = f(x, y):</label>
+              <div class="segmented-control" id="odeModelSwitch">
+                <button class="seg-btn active" data-model="exp">Експонента</button>
+                <button class="seg-btn" data-model="logistic">Ферхюльст</button>
+                <button class="seg-btn" data-model="trig">Хвильове</button>
+              </div>
+            </div>
+
+            <div class="control-group" id="paramKGroup">
+              <div class="control-label">
+                <span id="paramKLabel">Параметр k (швидкість):</span>
+                <span class="control-val" id="paramKVal">0.6</span>
+              </div>
+              <input type="range" id="paramK" min="-1.5" max="1.5" step="0.1" value="0.6">
+            </div>
+
+            <div class="control-group" id="paramCapGroup" style="display: none;">
+              <div class="control-label">
+                <span>Ємність середовища K:</span>
+                <span class="control-val" id="paramCapVal">3.0</span>
+              </div>
+              <input type="range" id="paramCap" min="1.0" max="4.5" step="0.2" value="3.0">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Початкова абсциса x₀:</span>
+                <span class="control-val" id="initX0Val">0.0</span>
+              </div>
+              <input type="range" id="initX0" min="-4" max="4" step="0.2" value="0">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Початкова ордината y₀:</span>
+                <span class="control-val" id="initY0Val">0.8</span>
+              </div>
+              <input type="range" id="initY0" min="-3.5" max="3.5" step="0.2" value="0.8">
+            </div>
+
+            <div class="status-banner" id="odeFormulaDisplay">ДР: dy/dx = 0.60·y &nbsp;|&nbsp; Умова: y(0.0) = 0.8<br>Точний розв'язок: y(x) = 0.8·e^(0.60·(x - (0.0)))</div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="slopeFieldCanvas" width="760" height="440"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- СИМУЛЯЦІЯ Б: ГАРМОНІЧНИЙ ОСЦИЛЯТОР ІЗ ЗАГАСАННЯМ -->
+      <div class="sim-block">
+        <div class="sim-title-row">
+          <h3>Симуляція Б: Гармонічний осцилятор із загасанням (m·x'' + c·x' + k·x = 0)</h3>
+          <div class="btn-row">
+            <button id="oscToggleBtn" class="btn-primary">⏸ Пауза</button>
+            <button id="oscResetBtn" class="btn-reset">↺ Перезапуск (x₀ = 1.5 м)</button>
+          </div>
+        </div>
+
+        <div class="sim-layout">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="control-label">Швидкий вибір режиму загасання:</label>
+              <div class="segmented-control" id="oscPresetSwitch">
+                <button class="seg-btn" data-preset="undamped">Незатухаючий</button>
+                <button class="seg-btn active" data-preset="underdamped">Слабке</button>
+                <button class="seg-btn" data-preset="critical">Критичне</button>
+                <button class="seg-btn" data-preset="overdamped">Сильне</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Маса вантажу m (кг):</span>
+                <span class="control-val" id="oscMVal">1.0</span>
+              </div>
+              <input type="range" id="oscM" min="0.5" max="4.0" step="0.1" value="1.0">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Коефіцієнт загасання c (Н·с/м):</span>
+                <span class="control-val" id="oscCVal">0.6</span>
+              </div>
+              <input type="range" id="oscC" min="0.0" max="10.0" step="0.1" value="0.6">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>Жорсткість пружини k (Н/м):</span>
+                <span class="control-val" id="oscKVal">9.0</span>
+              </div>
+              <input type="range" id="oscK" min="2.0" max="20.0" step="0.5" value="9.0">
+            </div>
+
+            <div class="status-banner" id="oscCharEqDisplay">
+          Хар. рівняння: 1.0λ² + 0.6λ + 9.0 = 0<br>
+          Корені: <strong>λ₁,₂ = -0.30 ± 2.98i</strong><br>
+          Режим: <span style="color: var(--primary); font-weight: 700;">Слабке загасання — квазіперіодичний режим (D &lt; 0)</span>
+        </div>
+          </div>
+
+          <div>
+            <div class="dual-canvas-grid">
+              <div class="canvas-wrapper">
+                <canvas id="springAnimCanvas" width="380" height="320"></canvas>
+              </div>
+              <div class="canvas-wrapper">
+                <canvas id="phasePortraitCanvas" width="380" height="320"></canvas>
+              </div>
+            </div>
+            <div class="canvas-wrapper" style="margin-top: 1rem;">
+              <canvas id="oscTimeGraphCanvas" width="776" height="190"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ВКЛАДКА 3: ПОРІВНЯННЯ ЧИСЕЛЬНИХ МЕТОДІВ
+         ======================================================================== -->
+    <section id="tab-numerical" class="tab-section">
+      <div class="section-header">
+        <h2>Чисельне інтегрування задачі Коші: точність та обчислювальна складність</h2>
+        <p>Тестова задача: <strong>dy/dx = y · cos(x)</strong>, початкова умова <strong>y(0) = 1</strong> на відрізку <strong>x ∈ [0, 8]</strong>. Точний аналітичний розв'язок: <strong>y(x) = e<sup>sin(x)</sup></strong>.</p>
+      </div>
+
+      <div class="sim-block">
+        <div class="sim-layout">
+          <div class="controls-panel">
+            <div class="control-group">
+              <div class="control-label">
+                <span>Крок інтегрування h:</span>
+                <span class="control-val" id="numStepVal">0.50</span>
+              </div>
+              <input type="range" id="numStepSlider" min="0.1" max="1.0" step="0.05" value="0.5">
+              <span style="font-size: 0.78rem; color: var(--text-muted);">Кількість кроків N = <strong id="numStepsCount">16</strong></span>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label">Відображення кривих на графіку:</label>
+              <div class="checkbox-list">
+                <label class="checkbox-item">
+                  <input type="checkbox" id="showExact" checked="">
+                  <span class="color-dot" style="background: #0f172a;"></span>
+                  <span>Точний розв'язок y(x) = e^sin(x)</span>
+                </label>
+                <label class="checkbox-item">
+                  <input type="checkbox" id="showEuler" checked="">
+                  <span class="color-dot" style="background: #e11d48;"></span>
+                  <span>Метод Ейлера — порядок O(h)</span>
+                </label>
+                <label class="checkbox-item">
+                  <input type="checkbox" id="showHeun" checked="">
+                  <span class="color-dot" style="background: #d97706;"></span>
+                  <span>Метод Хойна (мод. Ейлера) — O(h²)</span>
+                </label>
+                <label class="checkbox-item">
+                  <input type="checkbox" id="showRK4" checked="">
+                  <span class="color-dot" style="background: #059669;"></span>
+                  <span>Метод Рунге-Кутти 4-го пор. — O(h⁴)</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="status-banner" style="border-left-color: var(--accent);">
+              <strong>Висновок для інформатика:</strong><br>
+              Зменшення кроку h у 2 рази зменшує похибку Ейлера у ~2 рази, а методу RK4 — у ~16 разів (2⁴), що критично важливо в ігрових фізичних рушіях та наукових обчисленнях.
+            </div>
+          </div>
+
+          <div>
+            <div class="canvas-wrapper">
+              <canvas id="numericalCanvas" width="760" height="400"></canvas>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Метод інтегрування</th>
+                    <th>Порядок точності</th>
+                    <th>Обчислень f(x,y) / крок</th>
+                    <th>Значення у кінці y(8)</th>
+                    <th>Макс. абсолютна похибка</th>
+                  </tr>
+                </thead>
+                <tbody id="errorTableBody">
+          <tr>
+            <td><strong>Аналітичний розв'язок</strong></td>
+            <td>Точний</td>
+            <td>—</td>
+            <td>2.689508</td>
+            <td>0.000000</td>
+          </tr>
+          <tr>
+            <td style="color: #e11d48; font-weight: 700;">Метод Ейлера</td>
+            <td>O(h)</td>
+            <td>1</td>
+            <td>1.199164</td>
+            <td style="color: #e11d48;">1.532838</td>
+          </tr>
+          <tr>
+            <td style="color: #d97706; font-weight: 700;">Метод Хойна (мод. Ейлер)</td>
+            <td>O(h²)</td>
+            <td>2</td>
+            <td>2.511062</td>
+            <td style="color: #d97706;">0.178446</td>
+          </tr>
+          <tr>
+            <td style="color: #059669; font-weight: 700;">Метод Рунге-Кутти (RK4)</td>
+            <td>O(h⁴)</td>
+            <td>4</td>
+            <td>2.688243</td>
+            <td style="color: #059669; font-weight: 700;">0.001265</td>
+          </tr>
+        </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         ВКЛАДКА 4: ПЕРЕВІРЕНІ ДЖЕРЕЛА
+         ======================================================================== -->
+    <section id="tab-sources" class="tab-section">
+      <div class="section-header">
+        <h2>Перевірена академічна література з диференціальних рівнянь</h2>
+        <p>Рекомендовані університетські підручники та збірники задач українських і західних авторів із порадами щодо опрацювання для студентів-інформатиків.</p>
+      </div>
+
+      <div class="filter-bar" id="sourceFilterBar">
+        <button class="filter-btn active" data-filter="all">Усі джерела (8)</button>
+        <button class="filter-btn" data-filter="ua">Українські видання (4)</button>
+        <button class="filter-btn" data-filter="west">Західні підручники (4)</button>
+        <button class="filter-btn" data-filter="practice">Практикуми та моделювання</button>
+      </div>
+
+      <div class="sources-grid" id="sourcesGrid">
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="badge-ua">
+                  🇺🇦 Українське видання
+                </span>
+                <span class="badge-type">Фундаментальний підручник</span>
+              </div>
+              <h4>«Диференціальні рівняння»</h4>
+              <div class="source-authors">Самойленко А. М., Перестюк М. О., Парасюк І. О.</div>
+              <div class="source-meta">Київ: Либідь (університетський підручник)</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> Класичний курс Київського національного університету імені Тараса Шевченка. Рекомендується для глибокого розуміння теорем існування та єдиності розв'язків, лінійних систем і теорії стійкості за Ляпуновим.
+            </div>
+          </article>
+        
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="badge-ua">
+                  🇺🇦 Українське видання
+                </span>
+                <span class="badge-type">Практикум / Задачник</span>
+              </div>
+              <h4>«Диференціальні рівняння у прикладах і задачах»</h4>
+              <div class="source-authors">Самойленко А. М., Кривошея С. А., Перестюк М. О.</div>
+              <div class="source-meta">Київ: Либідь</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> Містить детальні алгоритми та покроково розібрані приклади розв'язання всіх основних типів ДР 1-го та вищих порядків, а також систем диференціальних рівнянь.
+            </div>
+          </article>
+        
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="badge-ua">
+                  🇺🇦 Українське видання
+                </span>
+                <span class="badge-type">Курс вищої математики</span>
+              </div>
+              <h4>«Вища математика»</h4>
+              <div class="source-authors">Дубовик В. П., Юрик І. І.</div>
+              <div class="source-meta">Київ: А.С.К. / Ігнатекс-Україна</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> Доступний та структурований виклад для технічних та ІТ-спеціальностей. Особливо корисні розділи про лінійні ДР зі сталими коефіцієнтами та операційний метод (перетворення Лапласа).
+            </div>
+          </article>
+        
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="badge-ua">
+                  🇺🇦 Українське видання
+                </span>
+                <span class="badge-type">Курс вищої математики</span>
+              </div>
+              <h4>«Вища математика (у 2-х частинах)»</h4>
+              <div class="source-authors">Овчинников П. П., Лисицька І. М., Михайленко В. М.</div>
+              <div class="source-meta">Київ: Техніка</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> Частина 2 містить чітко систематизований матеріал із звичайних диференціальних рівнянь, наближених методів їх розв'язування та прикладних задач інженерії.
+            </div>
+          </article>
+        
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="badge-west">
+                  🌐 Західний підручник
+                </span>
+                <span class="badge-type">Західний стандарт / Моделювання</span>
+              </div>
+              <h4>«Elementary Differential Equations and Boundary Value Problems»</h4>
+              <div class="source-authors">William E. Boyce, Richard C. DiPrima</div>
+              <div class="source-meta">John Wiley &amp; Sons</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> Один із найпопулярніших у світі підручників для студентів інженерії та Computer Science. Містить чудові розділи з якісного аналізу фазових площин, чисельних методів та математичного моделювання.
+            </div>
+          </article>
+        
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="badge-west">
+                  🌐 Західний підручник
+                </span>
+                <span class="badge-type">Прикладний курс / Моделювання</span>
+              </div>
+              <h4>«A First Course in Differential Equations with Modeling Applications»</h4>
+              <div class="source-authors">Dennis G. Zill</div>
+              <div class="source-meta">Cengage Learning</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> Зосереджений на зв'язку теорії ДР із реальними фізичними, біологічними та технічними моделями (динаміка популяцій, коливальні контури, кінетика).
+            </div>
+          </article>
+        
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="badge-west">
+                  🌐 Західний підручник
+                </span>
+                <span class="badge-type">Геометричний та якісний підхід</span>
+              </div>
+              <h4>«Ordinary Differential Equations»</h4>
+              <div class="source-authors">Vladimir I. Arnold (В. І. Арнольд)</div>
+              <div class="source-meta">MIT Press / Springer</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> Незамінне джерело для розуміння геометричної природи диференціальних рівнянь, векторних полів, фазових потоків та динамічних систем.
+            </div>
+          </article>
+        
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="badge-west">
+                  🌐 Західний підручник
+                </span>
+                <span class="badge-type">Синтез з лінійною алгеброю</span>
+              </div>
+              <h4>«Differential Equations and Linear Algebra»</h4>
+              <div class="source-authors">Gilbert Strang</div>
+              <div class="source-meta">Wellesley-Cambridge Press</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> Книга професора MIT, що поєднує диференціальні рівняння з власними значеннями, матричними експонентами та дискретними різницевими схемами.
+            </div>
+          </article>
+        </div>
+
+      <!-- БЛОК ДЛЯ АНАЛІТИЧНИХ НОТАТОК СТУДЕНТА -->
+      <div class="notes-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+          <div>
+            <h3 style="color: var(--primary); font-size: 1.15rem;">Конспект та аналіз джерел студента</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">Записуйте ключові теореми, порівняння підходів різних авторів або висновки. Нотатки автоматично зберігаються локально у вашому браузері.</p>
+          </div>
+          <button id="clearNotesBtn" class="btn-reset">Очистити нотатки</button>
+        </div>
+        <textarea id="studentNotesArea" placeholder="Наприклад: У підручнику Самойленка, Перестюка, Парасюка виклад теорії існування та єдиності розв'язку (теорема Пікара) подано строго, тоді як у Boyce &amp; DiPrima велика увага приділена якісному аналізу та інженерним моделям..."></textarea>
+        <div style="font-size: 0.78rem; color: var(--emerald); margin-top: 0.4rem;" id="notesSaveStatus">✓ Збережено локально</div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Навчальний інтерактивний ресурс з курсу «Вища математика» (спеціальність «Інформатика») • Працює повністю автономно без підключення до мережі Інтернет.
+  </footer>
+
+  <div id="toastMsg" class="toast-msg">Повідомлення</div>
+
+  <!-- ==========================================================================
+       JAVASCRIPT: ЛОГІКА, МАТЕМАТИКА ТА CANVAS-ВІЗУАЛІЗАЦІЯ
+       ========================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         0. УТИЛІТИ ТА ПОВІДОМЛЕННЯ
+         ------------------------------------------------------------------------ */
+      function showToast(text) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = text;
+        toast.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+      }
+
+      /* ------------------------------------------------------------------------
+         1. ПЕРЕМИКАЧ ВКЛАДОК (NAVIGATION)
+         ------------------------------------------------------------------------ */
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabSections = document.querySelectorAll('.tab-section');
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          tabButtons.forEach(b => b.classList.remove('active'));
+          tabSections.forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('tab-' + target).classList.add('active');
+
+          // Перемальовуємо Canvas при переході на відповідну вкладку
+          if (target === 'simulations') {
+            drawSlopeField();
+          } else if (target === 'numerical') {
+            updateNumericalComparison();
+          }
+        });
+      });
+
+      /* ------------------------------------------------------------------------
+         2. АВТОНОМНЕ ЗАВАНТАЖЕННЯ HTML-ФАЙЛУ (BLOB DOWNLOAD)
+         ------------------------------------------------------------------------ */
+      document.getElementById('downloadHtmlBtn').addEventListener('click', () => {
+        try {
+          const docContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([docContent], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'differential-equations-course.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Автономний HTML-файл успішно завантажено!');
+        } catch (err) {
+          showToast('Не вдалося сформувати файл: ' + err.message);
+        }
+      });
+
+      /* ------------------------------------------------------------------------
+         3. ВКЛАДКА 1: ТЕОРЕТИЧНІ ФЛІП-КАРТКИ
+         ------------------------------------------------------------------------ */
+      const theoryConcepts = [
+        {
+          tag: 'Базове означення',
+          title: 'Порядок диференціального рівняння',
+          formula: 'F(x, y, y\', y\'\', ..., y^(n)) = 0',
+          desc: 'Порядком звичайного диференціального рівняння (ЗДР) називається найвищий порядок похідної невідомої функції y(x), що входить до рівняння.',
+          csNote: 'У фізичних рушіях рівняння руху Ньютона (F = m·x\'\') мають 2-й порядок, але зводяться до системи двох рівнянь 1-го порядку для чисельного інтегрування.'
+        },
+        {
+          tag: 'Розв\'язки ДР',
+          title: 'Загальний та частинний розв\'язки',
+          formula: 'y = φ(x, C₁, C₂, ..., Cₙ)',
+          desc: 'Загальний розв\'язок містить n незалежних довільних сталих (де n — порядок ДР) і охоплює всю сім\'ю інтегральних кривих. Частинний розв\'язок отримується при фіксації конкретних значень сталих.',
+          csNote: 'Довільні сталі Cᵢ визначають початковий стан системи (позицію та швидкість об\'єкта в момент запуску симуляції t = 0).'
+        },
+        {
+          tag: 'Початкові умови',
+          title: 'Задача Коші та теорема Пікара',
+          formula: 'y\' = f(x, y),   y(x₀) = y₀',
+          desc: 'Задача Коші полягає у знаходженні частинного розв\'язку ДР, що задовольняє заданим початковим умовам. Якщо f(x,y) та ∂f/∂y неперервні в околі (x₀, y₀), розв\'язок існує і єдиний.',
+          csNote: 'Єдиність розв\'язку гарантує детермінованість симуляції: за однакових початкових даних траєкторія об\'єкта не може роздвоїтися.'
+        },
+        {
+          tag: 'ДР 1-го порядку',
+          title: 'Рівняння з відокремлюваними змінними',
+          formula: 'dy/dx = g(x)·h(y)  ⇒  ∫dy/h(y) = ∫g(x)dx + C',
+          desc: 'Рівняння, у якому змінні x та y можна рознести по різні боки рівності (разом із диференціалами dx та dy), після чого проінтегрувати обидві частини окремо.',
+          csNote: 'Описує класичні процеси радіоактивного розпаду, охолодження процесора за законом Ньютона та базове експоненційне зростання.'
+        },
+        {
+          tag: 'ДР 1-го порядку',
+          title: 'Лінійні ДР 1-го порядку (Метод Бернуллі)',
+          formula: 'y\' + P(x)·y = Q(x),   y = u(x)·v(x)',
+          desc: 'Рівняння лінійне відносно невідомої функції y та її похідної y\'. Розв\'язується підстановкою y = u·v або методом варіації довільної сталої (Лагранжа).',
+          csNote: 'Моделює перехідні процеси в RC- та RL-електричних колах, а також згладжування сигналів (експоненційне ковзне середнє).'
+        },
+        {
+          tag: 'ДР 2-го порядку',
+          title: 'Лінійні однорідні ДР зі сталими коеф.',
+          formula: 'y\'\' + p·y\' + q·y = 0  ⇒  λ² + p·λ + q = 0',
+          desc: 'Розв\'язок визначається коренями λ₁, λ₂ характеристичного квадратного рівняння: дійсні різні (експоненти), кратні (x·e^λx) або комплексно-спряжені (затухаючі синусоїди).',
+          csNote: 'Фундамент для анімації пружинних інтерфейсів (UI spring physics), підвіски автомобілів у симуляторах та аналізу стійкості систем.'
+        },
+        {
+          tag: 'ДР 2-го порядку',
+          title: 'Лінійні неоднорідні ДР (ЛНДР)',
+          formula: 'y\'\' + p·y\' + q·y = f(x),   y = y_заг.одн + y*',
+          desc: 'Загальний розв\'язок ЛНДР дорівнює сумі загального розв\'язку відповідного однорідного рівняння та будь-якого частинного розв\'язку y* неоднорідного рівняння.',
+          csNote: 'Описує вимушені коливання під дією зовнішньої періодичної сили та явище резонансу в механічних і цифрових системах.'
+        },
+        {
+          tag: 'Чисельний аналіз',
+          title: 'Дискретизація та метод Рунге-Кутти (RK4)',
+          formula: 'yₙ₊₁ = yₙ + (h/6)·(k₁ + 2k₂ + 2k₃ + k₄)',
+          desc: 'Коли аналітичний розв\'язок не виражається в елементарних функціях, область інтегрування розбивають із кроком h і обчислюють значення покроково з точністю O(h⁴).',
+          csNote: 'Золотий стандарт чисельного інтегрування ЗДР у наукових пакетах (SciPy, MATLAB) та високоточних фізичних симуляціях.'
+        }
+      ];
+
+      const cardsGrid = document.getElementById('theoryCardsGrid');
+      theoryConcepts.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'flip-card';
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', item.title + '. Натисніть для перегляду пояснення');
+        card.innerHTML = `
+          <div class="flip-card-inner">
+            <div class="flip-card-front">
+              <span class="card-tag">${item.tag}</span>
+              <h3>${item.title}</h3>
+              <div class="formula-box">${item.formula}</div>
+              <div class="flip-hint">
+                <span>Натисніть для пояснення</span>
+                <span>↻</span>
+              </div>
+            </div>
+            <div class="flip-card-back">
+              <div>
+                <h4>Математична суть:</h4>
+                <p>${item.desc}</p>
+              </div>
+              <div class="cs-note">
+                <strong>Застосування в ІТ:</strong> ${item.csNote}
+              </div>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => card.classList.toggle('flipped'));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.classList.toggle('flipped');
+          }
+        });
+        cardsGrid.appendChild(card);
+      });
+
+      /* ------------------------------------------------------------------------
+         4. ІНТЕРАКТИВНИЙ АЛГОРИТМ КЛАСИФІКАЦІЇ ТА РОЗВ'ЯЗКУ ДР
+         ------------------------------------------------------------------------ */
+      const algoTree = {
+        start: {
+          question: 'Крок 1. Який порядок має диференціальне рівняння?',
+          desc: 'Визначте найвищий порядок похідної невідомої функції y(x), що присутня в рівнянні.',
+          options: [
+            { label: 'Перший порядок (містить лише y\')', next: 'order1' },
+            { label: 'Другий порядок (містить y\'\')', next: 'order2' },
+            { label: 'Система рівнянь або нелінійне високого порядку', next: 'numerical_leaf' }
+          ]
+        },
+        order1: {
+          question: 'Крок 2. Чи можна подати рівняння у вигляді y\' = g(x)·h(y)?',
+          desc: 'Перевірте, чи розкладається права частина на добуток функції лише від x та функції лише від y.',
+          options: [
+            { label: 'Так, змінні відокремлюються', next: 'sep_leaf' },
+            { label: 'Ні, рівняння лінійне: y\' + P(x)y = Q(x)', next: 'lin1_leaf' },
+            { label: 'Ні, рівняння однорідне виду y\' = f(y/x)', next: 'hom1_leaf' },
+            { label: 'Складна нелінійна форма', next: 'numerical_leaf' }
+          ]
+        },
+        order2: {
+          question: 'Крок 2. Чи є рівняння лінійним зі сталими коефіцієнтами?',
+          desc: 'Перевірте, чи має воно вигляд a·y\'\' + b·y\' + c·y = f(x), де a, b, c — сталі числа.',
+          options: [
+            { label: 'Так, однорідне (f(x) = 0)', next: 'lin2_hom_leaf' },
+            { label: 'Так, неоднорідне (f(x) ≠ 0)', next: 'lin2_nonhom_leaf' },
+            { label: 'Ні, коефіцієнти змінні або рівняння нелінійне', next: 'numerical_leaf' }
+          ]
+        },
+        sep_leaf: {
+          isLeaf: true,
+          question: 'Алгоритм: Метод відокремлення змінних',
+          desc: '1) Запишіть похідну як dy/dx. 2) Перенесіть вирази з y до dy, а вирази з x до dx: dy/h(y) = g(x)dx. 3) Перевірте, чи не втрачаються корені рівняння h(y) = 0 (особливі розв\'язки). 4) Проінтегруйте обидві частини та додайте сталу C.'
+        },
+        lin1_leaf: {
+          isLeaf: true,
+          question: 'Алгоритм: Метод Бернуллі (y = u·v) або інтегрувальний множник',
+          desc: '1) Подайте шукану функцію як добуток y = u(x)·v(x), тоді y\' = u\'v + uv\'. 2) Підберіть функцію v(x) так, щоб v\' + P(x)v = 0 (відокремлення змінних). 3) Підставте знайдену v(x) у рівняння u\'·v(x) = Q(x) та знайдіть u(x) інтегруванням. 4) Запишіть відповідь y = u(x)·v(x).'
+        },
+        hom1_leaf: {
+          isLeaf: true,
+          question: 'Алгоритм: Підстановка t = y / x',
+          desc: '1) Замініть y = t(x)·x, тоді за правилом диференціювання добутку y\' = t\'·x + t. 2) Підставте у рівняння: t\'·x + t = f(t). 3) Отримане рівняння dt / (f(t) - t) = dx / x є рівнянням із відокремлюваними змінними. 4) Після інтегрування поверніться до t = y/x.'
+        },
+        lin2_hom_leaf: {
+          isLeaf: true,
+          question: 'Алгоритм: Метод характеристичного рівняння Ейлера',
+          desc: '1) Складіть характеристичне рівняння a·λ² + b·λ + c = 0. 2) Знайдіть дискримінант D = b² - 4ac. 3) Якщо D > 0: y = C₁e^(λ₁x) + C₂e^(λ₂x). Якщо D = 0: y = (C₁ + C₂x)e^(λx). Якщо D < 0 (λ = α ± iβ): y = e^(αx)(C₁cos(βx) + C₂sin(βx)).'
+        },
+        lin2_nonhom_leaf: {
+          isLeaf: true,
+          question: 'Алгоритм: Метод невизначених коефіцієнтів або варіації сталих',
+          desc: '1) Знайдіть загальний розв\'язок однорідного рівняння y_одн. 2) Якщо права частина f(x) є квазімногочленом (многочлен, експонента, sin/cos), шукайте частинний розв\'язок y* за видом правої частини з урахуванням кратності коренів λ. 3) Для довільної неперервної f(x) застосуйте метод варіації довільних сталих Лагранжа.'
+        },
+        numerical_leaf: {
+          isLeaf: true,
+          question: 'Алгоритм: Зведення до нормальної форми Коші та чисельне інтегрування (RK4)',
+          desc: '1) Зведіть рівняння n-го порядку до системи n рівнянь 1-го порядку: y₁ = y, y₂ = y\', ..., yₙ = y^(n-1). 2) Задайте вектор початкових умов Y(t₀) = Y₀ та крок дискретизації h. 3) Застосуйте метод Рунге-Кутти 4-го порядку (див. Вкладку 3) для покрокової апроксимації траєкторії.'
+        }
+      };
+
+      let algoHistory = ['start'];
+
+      function renderAlgoStep() {
+        const currentKey = algoHistory[algoHistory.length - 1];
+        const node = algoTree[currentKey];
+        const container = document.getElementById('algoContainer');
+        const crumbs = document.getElementById('algoBreadcrumbs');
+
+        crumbs.innerHTML = algoHistory.map((k, idx) =>
+          `<span class="crumb-pill">${idx + 1}. ${algoTree[k].question.replace(/^Крок \d+\.\s*/, '')}</span>`
+        ).join(' → ');
+
+        if (node.isLeaf) {
+          container.innerHTML = `
+            <div class="algo-question" style="color: var(--emerald);">✓ ${node.question}</div>
+            <div class="algo-desc" style="color: var(--text-main); font-size: 0.96rem; line-height: 1.65;">${node.desc}</div>
+            <div class="algo-options">
+              <button class="btn-primary" id="algoRestartInline">Перевірити інше рівняння</button>
+            </div>
+          `;
+          document.getElementById('algoRestartInline').addEventListener('click', () => {
+            algoHistory = ['start'];
+            renderAlgoStep();
+          });
+        } else {
+          container.innerHTML = `
+            <div class="algo-question">${node.question}</div>
+            <div class="algo-desc">${node.desc}</div>
+            <div class="algo-options">
+              ${node.options.map((opt, idx) => `<button class="btn-choice" data-next="${opt.next}">${opt.label}</button>`).join('')}
+            </div>
+          `;
+          container.querySelectorAll('.btn-choice').forEach(btn => {
+            btn.addEventListener('click', () => {
+              algoHistory.push(btn.getAttribute('data-next'));
+              renderAlgoStep();
+            });
+          });
+        }
+      }
+
+      document.getElementById('algoResetBtn').addEventListener('click', () => {
+        algoHistory = ['start'];
+        renderAlgoStep();
+      });
+      renderAlgoStep();
+
+      /* ------------------------------------------------------------------------
+         5. ВКЛАДКА 2 (СИМУЛЯЦІЯ А): ПОЛЕ НАПРЯМКІВ ТА ІНТЕГРАЛЬНІ КРИВІ
+         ------------------------------------------------------------------------ */
+      const slopeCanvas = document.getElementById('slopeFieldCanvas');
+      const slopeCtx = slopeCanvas.getContext('2d');
+
+      const slopeState = {
+        model: 'exp', // 'exp' | 'logistic' | 'trig'
+        k: 0.6,
+        cap: 3.0,
+        x0: 0.0,
+        y0: 0.8
+      };
+
+      const xMin = -5, xMax = 5, yMin = -4, yMax = 4;
+
+      function toCanvasX(x, w) {
+        return ((x - xMin) / (xMax - xMin)) * w;
+      }
+      function toCanvasY(y, h) {
+        return h - ((y - yMin) / (yMax - yMin)) * h;
+      }
+      function fromCanvasX(px, w) {
+        return xMin + (px / w) * (xMax - xMin);
+      }
+      function fromCanvasY(py, h) {
+        return yMin + ((h - py) / h) * (yMax - yMin);
+      }
+
+      function evalSlopeF(x, y) {
+        if (slopeState.model === 'exp') {
+          return slopeState.k * y;
+        } else if (slopeState.model === 'logistic') {
+          return slopeState.k * y * (1 - y / slopeState.cap);
+        } else {
+          return Math.sin(x) - slopeState.k * y;
+        }
+      }
+
+      function updateSlopeFormulaText() {
+        const box = document.getElementById('odeFormulaDisplay');
+        const kStr = slopeState.k.toFixed(2);
+        const x0Str = slopeState.x0.toFixed(1);
+        const y0Str = slopeState.y0.toFixed(1);
+
+        if (slopeState.model === 'exp') {
+          box.innerHTML = `ДР: dy/dx = ${kStr}·y &nbsp;|&nbsp; Умова: y(${x0Str}) = ${y0Str}<br>Точний розв'язок: y(x) = ${y0Str}·e^(${kStr}·(x - (${x0Str})))`;
+        } else if (slopeState.model === 'logistic') {
+          const capStr = slopeState.cap.toFixed(1);
+          box.innerHTML = `Рівняння Ферхюльста: dy/dx = ${kStr}·y·(1 - y/${capStr})<br>Рівноважні стани (ізокліни y'=0): y = 0 та y = ${capStr}`;
+        } else {
+          box.innerHTML = `Лінійне неоднорідне ДР: dy/dx = sin(x) - (${kStr})·y<br>Початкова умова Коші: y(${x0Str}) = ${y0Str}`;
+        }
+      }
+
+      function drawSlopeField() {
+        const w = slopeCanvas.width;
+        const h = slopeCanvas.height;
+        slopeCtx.clearRect(0, 0, w, h);
+
+        // Координатна сітка
+        slopeCtx.strokeStyle = '#e2e8f0';
+        slopeCtx.lineWidth = 1;
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          const px = toCanvasX(gx, w);
+          slopeCtx.beginPath();
+          slopeCtx.moveTo(px, 0);
+          slopeCtx.lineTo(px, h);
+          slopeCtx.stroke();
+        }
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          const py = toCanvasY(gy, h);
+          slopeCtx.beginPath();
+          slopeCtx.moveTo(0, py);
+          slopeCtx.lineTo(w, py);
+          slopeCtx.stroke();
+        }
+
+        // Головні осі Ox та Oy
+        slopeCtx.strokeStyle = '#64748b';
+        slopeCtx.lineWidth = 1.6;
+        const zeroX = toCanvasX(0, w);
+        const zeroY = toCanvasY(0, h);
+        slopeCtx.beginPath();
+        slopeCtx.moveTo(0, zeroY);
+        slopeCtx.lineTo(w, zeroY);
+        slopeCtx.moveTo(zeroX, 0);
+        slopeCtx.lineTo(zeroX, h);
+        slopeCtx.stroke();
+
+        // Підписи осей
+        slopeCtx.fillStyle = '#475569';
+        slopeCtx.font = '12px sans-serif';
+        slopeCtx.fillText('x', w - 16, zeroY - 6);
+        slopeCtx.fillText('y', zeroX + 8, 16);
+
+        // Побудова поля напрямків (відрізки дотичних)
+        const cols = 26;
+        const rows = 18;
+        const dxGrid = (xMax - xMin) / cols;
+        const dyGrid = (yMax - yMin) / rows;
+        const segLen = 14;
+
+        slopeCtx.strokeStyle = '#94a3b8';
+        slopeCtx.lineWidth = 1.4;
+
+        for (let i = 0; i <= cols; i++) {
+          for (let j = 0; j <= rows; j++) {
+            const x = xMin + i * dxGrid;
+            const y = yMin + j * dyGrid;
+            const slope = evalSlopeF(x, y);
+            if (!isFinite(slope)) continue;
+
+            // Враховуємо масштаб пікселів по X та Y для коректного кута нахилу
+            const scaleX = w / (xMax - xMin);
+            const scaleY = h / (yMax - yMin);
+            const angle = Math.atan2(-slope * scaleY, 1 * scaleX);
+
+            const cx = toCanvasX(x, w);
+            const cy = toCanvasY(y, h);
+            const vx = Math.cos(angle) * (segLen / 2);
+            const vy = Math.sin(angle) * (segLen / 2);
+
+            slopeCtx.beginPath();
+            slopeCtx.moveTo(cx - vx, cy - vy);
+            slopeCtx.lineTo(cx + vx, cy + vy);
+            slopeCtx.stroke();
+          }
+        }
+
+        // Якщо модель Ферхюльста — малюємо асимптоту y = K
+        if (slopeState.model === 'logistic') {
+          const capY = toCanvasY(slopeState.cap, h);
+          slopeCtx.save();
+          slopeCtx.setLineDash([6, 4]);
+          slopeCtx.strokeStyle = '#d97706';
+          slopeCtx.lineWidth = 1.5;
+          slopeCtx.beginPath();
+          slopeCtx.moveTo(0, capY);
+          slopeCtx.lineTo(w, capY);
+          slopeCtx.stroke();
+          slopeCtx.fillStyle = '#b45309';
+          slopeCtx.fillText(`y = K (${slopeState.cap})`, 12, capY - 6);
+          slopeCtx.restore();
+        }
+
+        // Інтегрування інтегральної кривої вправо та вліво від (x0, y0) методом RK4
+        function traceCurve(stepDir) {
+          const dt = 0.03 * stepDir;
+          let cx = slopeState.x0;
+          let cy = slopeState.y0;
+          slopeCtx.beginPath();
+          slopeCtx.moveTo(toCanvasX(cx, w), toCanvasY(cy, h));
+
+          for (let step = 0; step < 400; step++) {
+            if (cx < xMin - 0.5 || cx > xMax + 0.5 || Math.abs(cy) > 25) break;
+            const k1 = evalSlopeF(cx, cy);
+            const k2 = evalSlopeF(cx + dt / 2, cy + (dt * k1) / 2);
+            const k3 = evalSlopeF(cx + dt / 2, cy + (dt * k2) / 2);
+            const k4 = evalSlopeF(cx + dt, cy + dt * k3);
+            cy += (dt / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+            cx += dt;
+            slopeCtx.lineTo(toCanvasX(cx, w), toCanvasY(cy, h));
+          }
+          slopeCtx.stroke();
+        }
+
+        slopeCtx.strokeStyle = '#059669';
+        slopeCtx.lineWidth = 3;
+        traceCurve(1);
+        traceCurve(-1);
+
+        // Початкова точка Коші (x0, y0)
+        const p0X = toCanvasX(slopeState.x0, w);
+        const p0Y = toCanvasY(slopeState.y0, h);
+        slopeCtx.fillStyle = '#e11d48';
+        slopeCtx.beginPath();
+        slopeCtx.arc(p0X, p0Y, 6, 0, Math.PI * 2);
+        slopeCtx.fill();
+        slopeCtx.strokeStyle = '#ffffff';
+        slopeCtx.lineWidth = 2;
+        slopeCtx.stroke();
+
+        updateSlopeFormulaText();
+      }
+
+      // Прив'язка елементів керування Симуляції А
+      document.querySelectorAll('#odeModelSwitch .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#odeModelSwitch .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          slopeState.model = btn.getAttribute('data-model');
+
+          const capGroup = document.getElementById('paramCapGroup');
+          const kLabel = document.getElementById('paramKLabel');
+          if (slopeState.model === 'logistic') {
+            capGroup.style.display = 'flex';
+            kLabel.textContent = 'Темп росту r:';
+          } else if (slopeState.model === 'trig') {
+            capGroup.style.display = 'none';
+            kLabel.textContent = 'Коефіцієнт загасання a:';
+          } else {
+            capGroup.style.display = 'none';
+            kLabel.textContent = 'Параметр k (швидкість):';
+          }
+          drawSlopeField();
+        });
+      });
+
+      document.getElementById('paramK').addEventListener('input', (e) => {
+        slopeState.k = parseFloat(e.target.value);
+        document.getElementById('paramKVal').textContent = slopeState.k.toFixed(1);
+        drawSlopeField();
+      });
+
+      document.getElementById('paramCap').addEventListener('input', (e) => {
+        slopeState.cap = parseFloat(e.target.value);
+        document.getElementById('paramCapVal').textContent = slopeState.cap.toFixed(1);
+        drawSlopeField();
+      });
+
+      document.getElementById('initX0').addEventListener('input', (e) => {
+        slopeState.x0 = parseFloat(e.target.value);
+        document.getElementById('initX0Val').textContent = slopeState.x0.toFixed(1);
+        drawSlopeField();
+      });
+
+      document.getElementById('initY0').addEventListener('input', (e) => {
+        slopeState.y0 = parseFloat(e.target.value);
+        document.getElementById('initY0Val').textContent = slopeState.y0.toFixed(1);
+        drawSlopeField();
+      });
+
+      // Клік по Canvas задає нову початкову умову Коші
+      slopeCanvas.addEventListener('click', (e) => {
+        const rect = slopeCanvas.getBoundingClientRect();
+        const scaleX = slopeCanvas.width / rect.width;
+        const scaleY = slopeCanvas.height / rect.height;
+        const px = (e.clientX - rect.left) * scaleX;
+        const py = (e.clientY - rect.top) * scaleY;
+
+        slopeState.x0 = Math.max(-4, Math.min(4, parseFloat(fromCanvasX(px, slopeCanvas.width).toFixed(1))));
+        slopeState.y0 = Math.max(-3.5, Math.min(3.5, parseFloat(fromCanvasY(py, slopeCanvas.height).toFixed(1))));
+
+        document.getElementById('initX0').value = slopeState.x0;
+        document.getElementById('initX0Val').textContent = slopeState.x0.toFixed(1);
+        document.getElementById('initY0').value = slopeState.y0;
+        document.getElementById('initY0Val').textContent = slopeState.y0.toFixed(1);
+        drawSlopeField();
+      });
+
+      /* ------------------------------------------------------------------------
+         6. ВКЛАДКА 2 (СИМУЛЯЦІЯ Б): ГАРМОНІЧНИЙ ОСЦИЛЯТОР ІЗ ЗАГАСАННЯМ
+         ------------------------------------------------------------------------ */
+      const springCanvas = document.getElementById('springAnimCanvas');
+      const springCtx = springCanvas.getContext('2d');
+      const phaseCanvas = document.getElementById('phasePortraitCanvas');
+      const phaseCtx = phaseCanvas.getContext('2d');
+      const timeCanvas = document.getElementById('oscTimeGraphCanvas');
+      const timeCtx = timeCanvas.getContext('2d');
+
+      const oscState = {
+        m: 1.0,
+        c: 0.6,
+        k: 9.0,
+        x: 1.5,     // зміщення (м)
+        v: 0.0,     // швидкість x' (м/с)
+        t: 0.0,
+        running: true,
+        history: [] // масив {t, x, v}
+      };
+
+      function resetOscillator() {
+        oscState.x = 1.5;
+        oscState.v = 0.0;
+        oscState.t = 0.0;
+        oscState.history = [{ t: 0, x: 1.5, v: 0 }];
+        updateOscCharacteristicInfo();
+      }
+
+      function updateOscCharacteristicInfo() {
+        const { m, c, k } = oscState;
+        const disc = c * c - 4 * m * k;
+        const banner = document.getElementById('oscCharEqDisplay');
+        let regimeText = '';
+        let rootsText = '';
+
+        if (Math.abs(c) < 1e-6) {
+          const w0 = Math.sqrt(k / m);
+          regimeText = 'Незатухаючі гармонічні коливання (D < 0, α = 0)';
+          rootsText = `λ₁,₂ = ±${w0.toFixed(2)}i`;
+        } else if (disc < -1e-4) {
+          const alpha = -c / (2 * m);
+          const beta = Math.sqrt(-disc) / (2 * m);
+          regimeText = 'Слабке загасання — квазіперіодичний режим (D < 0)';
+          rootsText = `λ₁,₂ = ${alpha.toFixed(2)} ± ${beta.toFixed(2)}i`;
+        } else if (Math.abs(disc) <= 1e-4) {
+          const l1 = -c / (2 * m);
+          regimeText = 'Критичне загасання — найшвидше повернення без коливань (D = 0)';
+          rootsText = `λ₁ = λ₂ = ${l1.toFixed(2)} (кратний корінь)`;
+        } else {
+          const l1 = (-c + Math.sqrt(disc)) / (2 * m);
+          const l2 = (-c - Math.sqrt(disc)) / (2 * m);
+          regimeText = 'Сильне загасання — аперіодичний режим (D > 0)';
+          rootsText = `λ₁ = ${l1.toFixed(2)}, λ₂ = ${l2.toFixed(2)}`;
+        }
+
+        banner.innerHTML = `
+          Хар. рівняння: ${m.toFixed(1)}λ² + ${c.toFixed(1)}λ + ${k.toFixed(1)} = 0<br>
+          Корені: <strong>${rootsText}</strong><br>
+          Режим: <span style="color: var(--primary); font-weight: 700;">${regimeText}</span>
+        `;
+      }
+
+      function stepOscillatorPhysics(dt) {
+        // Інтегрування системи x' = v, v' = -(c/m)*v - (k/m)*x методом RK4
+        const { m, c, k } = oscState;
+        const acc = (x, v) => -(c / m) * v - (k / m) * x;
+
+        const k1x = oscState.v;
+        const k1v = acc(oscState.x, oscState.v);
+
+        const k2x = oscState.v + 0.5 * dt * k1v;
+        const k2v = acc(oscState.x + 0.5 * dt * k1x, oscState.v + 0.5 * dt * k1v);
+
+        const k3x = oscState.v + 0.5 * dt * k2v;
+        const k3v = acc(oscState.x + 0.5 * dt * k2x, oscState.v + 0.5 * dt * k2v);
+
+        const k4x = oscState.v + dt * k3v;
+        const k4v = acc(oscState.x + dt * k3x, oscState.v + dt * k3v);
+
+        oscState.x += (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
+        oscState.v += (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+        oscState.t += dt;
+
+        oscState.history.push({ t: oscState.t, x: oscState.x, v: oscState.v });
+        if (oscState.history.length > 450) {
+          oscState.history.shift();
+        }
+      }
+
+      function renderOscillatorCanvases() {
+        // 1. Анімація пружинного маятника (лівий верхній Canvas)
+        const sw = springCanvas.width, sh = springCanvas.height;
+        springCtx.clearRect(0, 0, sw, sh);
+
+        springCtx.fillStyle = '#0f172a';
+        springCtx.font = 'bold 13px sans-serif';
+        springCtx.fillText('Фізична модель: вантаж на пружині', 14, 22);
+
+        const wallX = 42;
+        const eqX = sw * 0.52;
+        const pixelsPerMeter = 65;
+        const massX = eqX + oscState.x * pixelsPerMeter;
+        const centerY = sh * 0.55;
+
+        // Опорна стіна та підлога
+        springCtx.strokeStyle = '#64748b';
+        springCtx.lineWidth = 3;
+        springCtx.beginPath();
+        springCtx.moveTo(wallX, centerY - 70);
+        springCtx.lineTo(wallX, centerY + 45);
+        springCtx.lineTo(sw - 20, centerY + 45);
+        springCtx.stroke();
+
+        // Лінія рівноваги x = 0
+        springCtx.save();
+        springCtx.setLineDash([5, 4]);
+        springCtx.strokeStyle = '#94a3b8';
+        springCtx.lineWidth = 1.5;
+        springCtx.beginPath();
+        springCtx.moveTo(eqX, centerY - 60);
+        springCtx.lineTo(eqX, centerY + 45);
+        springCtx.stroke();
+        springCtx.fillStyle = '#64748b';
+        springCtx.font = '11px monospace';
+        springCtx.fillText('x = 0', eqX - 14, centerY - 66);
+        springCtx.restore();
+
+        // Зигзагоподібна пружина
+        const coils = 14;
+        const springStart = wallX;
+        const springEnd = massX - 26;
+        const stepX = (springEnd - springStart) / coils;
+
+        springCtx.strokeStyle = '#1e3a8a';
+        springCtx.lineWidth = 2.4;
+        springCtx.beginPath();
+        springCtx.moveTo(springStart, centerY);
+        for (let i = 1; i < coils; i++) {
+          const sx = springStart + i * stepX;
+          const sy = centerY + (i % 2 === 0 ? -12 : 12);
+          springCtx.lineTo(sx, sy);
+        }
+        springCtx.lineTo(springEnd, centerY);
+        springCtx.stroke();
+
+        // Блок маси m
+        const boxSize = 42 + oscState.m * 4;
+        springCtx.fillStyle = '#4f46e5';
+        springCtx.strokeStyle = '#1e1b4b';
+        springCtx.lineWidth = 2;
+        springCtx.beginPath();
+        springCtx.roundRect(massX - boxSize / 2, centerY + 44 - boxSize, boxSize, boxSize, 8);
+        springCtx.fill();
+        springCtx.stroke();
+
+        springCtx.fillStyle = '#ffffff';
+        springCtx.font = 'bold 12px sans-serif';
+        springCtx.textAlign = 'center';
+        springCtx.fillText(`m=${oscState.m.toFixed(1)}`, massX, centerY + 44 - boxSize / 2 + 4);
+        springCtx.textAlign = 'left';
+
+        // 2. Фазовий портрет (x, x') (правий верхній Canvas)
+        const pw = phaseCanvas.width, ph = phaseCanvas.height;
+        phaseCtx.clearRect(0, 0, pw, ph);
+
+        phaseCtx.fillStyle = '#0f172a';
+        phaseCtx.font = 'bold 13px sans-serif';
+        phaseCtx.fillText('Фазовий портрет (x, v = x\')', 14, 22);
+
+        const pcx = pw / 2, pcy = ph / 2 + 10;
+        phaseCtx.strokeStyle = '#cbd5e1';
+        phaseCtx.lineWidth = 1.2;
+        phaseCtx.beginPath();
+        phaseCtx.moveTo(15, pcy);
+        phaseCtx.lineTo(pw - 15, pcy);
+        phaseCtx.moveTo(pcx, 35);
+        phaseCtx.lineTo(pcx, ph - 15);
+        phaseCtx.stroke();
+
+        phaseCtx.fillStyle = '#64748b';
+        phaseCtx.font = '11px sans-serif';
+        phaseCtx.fillText('x', pw - 22, pcy - 5);
+        phaseCtx.fillText('v', pcx + 6, 45);
+
+        if (oscState.history.length > 1) {
+          phaseCtx.strokeStyle = '#059669';
+          phaseCtx.lineWidth = 2;
+          phaseCtx.beginPath();
+          oscState.history.forEach((pt, i) => {
+            const px = pcx + pt.x * 75;
+            const py = pcy - pt.v * 22;
+            if (i === 0) phaseCtx.moveTo(px, py);
+            else phaseCtx.lineTo(px, py);
+          });
+          phaseCtx.stroke();
+
+          const last = oscState.history[oscState.history.length - 1];
+          phaseCtx.fillStyle = '#e11d48';
+          phaseCtx.beginPath();
+          phaseCtx.arc(pcx + last.x * 75, pcy - last.v * 22, 4.5, 0, Math.PI * 2);
+          phaseCtx.fill();
+        }
+
+        // 3. Графік зміщення x(t) у часі (нижній широкий Canvas)
+        const tw = timeCanvas.width, th = timeCanvas.height;
+        timeCtx.clearRect(0, 0, tw, th);
+
+        const midY = th / 2 + 6;
+        timeCtx.strokeStyle = '#cbd5e1';
+        timeCtx.lineWidth = 1.2;
+        timeCtx.beginPath();
+        timeCtx.moveTo(40, midY);
+        timeCtx.lineTo(tw - 15, midY);
+        timeCtx.moveTo(40, 20);
+        timeCtx.lineTo(40, th - 15);
+        timeCtx.stroke();
+
+        timeCtx.fillStyle = '#0f172a';
+        timeCtx.font = 'bold 12px sans-serif';
+        timeCtx.fillText(`Залежність координати від часу x(t)  |  t = ${oscState.t.toFixed(1)} с,  x = ${oscState.x.toFixed(2)} м`, 50, 20);
+
+        if (oscState.history.length > 1) {
+          timeCtx.strokeStyle = '#1e3a8a';
+          timeCtx.lineWidth = 2.4;
+          timeCtx.beginPath();
+          const startIdx = 0;
+          const span = Math.max(oscState.history.length - 1, 1);
+          oscState.history.forEach((pt, idx) => {
+            const gx = 40 + ((idx - startIdx) / span) * (tw - 65);
+            const gy = midY - pt.x * 42;
+            if (idx === 0) timeCtx.moveTo(gx, gy);
+            else timeCtx.lineTo(gx, gy);
+          });
+          timeCtx.stroke();
+        }
+      }
+
+      // Пресети та повзунки осцилятора
+      document.querySelectorAll('#oscPresetSwitch .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#oscPresetSwitch .seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const preset = btn.getAttribute('data-preset');
+          oscState.m = 1.0;
+          oscState.k = 9.0;
+          if (preset === 'undamped') oscState.c = 0.0;
+          else if (preset === 'underdamped') oscState.c = 0.6;
+          else if (preset === 'critical') oscState.c = 6.0; // c = 2*sqrt(m*k) = 6.0
+          else if (preset === 'overdamped') oscState.c = 9.5;
+
+          document.getElementById('oscM').value = oscState.m;
+          document.getElementById('oscMVal').textContent = oscState.m.toFixed(1);
+          document.getElementById('oscC').value = oscState.c;
+          document.getElementById('oscCVal').textContent = oscState.c.toFixed(1);
+          document.getElementById('oscK').value = oscState.k;
+          document.getElementById('oscKVal').textContent = oscState.k.toFixed(1);
+          resetOscillator();
+        });
+      });
+
+      ['oscM', 'oscC', 'oscK'].forEach(id => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          const val = parseFloat(e.target.value);
+          if (id === 'oscM') { oscState.m = val; document.getElementById('oscMVal').textContent = val.toFixed(1); }
+          if (id === 'oscC') { oscState.c = val; document.getElementById('oscCVal').textContent = val.toFixed(1); }
+          if (id === 'oscK') { oscState.k = val; document.getElementById('oscKVal').textContent = val.toFixed(1); }
+          updateOscCharacteristicInfo();
+        });
+      });
+
+      document.getElementById('oscToggleBtn').addEventListener('click', (e) => {
+        oscState.running = !oscState.running;
+        e.target.textContent = oscState.running ? '⏸ Пауза' : '▶ Продовжити';
+      });
+
+      document.getElementById('oscResetBtn').addEventListener('click', resetOscillator);
+
+      resetOscillator();
+
+      // Головний цикл анімації (працює плавно, коли активна Вкладка 2)
+      let lastFrameTime = performance.now();
+      function animationLoop(now) {
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+        lastFrameTime = now;
+
+        const simTabActive = document.getElementById('tab-simulations').classList.contains('active');
+        if (simTabActive) {
+          if (oscState.running) {
+            stepOscillatorPhysics(dt);
+          }
+          renderOscillatorCanvases();
+        }
+        requestAnimationFrame(animationLoop);
+      }
+      requestAnimationFrame(animationLoop);
+
+      /* ------------------------------------------------------------------------
+         7. ВКЛАДКА 3: ПОРІВНЯННЯ ЧИСЕЛЬНИХ МЕТОДІВ (EULER, HEUN, RK4)
+         ------------------------------------------------------------------------ */
+      const numCanvas = document.getElementById('numericalCanvas');
+      const numCtx = numCanvas.getContext('2d');
+
+      // Тестове рівняння: y' = y * cos(x), y(0) = 1 -> y(x) = exp(sin(x))
+      const fNum = (x, y) => y * Math.cos(x);
+      const exactNum = (x) => Math.exp(Math.sin(x));
+
+      function solveNumericalMethods(h) {
+        const xEnd = 8.0;
+        const steps = Math.round(xEnd / h);
+        const actualH = xEnd / steps;
+
+        const euler = [{ x: 0, y: 1 }];
+        const heun = [{ x: 0, y: 1 }];
+        const rk4 = [{ x: 0, y: 1 }];
+
+        let ye = 1, yh = 1, yr = 1;
+        let maxErrE = 0, maxErrH = 0, maxErrR = 0;
+
+        for (let i = 0; i < steps; i++) {
+          const x = i * actualH;
+          const xNext = (i + 1) * actualH;
+
+          // 1. Метод Ейлера
+          ye = ye + actualH * fNum(x, ye);
+          euler.push({ x: xNext, y: ye });
+
+          // 2. Модифікований метод Ейлера (Хойна)
+          const k1h = fNum(x, yh);
+          const yPred = yh + actualH * k1h;
+          const k2h = fNum(xNext, yPred);
+          yh = yh + (actualH / 2) * (k1h + k2h);
+          heun.push({ x: xNext, y: yh });
+
+          // 3. Метод Рунге-Кутти 4-го порядку (RK4)
+          const k1 = fNum(x, yr);
+          const k2 = fNum(x + actualH / 2, yr + (actualH / 2) * k1);
+          const k3 = fNum(x + actualH / 2, yr + (actualH / 2) * k2);
+          const k4 = fNum(x + actualH, yr + actualH * k3);
+          yr = yr + (actualH / 6) * (k1 + 2 * k2 + 2 * k3 + k4);
+          rk4.push({ x: xNext, y: yr });
+
+          const ex = exactNum(xNext);
+          maxErrE = Math.max(maxErrE, Math.abs(ex - ye));
+          maxErrH = Math.max(maxErrH, Math.abs(ex - yh));
+          maxErrR = Math.max(maxErrR, Math.abs(ex - yr));
+        }
+
+        return {
+          steps,
+          actualH,
+          euler,
+          heun,
+          rk4,
+          exactEnd: exactNum(xEnd),
+          maxErrE,
+          maxErrH,
+          maxErrR
+        };
+      }
+
+      function updateNumericalComparison() {
+        const h = parseFloat(document.getElementById('numStepSlider').value);
+        document.getElementById('numStepVal').textContent = h.toFixed(2);
+
+        const res = solveNumericalMethods(h);
+        document.getElementById('numStepsCount').textContent = res.steps;
+
+        const showExact = document.getElementById('showExact').checked;
+        const showEuler = document.getElementById('showEuler').checked;
+        const showHeun = document.getElementById('showHeun').checked;
+        const showRK4 = document.getElementById('showRK4').checked;
+
+        // Малювання на Canvas
+        const w = numCanvas.width, ch = numCanvas.height;
+        numCtx.clearRect(0, 0, w, ch);
+
+        const padL = 48, padR = 20, padT = 24, padB = 34;
+        const plotW = w - padL - padR;
+        const plotH = ch - padT - padB;
+        const xMaxNum = 8.0, yMinNum = 0, yMaxNum = 3.2;
+
+        const mapX = (x) => padL + (x / xMaxNum) * plotW;
+        const mapY = (y) => padT + plotH - ((y - yMinNum) / (yMaxNum - yMinNum)) * plotH;
+
+        // Сітка
+        numCtx.strokeStyle = '#e2e8f0';
+        numCtx.lineWidth = 1;
+        for (let gx = 0; gx <= 8; gx++) {
+          const px = mapX(gx);
+          numCtx.beginPath();
+          numCtx.moveTo(px, padT);
+          numCtx.lineTo(px, padT + plotH);
+          numCtx.stroke();
+          numCtx.fillStyle = '#64748b';
+          numCtx.font = '11px monospace';
+          numCtx.fillText(gx.toString(), px - 4, padT + plotH + 16);
+        }
+        for (let gy = 0; gy <= 3; gy += 0.5) {
+          const py = mapY(gy);
+          numCtx.beginPath();
+          numCtx.moveTo(padL, py);
+          numCtx.lineTo(padL + plotW, py);
+          numCtx.stroke();
+          numCtx.fillStyle = '#64748b';
+          numCtx.fillText(gy.toFixed(1), 10, py + 4);
+        }
+
+        // Осі
+        numCtx.strokeStyle = '#475569';
+        numCtx.lineWidth = 1.5;
+        numCtx.beginPath();
+        numCtx.moveTo(padL, padT);
+        numCtx.lineTo(padL, padT + plotH);
+        numCtx.lineTo(padL + plotW, padT + plotH);
+        numCtx.stroke();
+
+        // 1. Точний розв'язок
+        if (showExact) {
+          numCtx.strokeStyle = '#0f172a';
+          numCtx.lineWidth = 3;
+          numCtx.beginPath();
+          for (let i = 0; i <= 200; i++) {
+            const x = (i / 200) * xMaxNum;
+            const y = exactNum(x);
+            if (i === 0) numCtx.moveTo(mapX(x), mapY(y));
+            else numCtx.lineTo(mapX(x), mapY(y));
+          }
+          numCtx.stroke();
+        }
+
+        function drawSeries(arr, color, dashed) {
+          numCtx.save();
+          if (dashed) numCtx.setLineDash([5, 3]);
+          numCtx.strokeStyle = color;
+          numCtx.fillStyle = color;
+          numCtx.lineWidth = 2;
+          numCtx.beginPath();
+          arr.forEach((pt, idx) => {
+            const px = mapX(pt.x);
+            const py = mapY(pt.y);
+            if (idx === 0) numCtx.moveTo(px, py);
+            else numCtx.lineTo(px, py);
+          });
+          numCtx.stroke();
+          numCtx.restore();
+
+          arr.forEach(pt => {
+            numCtx.fillStyle = color;
+            numCtx.beginPath();
+            numCtx.arc(mapX(pt.x), mapY(pt.y), 3.5, 0, Math.PI * 2);
+            numCtx.fill();
+          });
+        }
+
+        if (showEuler) drawSeries(res.euler, '#e11d48', true);
+        if (showHeun) drawSeries(res.heun, '#d97706', false);
+        if (showRK4) drawSeries(res.rk4, '#059669', false);
+
+        // Оновлення таблиці похибок
+        const tbody = document.getElementById('errorTableBody');
+        tbody.innerHTML = `
+          <tr>
+            <td><strong>Аналітичний розв'язок</strong></td>
+            <td>Точний</td>
+            <td>—</td>
+            <td>${res.exactEnd.toFixed(6)}</td>
+            <td>0.000000</td>
+          </tr>
+          <tr>
+            <td style="color: #e11d48; font-weight: 700;">Метод Ейлера</td>
+            <td>O(h)</td>
+            <td>1</td>
+            <td>${res.euler[res.euler.length - 1].y.toFixed(6)}</td>
+            <td style="color: #e11d48;">${res.maxErrE.toFixed(6)}</td>
+          </tr>
+          <tr>
+            <td style="color: #d97706; font-weight: 700;">Метод Хойна (мод. Ейлер)</td>
+            <td>O(h²)</td>
+            <td>2</td>
+            <td>${res.heun[res.heun.length - 1].y.toFixed(6)}</td>
+            <td style="color: #d97706;">${res.maxErrH.toFixed(6)}</td>
+          </tr>
+          <tr>
+            <td style="color: #059669; font-weight: 700;">Метод Рунге-Кутти (RK4)</td>
+            <td>O(h⁴)</td>
+            <td>4</td>
+            <td>${res.rk4[res.rk4.length - 1].y.toFixed(6)}</td>
+            <td style="color: #059669; font-weight: 700;">${res.maxErrR.toFixed(6)}</td>
+          </tr>
+        `;
+      }
+
+      document.getElementById('numStepSlider').addEventListener('input', updateNumericalComparison);
+      ['showExact', 'showEuler', 'showHeun', 'showRK4'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateNumericalComparison);
+      });
+
+      /* ------------------------------------------------------------------------
+         8. ВКЛАДКА 4: ПЕРЕВІРЕНІ УКРАЇНСЬКІ ТА ЗАХІДНІ ПІДРУЧНИКИ
+         ------------------------------------------------------------------------ */
+      const verifiedSources = [
+        {
+          origin: 'ua',
+          type: 'Фундаментальний підручник',
+          authors: 'Самойленко А. М., Перестюк М. О., Парасюк І. О.',
+          title: 'Диференціальні рівняння',
+          pub: 'Київ: Либідь (університетський підручник)',
+          guide: 'Класичний курс Київського національного університету імені Тараса Шевченка. Рекомендується для глибокого розуміння теорем існування та єдиності розв\'язків, лінійних систем і теорії стійкості за Ляпуновим.'
+        },
+        {
+          origin: 'ua',
+          type: 'Практикум / Задачник',
+          authors: 'Самойленко А. М., Кривошея С. А., Перестюк М. О.',
+          title: 'Диференціальні рівняння у прикладах і задачах',
+          pub: 'Київ: Либідь',
+          guide: 'Містить детальні алгоритми та покроково розібрані приклади розв\'язання всіх основних типів ДР 1-го та вищих порядків, а також систем диференціальних рівнянь.'
+        },
+        {
+          origin: 'ua',
+          type: 'Курс вищої математики',
+          authors: 'Дубовик В. П., Юрик І. І.',
+          title: 'Вища математика',
+          pub: 'Київ: А.С.К. / Ігнатекс-Україна',
+          guide: 'Доступний та структурований виклад для технічних та ІТ-спеціальностей. Особливо корисні розділи про лінійні ДР зі сталими коефіцієнтами та операційний метод (перетворення Лапласа).'
+        },
+        {
+          origin: 'ua',
+          type: 'Курс вищої математики',
+          authors: 'Овчинников П. П., Лисицька І. М., Михайленко В. М.',
+          title: 'Вища математика (у 2-х частинах)',
+          pub: 'Київ: Техніка',
+          guide: 'Частина 2 містить чітко систематизований матеріал із звичайних диференціальних рівнянь, наближених методів їх розв\'язування та прикладних задач інженерії.'
+        },
+        {
+          origin: 'west',
+          type: 'Західний стандарт / Моделювання',
+          authors: 'William E. Boyce, Richard C. DiPrima',
+          title: 'Elementary Differential Equations and Boundary Value Problems',
+          pub: 'John Wiley & Sons',
+          guide: 'Один із найпопулярніших у світі підручників для студентів інженерії та Computer Science. Містить чудові розділи з якісного аналізу фазових площин, чисельних методів та математичного моделювання.'
+        },
+        {
+          origin: 'west',
+          type: 'Прикладний курс / Моделювання',
+          authors: 'Dennis G. Zill',
+          title: 'A First Course in Differential Equations with Modeling Applications',
+          pub: 'Cengage Learning',
+          guide: 'Зосереджений на зв\'язку теорії ДР із реальними фізичними, біологічними та технічними моделями (динаміка популяцій, коливальні контури, кінетика).'
+        },
+        {
+          origin: 'west',
+          type: 'Геометричний та якісний підхід',
+          authors: 'Vladimir I. Arnold (В. І. Арнольд)',
+          title: 'Ordinary Differential Equations',
+          pub: 'MIT Press / Springer',
+          guide: 'Незамінне джерело для розуміння геометричної природи диференціальних рівнянь, векторних полів, фазових потоків та динамічних систем.'
+        },
+        {
+          origin: 'west',
+          type: 'Синтез з лінійною алгеброю',
+          authors: 'Gilbert Strang',
+          title: 'Differential Equations and Linear Algebra',
+          pub: 'Wellesley-Cambridge Press',
+          guide: 'Книга професора MIT, що поєднує диференціальні рівняння з власними значеннями, матричними експонентами та дискретними різницевими схемами.'
+        }
+      ];
+
+      function renderSources(filter) {
+        const grid = document.getElementById('sourcesGrid');
+        const filtered = verifiedSources.filter(s => {
+          if (filter === 'all') return true;
+          if (filter === 'ua') return s.origin === 'ua';
+          if (filter === 'west') return s.origin === 'west';
+          if (filter === 'practice') return s.type.includes('Практикум') || s.type.includes('Моделювання');
+          return true;
+        });
+
+        grid.innerHTML = filtered.map(s => `
+          <article class="source-card">
+            <div>
+              <div class="source-badges" style="margin-bottom: 0.6rem;">
+                <span class="${s.origin === 'ua' ? 'badge-ua' : 'badge-west'}">
+                  ${s.origin === 'ua' ? '🇺🇦 Українське видання' : '🌐 Західний підручник'}
+                </span>
+                <span class="badge-type">${s.type}</span>
+              </div>
+              <h4>«${s.title}»</h4>
+              <div class="source-authors">${s.authors}</div>
+              <div class="source-meta">${s.pub}</div>
+            </div>
+            <div class="source-guide">
+              <strong>Що вивчати студенту-інформатику:</strong> ${s.guide}
+            </div>
+          </article>
+        `).join('');
+      }
+
+      document.querySelectorAll('#sourceFilterBar .filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#sourceFilterBar .filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderSources(btn.getAttribute('data-filter'));
+        });
+      });
+
+      renderSources('all');
+
+      // Локальне збереження нотаток студента (localStorage)
+      const notesArea = document.getElementById('studentNotesArea');
+      const notesStatus = document.getElementById('notesSaveStatus');
+      const STORAGE_KEY = 'de_course_student_notes_v1';
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) notesArea.value = saved;
+      } catch (e) {
+        notesStatus.textContent = 'Локальне сховище обмежене режимом перегляду';
+      }
+
+      notesArea.addEventListener('input', () => {
+        try {
+          localStorage.setItem(STORAGE_KEY, notesArea.value);
+          notesStatus.textContent = '✓ Збережено локально (' + new Date().toLocaleTimeString('uk-UA') + ')';
+        } catch (e) {
+          // Ігноруємо у приватному режимі
+        }
+      });
+
+      document.getElementById('clearNotesBtn').addEventListener('click', () => {
+        notesArea.value = '';
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        notesStatus.textContent = 'Нотатки очищено';
+        showToast('Нотатки очищено');
+      });
+
+      // Початкова ініціалізація графіків
+      drawSlopeField();
+      updateNumericalComparison();
+    })();
+  </script>
+
+</body></html>
