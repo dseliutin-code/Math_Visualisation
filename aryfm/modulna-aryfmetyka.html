@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Модульна арифметика для криптографії · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+table.pf td{text-align:left;white-space:normal}
+.crow{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.crow input{width:90px}
+.crtg-wrap,.heat-wrap{overflow:auto;max-height:520px}
+table.crtg{border-collapse:separate;border-spacing:3px;margin:0 auto}
+table.crtg th{font-size:.72rem;color:var(--muted);padding:2px 5px}
+table.crtg td{min-width:30px;height:28px;text-align:center;border-radius:6px;background:var(--green-l);font-weight:700;font-size:.8rem;color:var(--green-d)}
+table.crtg td.empty{background:repeating-linear-gradient(45deg,#f1ede4 0 5px,#faf8f3 5px 10px)}
+table.crtg td.sol{background:var(--gold);color:var(--green-dd);box-shadow:0 0 0 3px rgba(202,157,72,.4);font-weight:800}
+table.heat{border-collapse:separate;border-spacing:2px;font-size:.7rem}
+table.heat th{color:var(--muted);padding:1px 4px;font-weight:700}
+table.heat td{min-width:22px;height:20px;text-align:center;border-radius:4px;color:#1a2f2b;font-weight:700}
+table.heat tr.cur td{outline:2px solid var(--green-dd)}
+table.heat th.root{background:var(--gold);color:var(--green-dd);border-radius:5px}
+table.heat th.qr{box-shadow:inset 0 0 0 2px var(--green)}
+.seqmr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0}
+.seqmr span{background:#eee9de;border-radius:8px;padding:4px 9px;font-weight:800;font-family:ui-monospace,monospace}
+.seqmr span.one{background:var(--true-l);color:var(--true)} .seqmr span.m1{background:var(--gold-l);color:var(--gold-d)}
+.seqmr i{color:var(--muted);font-style:normal}
+.cipher{background:var(--gold-l);padding:3px 8px;border-radius:6px;letter-spacing:.08em}
+.abet{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
+.abet span{display:flex;flex-direction:column;align-items:center;width:30px;border-radius:6px;background:#faf8f3;border:1px solid var(--line);font-size:.78rem;line-height:1.25;padding:2px 0}
+.abet b{color:var(--green-d)}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Модульна арифметика для криптографії</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">≡</div><h1>Модульна арифметика для криптографії</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Евклід, КТО, Ейлер, тести простоти">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Модульна арифметика для криптографії</h2>
+    <p>Криптографія з відкритим ключем тримається на асиметрії: деякі операції за модулем виконуються дуже швидко (НСД, обернений елемент, піднесення до степеня, перевірка простоти), а обернені до них (розклад на множники, дискретний логарифм), наскільки відомо, — дуже повільно.</p></div>
+
+  <div class="card">
+    <h3>1. Алгоритм Евкліда і співвідношення Безу</h3>
+    <div class="grid2">
+      <div>
+        <div class="thm"><b>Лема 8.1</b>Якщо \(a=qb+r\), то \(\gcd(a,b)=\gcd(b,r)\).</div>
+        <p>Ділимо з остачею, доки остача не стане нулем; остання ненульова остача — НСД. Розширений алгоритм паралельно веде коефіцієнти \(u_i,v_i\) з \(r_i=u_ia+v_ib\).</p>
+        <div class="thm"><b>Теорема 8.2 (Безу)</b>Існують цілі \(u,v\) з \(\gcd(a,b)=ua+vb\). Зокрема, \(a\) оборотне за модулем \(n\) тоді й лише тоді, коли \(\gcd(a,n)=1\).</div>
+      </div>
+      <div>
+        <div class="defn"><b>Приклад 8.3</b>\(240=5\cdot46+10,\ 46=4\cdot10+6,\ 10=1\cdot6+4,\ 6=1\cdot4+2,\ 4=2\cdot2\). Отже, \[\gcd(240,46)=2=(-9)\cdot240+47\cdot46.\]</div>
+        <p><b>Наслідки.</b> Лема Евкліда: якщо \(p\mid ab\), то \(p\mid a\) або \(p\mid b\). Конгруенція \(ax\equiv b\pmod n\) розв’язна тоді й лише тоді, коли \(g=\gcd(a,n)\mid b\), і тоді має \(g\) розв’язків. <b>Теорема Ламе:</b> кількість ділень не перевищує \(\log_\varphi b+1\); найгірший випадок — сусідні числа Фібоначчі.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>2. Китайська теорема про остачі</h3>
+      <div class="thm"><b>Теорема 8.7</b>Якщо \(n_1,\dots,n_k\) попарно взаємно прості, \(N=n_1\cdots n_k\), то система \(x\equiv a_i\pmod{n_i}\) має єдиний розв’язок за модулем \(N\): \[x\equiv\sum_i a_iN_iM_i\pmod N,\quad N_i=\frac N{n_i},\ M_i\equiv N_i^{-1}\pmod{n_i}.\] Інакше кажучи, \(\mathbb Z_N\cong\mathbb Z_{n_1}\times\dots\times\mathbb Z_{n_k}\).</div>
+      <p>Задача Сунь-цзи: \(x\equiv2\ (3),\ x\equiv3\ (5),\ x\equiv2\ (7)\) дає \(x=23\).</p>
+    </div>
+    <div class="card">
+      <h3>3. Теореми Ейлера і Ферма</h3>
+      <div class="thm"><b>Теорема 8.9 (Ейлер)</b>Якщо \(\gcd(a,n)=1\), то \(a^{\varphi(n)}\equiv1\pmod n\).</div>
+      <div class="thm"><b>Мала теорема Ферма</b>Якщо \(p\) просте і \(p\nmid a\), то \(a^{p-1}\equiv1\pmod p\); для всіх \(a\): \(a^p\equiv a\).</div>
+      <p>Показники можна зменшувати <b>за модулем \(\varphi(n)\)</b>: якщо \(e\equiv e'\pmod{\varphi(n)}\), то \(a^e\equiv a^{e'}\). Доведення: множення на \(a\) переставляє зведену систему лишків.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>4. Первісні корені і квадратичні лишки</h3>
+      <div class="thm"><b>Теорема 8.12</b>Мультиплікативна група \(\mathbb F_q^*\) скінченного поля циклічна; зокрема, для кожного простого \(p\) існує <i>первісний корінь</i> — елемент порядку \(p-1\).</div>
+      <div class="thm"><b>Твердження 8.13</b>Нехай \(p-1=\ell_1^{e_1}\cdots\ell_s^{e_s}\). Тоді \(g\) — первісний корінь тоді й лише тоді, коли \(g^{(p-1)/\ell_i}\not\equiv1\) для всіх \(i\).</div>
+      <p>Для \(p=23\): \(22=2\cdot11\), \(5^2\equiv2\), \(5^{11}\equiv-1\), тож 5 — первісний корінь.</p>
+      <div class="thm"><b>Критерій Ейлера</b>Серед елементів \(\mathbb F_p^*\) рівно \(\frac{p-1}2\) квадратів, і \(a\) — квадратичний лишок тоді й лише тоді, коли \(a^{(p-1)/2}\equiv1\pmod p\).</div>
+    </div>
+    <div class="card">
+      <h3>5. Швидке піднесення до степеня і тести простоти</h3>
+      <p><b>Повторне піднесення до квадрата</b>: \(a^e\bmod n\) за не більше ніж \(2\lfloor\log_2e\rfloor\) множень. Для \(3^{45}\bmod101\): \(45=(101101)_2\), лише 5 квадратів і 3 множення замість 44 множень; відповідь 32.</p>
+      <p><b>Тест Ферма</b> ненадійний: <i>числа Кармайкла</i> (561, 1105, 1729, …) складені, але \(a^{n-1}\equiv1\) для всіх взаємно простих \(a\). <b>Критерій Корсельта:</b> \(n\) — число Кармайкла тоді й лише тоді, коли воно вільне від квадратів і \(p-1\mid n-1\) для кожного простого \(p\mid n\).</p>
+      <div class="thm"><b>Тест Міллера–Рабіна</b>Запишемо \(n-1=2^sd\), \(d\) непарне. Якщо \(n\) просте, то \(a^d\equiv1\) або \(a^{2^rd}\equiv-1\) для деякого \(r\lt s\). Для складеного \(n\) таку умову задовольняють не більше \(\frac14\) основ (Моньє, Рабін, 1980).</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>6. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>Ділення без перевірки</b>Скорочувати \(ab\equiv ac\pmod n\) на \(a\) можна лише при \(\gcd(a,n)=1\): \(2\cdot1\equiv2\cdot4\pmod6\), але \(1\not\equiv4\).</div>
+      <div class="warn"><b>Показник за модулем \(n\)</b>Показники зменшують за модулем \(\varphi(n)\), а не \(n\): \(2^7\equiv2\pmod7\), але \(2^0=1\).</div>
+      <div class="warn"><b>КТО для невзаємно простих модулів</b>Система \(x\equiv0\ (4),\ x\equiv1\ (6)\) розв’язків не має.</div>
+      <div class="warn"><b>Тест Ферма «доводить» простоту?</b>Ні: імовірнісний тест доводить лише складеність. Первісний корінь і квадратичний лишок — різні речі: квадрат ніколи не є первісним коренем.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЕВКЛІД ============ -->
+<section class="page" id="euclid" data-ic="gcd" data-title="Алгоритм Евкліда" data-sub="НСД, Безу, обернений елемент">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Розширений алгоритм Евкліда</h2>
+    <p>Введіть два числа (можна дуже великі). Застосунок покаже всі ділення, коефіцієнти Безу, обернений елемент і геометричний зміст: прямокутник \(a\times b\) заповнюється найбільшими можливими квадратами.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="flex:1;min-width:160px"><label for="ea">a</label><input id="ea" class="mono" type="text" value="240"></div>
+      <div class="field" style="flex:1;min-width:160px"><label for="eb">b</label><input id="eb" class="mono" type="text" value="46"></div>
+      <div class="field" style="flex:1;min-width:160px"><label for="ec">c (для конгруенції ax ≡ c mod b)</label><input id="ec" class="mono" type="text" value="6"></div>
+    </div>
+    <div class="err" id="eErr"></div>
+    <div class="chips" id="ePresets"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Ділення з остачею</h3><div class="tbl-wrap"><table class="tt" id="eTbl"></table></div><div id="eRes" style="margin-top:12px"></div></div>
+    <div class="card"><h3>Геометрія алгоритму</h3><div class="svgbox" id="eSvg"></div><p class="hint" id="eSvgNote"></p></div>
+  </div>
+</section>
+
+<!-- ============ КТО ============ -->
+<section class="page" id="crt" data-ic="CRT" data-title="Китайська теорема" data-sub="Системи конгруенцій">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Китайська теорема про остачі</h2>
+    <p>Задайте систему конгруенцій. Застосунок перевірить, чи модулі попарно взаємно прості, побудує розв’язок за формулою і покаже, як \(\mathbb Z_{N}\) «розкладається» в таблицю \(\mathbb Z_{n_1}\times\mathbb Z_{n_2}\).</p></div>
+  <div class="card">
+    <div id="crtRows"></div>
+    <div class="row"><button class="btn ghost sm" id="crtAdd">+ рівняння</button><div class="chips" id="crtPresets"></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Розв’язок</h3><div id="crtSol"></div></div>
+    <div class="card"><h3>Таблиця \(\mathbb Z_{n_1}\times\mathbb Z_{n_2}\)</h3><div id="crtGrid" class="crtg-wrap"></div><p class="hint">Число \(x\in\{0,\dots,n_1n_2-1\}\) стоїть у рядку \(x\bmod n_1\) і стовпчику \(x\bmod n_2\). Для взаємно простих модулів кожна клітинка заповнена рівно одним числом — це бієкція з КТО.</p></div>
+  </div>
+</section>
+
+<!-- ============ СТЕПЕНІ ============ -->
+<section class="page" id="powers" data-ic="aᵏ" data-title="Степені за модулем" data-sub="Порядок, первісні корені, лишки">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Степені, порядки і первісні корені</h2>
+    <p>Таблиця \(a^k\bmod n\) — це «теплова карта» мультиплікативної групи. Рядки первісних коренів пробігають усі ненульові залишки; квадратичні лишки підсвічено окремо.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="width:150px"><label for="pwN">Модуль n</label><input id="pwN" type="number" value="23" min="2" max="60"></div>
+      <div class="field" style="width:150px"><label for="pwA">Основа a</label><input id="pwA" type="number" value="5" min="1"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Цикл степенів \(a\)</h3><div class="svgbox" id="pwCycle"></div><div id="pwInfo" style="margin-top:10px"></div></div>
+    <div class="card"><h3>Теплова карта \(a^k\bmod n\)</h3><div id="pwHeat" class="heat-wrap"></div><div id="pwSum" style="margin-top:10px"></div></div>
+  </div>
+</section>
+
+<!-- ============ ПРОСТОТА ============ -->
+<section class="page" id="prime" data-ic="℘" data-title="Тести простоти" data-sub="Швидкий степінь, Ферма, Міллер–Рабін">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Швидке піднесення до степеня і тести простоти</h2>
+    <p>Перевірте число тестом Ферма і тестом Міллера–Рабіна з різними основами. Числа Кармайкла обманюють перший тест, але не другий.</p></div>
+  <div class="card">
+    <h3>Повторне піднесення до квадрата</h3>
+    <div class="row">
+      <div class="field" style="flex:1"><label>a</label><input id="fpA" class="mono" type="text" value="3"></div>
+      <div class="field" style="flex:1"><label>e</label><input id="fpE" class="mono" type="text" value="45"></div>
+      <div class="field" style="flex:1"><label>n</label><input id="fpN" class="mono" type="text" value="101"></div>
+    </div>
+    <div id="fpOut"></div>
+  </div>
+  <div class="card">
+    <h3>Ферма проти Міллера–Рабіна</h3>
+    <div class="row">
+      <div class="field" style="flex:2;min-width:200px"><label>n</label><input id="mrN" class="mono" type="text" value="561"></div>
+      <div class="field" style="flex:1;min-width:100px"><label>основа a</label><input id="mrA" class="mono" type="text" value="2"></div>
+    </div>
+    <div class="chips" id="mrPresets"></div>
+    <div class="grid2" style="margin-top:12px"><div id="mrFermat"></div><div id="mrMR"></div></div>
+    <div id="mrAll" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="IBAN, ISBN, афінний шифр">
+  <div class="page-head"><div class="kicker">Модульна арифметика в реальному світі</div><h2>Де працює арифметика остач</h2>
+    <p>Контрольні цифри банківських рахунків і книжок, шифри, календар — усе це обчислення за модулем.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Перевірка IBAN: остача за модулем 97</h3>
+      <p>Український IBAN має вигляд UA + 2 контрольні цифри + 6 цифр коду банку + 19 цифр рахунку. Щоб перевірити номер, перші 4 символи переносять у кінець, літери замінюють числами (A = 10, …, U = 30, Z = 35) і рахують остачу від ділення на 97: для правильного номера вона дорівнює 1. Одна помилка в цифрі чи перестановка сусідніх цифр завжди змінюють остачу. Номер у полі — вигаданий приклад для навчання, а не реальний рахунок.</p></div></div>
+    <div class="field"><label for="ibIn">IBAN</label><input id="ibIn" class="mono" type="text"></div>
+    <div class="row"><button class="btn ghost sm" id="ibGen">🎲 Згенерувати навчальний приклад</button><button class="btn ghost sm" id="ibErr">Зіпсувати одну цифру</button></div>
+    <div id="ibOut" style="margin-top:10px"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="app-hero"><div class="num">2</div><div><h3>Афінний шифр української абетки</h3>
+        <p>Літері з номером \(x\in\mathbb Z_{33}\) ставиться \(E(x)=ax+b\bmod33\). Розшифрування \(D(y)=a^{-1}(y-b)\) можливе лише при \(\gcd(a,33)=1\) — обернений \(a^{-1}\) знаходить алгоритм Евкліда.</p></div></div>
+      <div class="field"><label>Текст</label><input id="afIn" type="text" value="ДИСКРЕТНА МАТЕМАТИКА"></div>
+      <div class="row"><div class="field" style="flex:1"><label>a</label><input id="afA" type="number" value="5"></div><div class="field" style="flex:1"><label>b</label><input id="afB" type="number" value="8"></div></div>
+      <div id="afOut"></div>
+    </div>
+    <div class="card">
+      <div class="app-hero"><div class="num">3</div><div><h3>Контрольна цифра ISBN-13 і день тижня</h3>
+        <p>ISBN-13: сума цифр з вагами 1, 3, 1, 3, … має ділитися на 10. Будь-яка помилка в одній цифрі виявляється. День тижня обчислюється за модулем 7 (формула Целлера).</p></div></div>
+      <div class="field"><label>Перші 12 цифр ISBN</label><input id="isIn" class="mono" type="text" value="978-617-7-12345"></div>
+      <div id="isOut"></div>
+      <div class="field" style="margin-top:12px"><label>Дата</label><input id="dwIn" type="date" value="2026-12-10"></div>
+      <div id="dwOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Таблиця множення на колі">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Множення за модулем на колі</h2>
+    <p>Розмістимо залишки \(0,1,\dots,N-1\) по колу і з’єднаємо кожне \(k\) з \(a\cdot k\bmod N\). При \(a=2\) з’являється кардіоїда, при \(a=3\) — нефроїда, а при плавній зміні \(a\) візерунки перетікають один в один. Коли \(\gcd(a,N)=1\), множення — бієкція: кожна точка має рівно одну вхідну лінію.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="slider" style="flex:1;min-width:200px"><span class="hint">N</span><input type="range" id="tmN" min="10" max="400" value="200"><output id="tmNo">200</output></div>
+      <div class="slider" style="flex:1;min-width:200px"><span class="hint">Швидкість</span><input type="range" id="tmS" min="0" max="10" value="3"></div>
+      <div class="chips" id="tmPresets"></div>
+    </div>
+    <canvas class="anim" id="tmCv" style="margin-top:14px"></canvas>
+    <div id="tmInfo" class="hint" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2><p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===== комбінаторні утиліти (BigInt) ===== */
+const R = String.raw;
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const falling = (n, k) => { if (k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+const binom = (n, k) => (k < 0 || n < 0 || k > n) ? 0n : falling(n, k) / fact(k);
+const fmt = b => { const s = String(b); const neg = s[0] === '-'; const t = neg ? s.slice(1) : s; const r = t.length > 4 ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : t; return neg ? '−' + r : r; };
+const fmtTeX = b => fmt(b).replace(/ /g, '\\,').replace('−', '-');
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || d).join('');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+function factorize(n) { const f = []; for (let p = 2; p * p <= n; p++) { if (n % p === 0) { let a = 0; while (n % p === 0) { n /= p; a++; } f.push([p, a]); } } if (n > 1) f.push([n, 1]); return f; }
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const PAL = ['#ca9d48', '#3f8f77', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5', '#a39a3c', '#d08a3c'];
+
+/* ===================== Модульна арифметика для криптографії ===================== */
+const bmod = (a, n) => ((a % n) + n) % n;
+const bpow = (a, e, n) => { let r = 1n; a = bmod(a, n); while (e > 0n) { if (e & 1n) r = r * a % n; a = a * a % n; e >>= 1n; } return r; };
+const bgcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+function egcd(a, b) { let [r0, r1, u0, u1, v0, v1] = [a, b, 1n, 0n, 0n, 1n]; while (r1) { const q = r0 / r1;[r0, r1] = [r1, r0 - q * r1];[u0, u1] = [u1, u0 - q * u1];[v0, v1] = [v1, v0 - q * v1]; } return [r0, u0, v0]; }
+const binv = (a, n) => { const [g, u] = egcd(bmod(a, n), n); return g === 1n ? bmod(u, n) : null; };
+const toBig = s => { const t = String(s).replace(/[\s_]/g, ''); if (!/^-?\d+$/.test(t)) throw { msg: `«${s}» — не ціле число` }; return BigInt(t); };
+const phiN = n => { let r = n; factorize(n).forEach(([p]) => r = r / p * (p - 1)); return r; };
+
+/* ---------- Евклід ---------- */
+function initEuclid() {
+  const presets = [['Приклад 8.3: 240, 46', '240', '46', '6'], ['Сусідні Фібоначчі 89, 55', '89', '55', '1'], ['Обернений 17 mod 3120', '17', '3120', '1'], ['Великі числа', '123456789012345678901234567890', '987654321098765432109876543210', '30']];
+  $('#ePresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#ePresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i]; $('#ea').value = p[1]; $('#eb').value = p[2]; $('#ec').value = p[3]; upd(); });
+  function upd() {
+    let a, b, c;
+    try { a = toBig($('#ea').value); b = toBig($('#eb').value); c = toBig($('#ec').value || '0'); if (a <= 0n || b <= 0n) throw { msg: 'a і b мають бути додатними' }; $('#eErr').textContent = ''; } catch (e) { $('#eErr').textContent = e.msg; return; }
+    const rows = [{ r: a, q: null, u: 1n, v: 0n }, { r: b, q: null, u: 0n, v: 1n }];
+    while (rows[rows.length - 1].r !== 0n) { const p = rows[rows.length - 2], cu = rows[rows.length - 1], q = p.r / cu.r; cu.q = q; rows.push({ r: p.r - q * cu.r, q: null, u: p.u - q * cu.u, v: p.v - q * cu.v }); }
+    const g = rows[rows.length - 2];
+    $('#eTbl').innerHTML = `<tr><th>i</th><th>${tex('r_i')}</th><th>${tex('q_i')}</th><th>${tex('u_i')}</th><th>${tex('v_i')}</th></tr>` + rows.map((x, i) => `<tr class="${x === g ? 'hl' : ''}"><td>${i}</td><td class="mono">${x.r}</td><td>${x.q ?? ''}</td><td>${x.r ? x.u : ''}</td><td>${x.r ? x.v : ''}</td></tr>`).join('');
+    const steps = rows.length - 2, inv = g.r === 1n ? bmod(g.u, b) : null;
+    let cong = '';
+    if (c % g.r === 0n) { const m = b / g.r, x0 = bmod(c / g.r * g.u, m); const sols = []; for (let k = 0n; k < g.r && k < 8n; k++) sols.push(x0 + k * m); cong = `<p>${tex(`${a}x\\equiv ${c}\\pmod{${b}}`)}: оскільки \\(${g.r}\\mid ${c}\\), розв’язків рівно ${g.r} за модулем ${b}: <b>x ≡ ${sols.join(', ')}${g.r > 8n ? ', …' : ''}</b>.</p>`; }
+    else cong = `<p>${tex(`${a}x\\equiv ${c}\\pmod{${b}}`)} <b style="color:var(--false)">не має розв’язків</b>: \\(\\gcd=${g.r}\\nmid ${c}\\).</p>`;
+    $('#eRes').innerHTML = `<div class="mathout">${tex(`\\gcd(${a},\\,${b})=${g.r}=(${g.u})\\cdot ${a}+(${g.v})\\cdot ${b}`, true)}</div>` + (inv !== null ? `<p><span class="badge t">Обернений</span> ${tex(`${a}^{-1}\\equiv ${inv}\\pmod{${b}}`)}, перевірка: ${tex(`${a}\\cdot ${inv}\\bmod ${b}=${a * inv % b}`)}.</p>` : `<p><span class="badge f">Необоротне</span> \\(${a}\\) не має оберненого за модулем \\(${b}\\), бо НСД ≠ 1.</p>`) + cong +
+      `<p class="hint">Ділень: ${steps}. За теоремою Ламе їх не більше ніж \\(\\log_\\varphi ${b > 10n ** 15n ? 'b' : b}+1\\approx ${(Math.log(Number(b)) / Math.log((1 + Math.sqrt(5)) / 2) + 1).toFixed(1)}\\).</p>`;
+    renderMath($('#eRes'));
+    // геометрія
+    if (a <= 3000n && b <= 3000n && steps <= 14) {
+      let A = Number(a), B = Number(b); const big = Math.max(A, B), W = 440, H = Math.max(80, W * Math.min(A, B) / big), sc = W / big;
+      let x = 0, y = 0, w = A, h = B, s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`, k = 0, horiz = w >= h;
+      while (w > 0 && h > 0 && k < 200) { const side = Math.min(w, h); const col = PAL[k % PAL.length]; let idx = 0;
+        if (w >= h) { while (w >= h && h > 0) { s += `<rect x="${x * sc}" y="${y * sc}" width="${side * sc}" height="${side * sc}" fill="${col}" fill-opacity=".8" stroke="#fff" stroke-width="1.5" style="animation:popIn .4s ${k * .25 + idx * .05}s both;transform-box:fill-box;transform-origin:center"/>`; if (side * sc > 26) s += `<text x="${(x + side / 2) * sc}" y="${(y + side / 2) * sc + 5}" text-anchor="middle" font-size="${Math.min(16, side * sc / 3)}" font-weight="800" fill="#fff">${side}</text>`; x += side; w -= side; idx++; } }
+        else { while (h >= w && w > 0) { s += `<rect x="${x * sc}" y="${y * sc}" width="${side * sc}" height="${side * sc}" fill="${col}" fill-opacity=".8" stroke="#fff" stroke-width="1.5" style="animation:popIn .4s ${k * .25 + idx * .05}s both;transform-box:fill-box;transform-origin:center"/>`; if (side * sc > 26) s += `<text x="${(x + side / 2) * sc}" y="${(y + side / 2) * sc + 5}" text-anchor="middle" font-size="${Math.min(16, side * sc / 3)}" font-weight="800" fill="#fff">${side}</text>`; y += side; h -= side; idx++; } }
+        k++; }
+      $('#eSvg').innerHTML = s + '</svg>'; $('#eSvgNote').innerHTML = `Прямокутник ${a} × ${b} заповнюємо найбільшими квадратами: кожен колір — одне ділення з остачею (частка = кількість квадратів). Найменший квадрат має сторону ${g.r} = НСД — ним можна «замостити» весь прямокутник.`;
+    } else { $('#eSvg').innerHTML = '<p class="hint" style="padding:16px">Малюнок доступний для чисел до 3000.</p>'; $('#eSvgNote').textContent = ''; }
+  }
+  ['#ea', '#eb', '#ec'].forEach(id => $(id).addEventListener('input', debounce(upd, 300))); upd();
+}
+
+/* ---------- КТО ---------- */
+function initCRT() {
+  let rows = [[2, 3], [3, 5], [2, 7]];
+  const presets = [['Сунь-цзи: 2,3,2 mod 3,5,7', [[2, 3], [3, 5], [2, 7]]], ['Два модулі 4 і 9', [[3, 4], [5, 9]]], ['Невзаємно прості ✗', [[0, 4], [1, 6]]], ['Сумісні при спільному дільнику', [[1, 4], [3, 6]]]];
+  $('#crtPresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#crtPresets .chip').forEach(c => c.onclick = () => { rows = presets[c.dataset.i][1].map(r => r.slice()); drawRows(); solve(); });
+  $('#crtAdd').onclick = () => { if (rows.length < 5) { rows.push([1, 11]); drawRows(); solve(); } };
+  function drawRows() {
+    $('#crtRows').innerHTML = rows.map((r, i) => `<div class="crow"><span class="mono">x ≡</span><input type="number" data-i="${i}" data-j="0" value="${r[0]}"><span class="mono">(mod</span><input type="number" data-i="${i}" data-j="1" value="${r[1]}" min="2"><span class="mono">)</span>${rows.length > 2 ? `<button class="btn ghost sm" data-del="${i}">✕</button>` : ''}</div>`).join('');
+    $$('#crtRows input').forEach(inp => inp.addEventListener('input', debounce(() => { rows[inp.dataset.i][inp.dataset.j] = +inp.value | 0; solve(); }, 250)));
+    $$('#crtRows [data-del]').forEach(b => b.onclick = () => { rows.splice(+b.dataset.del, 1); drawRows(); solve(); });
+  }
+  function solve() {
+    const ns = rows.map(r => r[1]);
+    if (ns.some(n => n < 2)) { $('#crtSol').innerHTML = '<p class="err">Модулі мають бути ≥ 2</p>'; return; }
+    let coprime = true; for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) if (gcd(ns[i], ns[j]) !== 1) coprime = false;
+    let h = '';
+    if (coprime) {
+      const N = ns.reduce((a, b) => a * b, 1); let x = 0n;
+      const lines = rows.map(([a, n]) => { const Ni = N / n, Mi = Number(binv(BigInt(Ni), BigInt(n))); x += BigInt(bmod(a, n)) * BigInt(Ni) * BigInt(Mi); return [a, n, Ni, Mi]; });
+      x = bmod(x, BigInt(N));
+      h = `<span class="badge t">Модулі попарно взаємно прості</span><div class="tbl-wrap" style="margin-top:10px"><table class="tt"><tr><th>${tex('a_i')}</th><th>${tex('n_i')}</th><th>${tex('N_i=N/n_i')}</th><th>${tex('M_i=N_i^{-1}\\bmod n_i')}</th><th>${tex('a_iN_iM_i')}</th></tr>${lines.map(([a, n, Ni, Mi]) => `<tr><td>${a}</td><td>${n}</td><td>${Ni}</td><td>${Mi}</td><td>${bmod(a, n) * Ni * Mi}</td></tr>`).join('')}</table></div><div class="mathout" style="margin-top:10px">${tex(`x\\equiv ${lines.map(l => bmod(l[0], l[1]) * l[2] * l[3]).join('+')}\\equiv ${x}\\pmod{${N}}`, true)}</div><p>Перевірка: ${rows.map(([a, n]) => `${x} mod ${n} = ${Number(x) % n}`).join('; ')} ✓</p>`;
+      state = { x: Number(x) };
+    } else {
+      // загальний метод: послідовне злиття
+      let X = 0n, M = 1n, ok = true, why = '';
+      for (const [a, n] of rows) { const g = bgcd(M, BigInt(n)); if (bmod(BigInt(a) - X, g) !== 0n) { ok = false; why = `умова ${X} ≡ ${a} (mod ${g}) не виконується`; break; } const m2 = BigInt(n) / g, t = bmod((BigInt(a) - X) / g * binv(bmod(M / g, m2), m2), m2); X = X + M * t; M = M * m2; X = bmod(X, M); }
+      h = `<span class="badge n">Модулі не попарно взаємно прості</span><p>Формулу КТО застосувати не можна. Система розв’язна лише тоді, коли \\(a_i\\equiv a_j\\pmod{\\gcd(n_i,n_j)}\\).</p>` + (ok ? `<div class="mathout">${tex(`x\\equiv ${X}\\pmod{${M}}`, true)}</div><p class="hint">Розв’язок єдиний за модулем НСК(${ns.join(', ')}) = ${M}, а не за модулем добутку.</p>` : `<div class="warn"><b>Розв’язків немає</b>${why}.</div>`);
+      state = { x: ok ? Number(X) : null };
+    }
+    $('#crtSol').innerHTML = h; renderMath($('#crtSol'));
+    const [n1, n2] = ns; if (n1 * n2 <= 196) {
+      let g = `<table class="crtg"><tr><th>mod ${n1} \\ mod ${n2}</th>${[...Array(n2).keys()].map(j => `<th>${j}</th>`).join('')}</tr>`;
+      const cell = {}; const L = lcm(n1, n2); for (let x = 0; x < L; x++) cell[(x % n1) + ',' + (x % n2)] = x;
+      const tx = state.x === null ? null : state.x % L;
+      for (let i = 0; i < n1; i++) { g += `<tr><th>${i}</th>`; for (let j = 0; j < n2; j++) { const v = cell[i + ',' + j]; g += `<td class="${v === undefined ? 'empty' : ''} ${v === tx && i === bmod(rows[0][0], n1) && j === bmod(rows[1][0], n2) ? 'sol' : ''}">${v ?? ''}</td>`; } g += '</tr>'; }
+      $('#crtGrid').innerHTML = g + '</table>';
+    } else $('#crtGrid').innerHTML = '<p class="hint">Таблиця показується, коли n₁·n₂ ≤ 196.</p>';
+  }
+  let state = {};
+  drawRows(); solve();
+}
+
+/* ---------- степені ---------- */
+function initPowers() {
+  function upd() {
+    const n = Math.max(2, Math.min(60, +$('#pwN').value | 0)), a = bmod(+$('#pwA').value | 0, n), ph = phiN(n), prime = isPrime(n);
+    const units = [...Array(n).keys()].filter(x => x && gcd(x, n) === 1);
+    const ord = x => { if (gcd(x, n) !== 1) return null; let y = x % n, k = 1; while (y !== 1 % n) { y = y * x % n; k++; if (k > n) return null; } return k; };
+    const oa = ord(a), roots = units.filter(x => ord(x) === ph), qr = prime && n > 2 ? [...new Set(units.map(x => x * x % n))].sort((p, q) => p - q) : [];
+    // цикл
+    const W = 400, H = 400, cx = 200, cy = 200, Rr = 160, P = {}; units.forEach((u, i) => P[u] = [cx + Rr * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / units.length), cy + Rr * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / units.length)]);
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="pa" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#ca9d48"/></marker></defs>`;
+    if (oa) { let y = 1; for (let k = 0; k < oa; k++) { const z = y * a % n; if (P[y] && P[z] && y !== z) { const [x1, y1] = P[y], [x2, y2] = P[z], d = Math.hypot(x2 - x1, y2 - y1); s += `<line x1="${x1 + (x2 - x1) * 14 / d}" y1="${y1 + (y2 - y1) * 14 / d}" x2="${x2 - (x2 - x1) * 16 / d}" y2="${y2 - (y2 - y1) * 16 / d}" stroke="#ca9d48" stroke-width="2.2" marker-end="url(#pa)" style="animation:fadeIn .3s ${k * .12}s both"/>`; } y = z; } }
+    const pw = new Set(); if (oa) { let y = 1; for (let k = 0; k < oa; k++) { pw.add(y); y = y * a % n; } }
+    units.forEach(u => s += `<circle cx="${P[u][0]}" cy="${P[u][1]}" r="${units.length > 30 ? 9 : 12}" fill="${pw.has(u) ? '#345a53' : '#e3ddd0'}" stroke="${roots.includes(u) ? '#ca9d48' : '#fff'}" stroke-width="2.5"/><text x="${P[u][0]}" y="${P[u][1] + 4}" text-anchor="middle" font-size="${units.length > 30 ? 8 : 10}" font-weight="800" fill="${pw.has(u) ? '#fff' : '#7d776b'}">${u}</text>`);
+    $('#pwCycle').innerHTML = s + '</svg>';
+    const pl = factorize(ph).map(x => x[0]);
+    $('#pwInfo').innerHTML = gcd(a, n) !== 1 ? `<div class="warn"><b>${a} не взаємно просте з ${n}</b>Тому ${a} не належить групі \\(\\mathbb Z_{${n}}^*\\), і жоден його степінь не дорівнює 1.</div>` :
+      `<p>Порядок ${tex(`\\operatorname{ord}_{${n}}(${a})=${oa}`)}${oa === ph ? ' — <b>первісний корінь</b>: степені пробігають усю групу' : ''}. Теорема Ейлера: ${tex(`${a}^{\\varphi(${n})}=${a}^{${ph}}\\equiv ${Number(bpow(BigInt(a), BigInt(ph), BigInt(n)))}`)}; порядок ділить \\(\\varphi(${n})=${ph}\\).</p>` +
+      (prime ? `<p>Перевірка за твердженням 8.13 (\\(p-1=${ph}\\), прості дільники ${pl.join(', ')}): ${pl.map(l => { const v = Number(bpow(BigInt(a), BigInt(ph / l), BigInt(n))); return tex(`${a}^{${ph / l}}\\equiv ${v === n - 1 ? '-1' : v}`); }).join(', ')} ${pl.every(l => bpow(BigInt(a), BigInt(ph / l), BigInt(n)) !== 1n) ? '→ жоден не 1, тож первісний корінь ✓' : '→ є одиниця, тож не первісний корінь'}.</p><p>Критерій Ейлера: ${tex(`${a}^{(p-1)/2}\\equiv ${Number(bpow(BigInt(a), BigInt(ph / 2), BigInt(n))) === n - 1 ? '-1' : Number(bpow(BigInt(a), BigInt(ph / 2), BigInt(n)))}`)} — ${qr.includes(a) ? 'квадратичний лишок' : 'квадратичний нелишок'}.</p>` : '');
+    renderMath($('#pwInfo'));
+    const K = Math.min(ph, 40), ROWS = units.slice(0, 40);
+    let hm = `<table class="heat"><tr><th>a \\ k</th>${[...Array(K).keys()].map(k => `<th>${k + 1}</th>`).join('')}<th>ord</th></tr>`;
+    ROWS.forEach(x => { let y = 1; hm += `<tr class="${x === a ? 'cur' : ''}"><th class="${roots.includes(x) ? 'root' : ''} ${qr.includes(x) ? 'qr' : ''}">${x}</th>`; for (let k = 1; k <= K; k++) { y = y * x % n; hm += `<td style="background:hsl(${(y / n) * 300},55%,${y === 1 ? 30 : 62}%)" title="${x}^${k} ≡ ${y}">${n <= 31 ? y : ''}</td>`; } hm += `<td><b>${ord(x)}</b></td></tr>`; });
+    $('#pwHeat').innerHTML = hm + '</table>';
+    $('#pwSum').innerHTML = `<p><span class="badge n">φ(${n}) = ${ph}</span> ${roots.length ? `<span class="badge t">первісні корені (${roots.length} = φ(${ph})): ${roots.join(', ')}</span>` : `<span class="badge f">первісних коренів немає — група \\(\\mathbb Z_{${n}}^*\\) не циклічна</span>`}</p>${prime && n > 2 ? `<p class="hint">Квадратичні лишки (рамка): ${qr.join(', ')} — рівно (p − 1)/2 = ${qr.length}. Жоден лишок не є первісним коренем.</p>` : ''}<p class="hint">Темна клітинка — значення 1: стовпчик, де рядок уперше досягає 1, — порядок елемента.</p>`;
+    renderMath($('#pwSum'));
+  }
+  ['#pwN', '#pwA'].forEach(id => $(id).addEventListener('input', debounce(upd, 250))); upd();
+}
+
+/* ---------- тести простоти ---------- */
+function initPrime() {
+  function fp() {
+    let a, e, n; try { a = toBig($('#fpA').value); e = toBig($('#fpE').value); n = toBig($('#fpN').value); if (n < 2n || e < 0n) throw { msg: 'n ≥ 2, e ≥ 0' }; } catch (er) { $('#fpOut').innerHTML = `<p class="err">${er.msg}</p>`; return; }
+    const bits = e.toString(2); let r = 1n, rows = '', sq = 0, ml = 0;
+    [...bits].forEach((b, i) => { const before = r; r = r * r % n; if (i) sq++; let t = `${i ? `(${before})² ≡ ${r}` : '1'}`; if (b === '1') { r = r * bmod(a, n) % n; ml++; t += ` · ${bmod(a, n)} ≡ ${r}`; } rows += `<tr><td>${b}</td><td class="mono" style="text-align:left">${t}</td><td><b>${r}</b></td></tr>`; });
+    $('#fpOut').innerHTML = `<div class="grid2"><div class="tbl-wrap"><table class="tt"><tr><th>біт e</th><th>дія</th><th>r</th></tr>${rows}</table></div><div><div class="mathout">${tex(`${e > 10n ** 12n ? 'a^e' : `${a}^{${e}}`}\\equiv ${r}\\pmod{${n > 10n ** 12n ? 'n' : n}}`, true)}</div><p>${tex(`e=(${bits.length > 40 ? bits.slice(0, 40) + '\\dots' : bits})_2`)}: ${sq} піднесень до квадрата і ${Math.max(0, ml - 1)} множень на основу — замість ${e > 10n ** 9n ? '≈' + e.toString().length + '-значної кількості' : (e - 1n).toLocaleString?.() ?? e - 1n} множень наївним способом.</p></div></div>`;
+  }
+  ['#fpA', '#fpE', '#fpN'].forEach(id => $(id).addEventListener('input', debounce(fp, 250))); fp();
+  const presets = [['561 (Кармайкл)', '561', '2'], ['1105 (Кармайкл)', '1105', '2'], ['2047 (сильний псевдопростий за основою 2)', '2047', '2'], ['221', '221', '174'], ['101 (просте)', '101', '3'], ['1 000 003', '1000003', '2'], ['Число Мерсенна 2⁶¹−1', '2305843009213693951', '3']];
+  $('#mrPresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#mrPresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i]; $('#mrN').value = p[1]; $('#mrA').value = p[2]; mr(); });
+  function mrTest(n, a) { let d = n - 1n, s = 0; while (!(d & 1n)) { d >>= 1n; s++; } const seq = [bpow(a, d, n)]; for (let r = 1; r <= s; r++) seq.push(seq[r - 1] * seq[r - 1] % n); const pass = seq[0] === 1n || seq.slice(0, s).some(x => x === n - 1n); return { d, s, seq, pass }; }
+  function mr() {
+    let n, a; try { n = toBig($('#mrN').value); a = toBig($('#mrA').value); if (n < 5n || !(n & 1n)) throw { msg: 'Введіть непарне n ≥ 5' }; if (a < 2n || a > n - 2n) throw { msg: 'Основа: 2 ≤ a ≤ n − 2' }; } catch (e) { $('#mrFermat').innerHTML = `<p class="err">${e.msg}</p>`; $('#mrMR').innerHTML = ''; $('#mrAll').innerHTML = ''; return; }
+    const f = bpow(a, n - 1n, n), T = mrTest(n, a);
+    $('#mrFermat').innerHTML = `<h4 style="margin-top:0">Тест Ферма</h4><div class="mathout">${tex(`${a}^{n-1}\\equiv ${f}\\pmod n`, true)}</div>${f === 1n ? '<span class="badge n">«ймовірно просте»</span>' : '<span class="badge f">точно складене (свідок Ферма)</span>'}`;
+    const factorHint = (() => { for (let r = 0; r < T.s; r++) { const x = T.seq[r]; if (T.seq[r + 1] === 1n && x !== 1n && x !== n - 1n) { const g = bgcd(x - 1n, n); return `<p>Знайдено нетривіальний корінь з 1: ${tex(`${x}^2\\equiv1`)}, але ${tex(`${x}\\not\\equiv\\pm1`)}. Тому ${tex(`\\gcd(${x}-1,\\,n)=${g}`)} — дільник n!</p>`; } } return ''; })();
+    $('#mrMR').innerHTML = `<h4 style="margin-top:0">Тест Міллера–Рабіна</h4><p>${tex(`n-1=2^{${T.s}}\\cdot ${T.d > 10n ** 12n ? 'd' : T.d}`)}; послідовність ${tex(`a^d,a^{2d},\\dots`)}:</p><div class="seqmr">${T.seq.map((x, i) => `<span class="${x === 1n ? 'one' : x === n - 1n ? 'm1' : ''}">${x === n - 1n ? '−1' : x.toString().length > 12 ? x.toString().slice(0, 10) + '…' : x}</span>`).join('<i>→</i>')}</div>${T.pass ? '<span class="badge n">тест пройдено: «ймовірно просте»</span>' : '<span class="badge f">сильний свідок: n складене</span>'}${factorHint}`;
+    let all = '';
+    if (n <= 30000n) {
+      const N = Number(n); let fl = 0, sl = 0, cop = 0;
+      for (let b = 2; b <= N - 2; b++) { const B = BigInt(b); if (gcd(b, N) === 1) cop++; if (bpow(B, n - 1n, n) === 1n) fl++; if (mrTest(n, B).pass) sl++; }
+      const pr = isPrime(N), fac = factorize(N), sqfree = fac.every(([, e]) => e === 1), kor = !pr && sqfree && fac.length > 1 && fac.every(([p]) => (N - 1) % (p - 1) === 0);
+      all = `<div class="${pr ? 'thm' : 'note'}"><b>Перевірка всіх основ 2 ≤ a ≤ n − 2</b>${pr ? `n = ${N} просте: усі основи проходять обидва тести.` : `n = ${fac.map(([p, e]) => e > 1 ? `${p}${sup(e)}` : p).join('·')} складене. «Брехунів» Ферма: <b>${fl}</b> з ${N - 3} (${(fl / (N - 3) * 100).toFixed(1)}%); сильних брехунів (Міллер–Рабін): <b>${sl}</b> (${(sl / (N - 3) * 100).toFixed(2)}% ≤ 25%).${kor ? ` <b>Це число Кармайкла</b>: вільне від квадратів і ${fac.map(([p]) => `${p - 1} | ${N - 1}`).join(', ')} (критерій Корсельта) — тест Ферма проходять усі ${cop - 2 >= 0 ? 'взаємно прості з n' : ''} основи.` : ''}`}</div>`;
+    } else all = `<p class="hint">Для великих n варто взяти кілька випадкових основ: ймовірність помилки після k раундів не перевищує 4⁻ᵏ.</p>`;
+    $('#mrAll').innerHTML = all;
+    renderMath($('#prime'));
+  }
+  ['#mrN', '#mrA'].forEach(id => $(id).addEventListener('input', debounce(mr, 300))); mr();
+}
+
+/* ---------- прикладні ---------- */
+function initApps() {
+  const conv = s => s.replace(/[A-Z]/g, ch => String(ch.charCodeAt(0) - 55));
+  function genIBAN() { let bban = ''; for (let i = 0; i < 25; i++) bban += Math.floor(Math.random() * 10); const m = BigInt(conv(bban + 'UA00')) % 97n; const ck = String(98n - m).padStart(2, '0'); return ('UA' + ck + bban).replace(/(.{4})/g, '$1 ').trim(); }
+  function ib() {
+    const raw = $('#ibIn').value.toUpperCase().replace(/\s/g, '');
+    if (!/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(raw)) { $('#ibOut').innerHTML = '<p class="err">Формат: дві літери, дві цифри, далі цифри/літери</p>'; return; }
+    const re = raw.slice(4) + raw.slice(0, 4), num = conv(re), m = BigInt(num) % 97n;
+    $('#ibOut').innerHTML = `<div class="tbl-wrap"><table class="tt pf"><tr><td>1. Переставляємо перші 4 символи в кінець</td><td class="mono">${re}</td></tr><tr><td>2. Літери → числа (U = 30, A = 10)</td><td class="mono" style="word-break:break-all">${num}</td></tr><tr><td>3. Остача від ділення на 97</td><td><b>${m}</b></td></tr></table></div><p style="margin-top:8px">${m === 1n ? '<span class="badge t">✓ контрольні цифри правильні</span>' : `<span class="badge f">✗ помилка в номері</span> <span class="hint">Правильні контрольні цифри для цього BBAN: ${String(98n - BigInt(conv(raw.slice(4) + raw.slice(0, 2) + '00')) % 97n).padStart(2, '0')}</span>`}</p>`;
+  }
+  $('#ibIn').value = genIBAN(); $('#ibIn').addEventListener('input', debounce(ib, 250));
+  $('#ibGen').onclick = () => { $('#ibIn').value = genIBAN(); ib(); };
+  $('#ibErr').onclick = () => { const s = [...$('#ibIn').value]; const idx = s.map((c, i) => /\d/.test(c) && i > 4 ? i : -1).filter(i => i >= 0); const k = idx[Math.floor(Math.random() * idx.length)]; s[k] = String((+s[k] + 1 + Math.floor(Math.random() * 8)) % 10); $('#ibIn').value = s.join(''); ib(); };
+  ib();
+  const AB = 'АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ';
+  function af() {
+    const a = +$('#afA').value | 0, b = +$('#afB').value | 0, t = $('#afIn').value.toUpperCase(), g = gcd(bmod(a, 33), 33);
+    const E = ch => { const x = AB.indexOf(ch); return x < 0 ? ch : AB[bmod(a * x + b, 33)]; };
+    const ct = [...t].map(E).join('');
+    let h = `<p>Шифротекст: <span class="mono cipher">${esc(ct)}</span></p>`;
+    if (g === 1) { const ai = Number(binv(BigInt(bmod(a, 33)), 33n)); const D = ch => { const y = AB.indexOf(ch); return y < 0 ? ch : AB[bmod(ai * (y - b), 33)]; }; h += `<p>${tex(`a^{-1}\\equiv ${ai}\\pmod{33}`)} (бо ${tex(`${bmod(a, 33)}\\cdot ${ai}=${bmod(a, 33) * ai}\\equiv1`)}); розшифровано: <span class="mono">${esc([...ct].map(D).join(''))}</span> ✓</p>`; }
+    else { const coll = {}; [...AB].forEach(ch => { const e = E(ch); (coll[e] = coll[e] || []).push(ch); }); const ex = Object.entries(coll).find(([, v]) => v.length > 1); h += `<div class="warn"><b>gcd(${a}, 33) = ${g} ≠ 1</b>Шифр не оборотний: різні літери переходять в одну${ex ? ` (наприклад, ${ex[1].slice(0, 3).join(', ')} → ${ex[0]})` : ''}, і однозначно розшифрувати текст неможливо.</div>`; }
+    h += `<div class="abet">${[...AB].map(ch => `<span><b>${ch}</b>${E(ch)}</span>`).join('')}</div>`;
+    $('#afOut').innerHTML = h; renderMath($('#afOut'));
+  }
+  ['#afIn', '#afA', '#afB'].forEach(id => $(id).addEventListener('input', debounce(af, 250))); af();
+  function isbn() {
+    const d = $('#isIn').value.replace(/\D/g, '').split('').map(Number);
+    if (d.length !== 12 && d.length !== 13) { $('#isOut').innerHTML = `<p class="err">Введено ${d.length} цифр; потрібно 12 (обчислити контрольну) або 13 (перевірити)</p>`; return; }
+    const s = d.slice(0, 12).reduce((acc, x, i) => acc + x * (i % 2 ? 3 : 1), 0), c = (10 - s % 10) % 10;
+    $('#isOut').innerHTML = `<p>${tex(`\\sum w_id_i=${s},\\quad c\\equiv-${s}\\equiv ${c}\\pmod{10}`)}</p>` + (d.length === 13 ? (d[12] === c ? '<span class="badge t">✓ ISBN правильний</span>' : `<span class="badge f">✗ контрольна цифра має бути ${c}</span>`) : `<p>Повний ISBN: <b class="mono">${d.join('')}${c}</b></p>`);
+    renderMath($('#isOut'));
+  }
+  $('#isIn').addEventListener('input', debounce(isbn, 250)); isbn();
+  function dw() {
+    const v = $('#dwIn').value; if (!v) return; let [Y, M, D] = v.split('-').map(Number); const days = ['субота', 'неділя', 'понеділок', 'вівторок', 'середа', 'четвер', 'пʼятниця'];
+    let m = M, y = Y; if (m < 3) { m += 12; y -= 1; } const K = y % 100, J = Math.floor(y / 100), h = (D + Math.floor(13 * (m + 1) / 5) + K + Math.floor(K / 4) + Math.floor(J / 4) + 5 * J) % 7;
+    $('#dwOut').innerHTML = `<p>${tex(`h=\\Bigl(${D}+\\bigl\\lfloor\\tfrac{13(${m}+1)}5\\bigr\\rfloor+${K}+\\bigl\\lfloor\\tfrac{${K}}4\\bigr\\rfloor+\\bigl\\lfloor\\tfrac{${J}}4\\bigr\\rfloor+5\\cdot${J}\\Bigr)\\bmod 7=${h}`)} → <b>${days[h]}</b></p><p class="hint">Січень і лютий вважаються 13-м і 14-м місяцями попереднього року; 0 — субота.</p>`;
+    renderMath($('#dwOut'));
+  }
+  $('#dwIn').addEventListener('input', dw); dw();
+}
+
+/* ---------- анімація: таблиця множення на колі ---------- */
+function initTimes() {
+  const cv = $('#tmCv'); let ctx, W, H, a = 2, last = performance.now();
+  const resize = () => { const r = fitCanvas(cv, w => Math.min(620, Math.max(380, w * .62))); ctx = r.ctx; W = r.w; H = r.h; };
+  resize(); window.addEventListener('resize', resize); App.onShow('anim', resize);
+  $('#tmN').oninput = () => $('#tmNo').textContent = $('#tmN').value;
+  const pr = [2, 3, 4, 5, 9, 21, 34, 51, 99];
+  $('#tmPresets').innerHTML = pr.map(x => `<span class="chip" data-a="${x}">a=${x}</span>`).join('') + '<span class="chip" data-a="go">▶ плавно</span>';
+  $$('#tmPresets .chip').forEach(c => c.onclick = () => { if (c.dataset.a === 'go') { $('#tmS').value = 3; } else { a = +c.dataset.a; $('#tmS').value = 0; } });
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; a += dt * (+$('#tmS').value) * .04; if (a > 100) a = 2;
+    const N = +$('#tmN').value;
+    ctx.fillStyle = '#0f1c18'; ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, Rr = Math.min(W, H) * .44;
+    ctx.strokeStyle = 'rgba(232,213,166,.25)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, Rr, 0, 7); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = N > 250 ? .7 : 1;
+    for (let k = 0; k < N; k++) {
+      const t1 = 2 * Math.PI * k / N - Math.PI / 2, t2 = 2 * Math.PI * ((a * k) % N) / N - Math.PI / 2;
+      ctx.strokeStyle = `hsla(${(k / N) * 360 + now / 60},70%,60%,.55)`;
+      ctx.beginPath(); ctx.moveTo(cx + Rr * Math.cos(t1), cy + Rr * Math.sin(t1)); ctx.lineTo(cx + Rr * Math.cos(t2), cy + Rr * Math.sin(t2)); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    for (let k = 0; k < N; k += Math.max(1, Math.floor(N / 120))) { const t = 2 * Math.PI * k / N - Math.PI / 2; ctx.fillStyle = '#e8d5a6'; ctx.beginPath(); ctx.arc(cx + Rr * Math.cos(t), cy + Rr * Math.sin(t), 1.6, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#e8d5a6'; ctx.font = '800 18px Manrope, system-ui'; ctx.textAlign = 'left'; ctx.fillText(`k → ${a.toFixed(2)}·k  (mod ${N})`, 16, 28);
+    const ai = Math.round(a), isInt = Math.abs(a - ai) < .005;
+    $('#tmInfo').textContent = isInt ? `a = ${ai}, N = ${N}: gcd(a, N) = ${gcd(ai, N)} — ${gcd(ai, N) === 1 ? 'множення на a є бієкцією ℤ_N → ℤ_N (a оборотне за модулем N).' : 'множення на a не бієкція: деякі точки отримують кілька вхідних ліній, а деякі — жодної.'}` : 'Нецілий множник: лінії ведуть до точок кола між залишками — так візерунки плавно перетікають один в один.';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- тест ---------- */
+const QUIZ = [
+  { q: R`Чому дорівнює \(\gcd(240,46)\)?`, opts: [R`\(2\)`, R`\(4\)`, R`\(6\)`, R`\(1\)`], a: 0, e: R`\(240=5\cdot46+10\), \(46=4\cdot10+6\), \(10=6+4\), \(6=4+2\), \(4=2\cdot2\).` },
+  { q: R`Коли \(a\) оборотне за модулем \(n\)?`, opts: [R`коли \(\gcd(a,n)=1\)`, R`коли \(a<n\)`, R`коли \(n\) просте`, R`завжди, якщо \(a\ne0\)`], a: 0, e: R`З Безу: \(ua+vn=1\) дає \(ua\equiv1\pmod n\).` },
+  { q: R`Знайдіть \(3^{-1}\bmod 7\).`, opts: [R`\(5\)`, R`\(3\)`, R`\(2\)`, R`\(4\)`], a: 0, e: R`\(3\cdot5=15\equiv1\pmod7\).` },
+  { q: R`Розв’язок системи \(x\equiv2\ (3),\ x\equiv3\ (5),\ x\equiv2\ (7)\):`, opts: [R`\(23\)`, R`\(8\)`, R`\(53\)`, R`\(17\)`], a: 0, e: R`Задача Сунь-цзи: \(23\bmod3=2\), \(23\bmod5=3\), \(23\bmod7=2\); розв’язок єдиний за модулем 105.` },
+  { q: R`Система \(x\equiv0\ (4),\ x\equiv1\ (6)\)…`, opts: [R`не має розв’язків`, R`має єдиний розв’язок за модулем 24`, R`має розв’язок \(x=4\)`, R`має розв’язок за модулем 12`], a: 0, e: R`\(x\) мало б бути одночасно парним і непарним: потрібно \(0\equiv1\pmod{\gcd(4,6)=2}\).` },
+  { q: R`Чому дорівнює \(2^{100}\bmod 11\)?`, opts: [R`\(1\)`, R`\(2\)`, R`\(10\)`, R`\(4\)`], a: 0, e: R`За Ферма \(2^{10}\equiv1\pmod{11}\), тому \(2^{100}=(2^{10})^{10}\equiv1\).` },
+  { q: R`За яким модулем зменшують показник степеня, якщо \(\gcd(a,n)=1\)?`, opts: [R`за модулем \(\varphi(n)\)`, R`за модулем \(n\)`, R`за модулем \(n-1\)`, R`зменшувати не можна`], a: 0, e: R`Теорема Ейлера: \(a^{\varphi(n)}\equiv1\).` },
+  { q: R`Скільки первісних коренів має просте \(p\)?`, opts: [R`\(\varphi(p-1)\)`, R`\(p-1\)`, R`\((p-1)/2\)`, R`один`], a: 0, e: R`Група \(\mathbb F_p^*\) циклічна порядку \(p-1\); твірних у циклічній групі порядку \(m\) рівно \(\varphi(m)\).` },
+  { q: R`Як за критерієм Ейлера розпізнати квадратичний лишок \(a\) за модулем \(p\)?`, opts: [R`\(a^{(p-1)/2}\equiv1\)`, R`\(a^{p-1}\equiv1\)`, R`\(a^2\equiv1\)`, R`\(a^{(p-1)/2}\equiv-1\)`], a: 0, e: R`Для нелишку \(a^{(p-1)/2}\equiv-1\).` },
+  { q: R`Скільки множень потрібно для \(a^e\bmod n\) методом повторного піднесення до квадрата?`, opts: [R`не більше \(2\lfloor\log_2e\rfloor\)`, R`\(e-1\)`, R`\(\sqrt e\)`, R`\(e/2\)`], a: 0, e: R`По одному квадрату на кожен біт показника і щонайбільше одне множення.` },
+  { q: R`Що таке число Кармайкла?`, opts: [R`складене \(n\), для якого \(a^{n-1}\equiv1\) при всіх \(\gcd(a,n)=1\)`, R`просте число вигляду \(2^p-1\)`, R`число з первісним коренем`, R`складене \(n\), що не проходить тест Ферма`], a: 0, e: R`Найменше — \(561=3\cdot11\cdot17\); критерій Корсельта: вільне від квадратів і \(p-1\mid n-1\).` },
+  { q: R`Яку частку основ щонайбільше «обманює» тест Міллера–Рабіна для складеного \(n\)?`, opts: [R`\(1/4\)`, R`\(1/2\)`, R`\(0\)`, R`усі основи для чисел Кармайкла`], a: 0, e: R`Теорема Моньє–Рабіна; після \(k\) раундів ймовірність помилки \(\le4^{-k}\).` },
+];
+
+whenReady(() => {
+  buildNav();
+  initEuclid(); initCRT(); initPowers(); initPrime(); initApps(); initTimes();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>

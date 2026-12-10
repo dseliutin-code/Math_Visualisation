@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Криптосистеми з відкритим ключем · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+.brand .glyph{font-size:.95rem;letter-spacing:-.02em}
+table.pf td{text-align:left;white-space:normal}
+td.long{word-break:break-all;font-size:.82rem}
+table.pf tr.pub td:last-child{background:var(--true-l)} table.pf tr.sec td:last-child{background:var(--false-l)}
+.mono-sm td{font-family:ui-monospace,monospace;font-size:.78rem;word-break:break-all}
+.logs{display:flex;flex-wrap:wrap;gap:4px;max-height:260px;overflow-y:auto}
+.logs span{display:flex;flex-direction:column;align-items:center;min-width:38px;padding:2px 4px;border-radius:7px;background:#f1ede4;font-weight:800;color:var(--green-d);font-size:.85rem;line-height:1.15}
+.logs small{font-size:.62rem;color:var(--muted);font-weight:600}
+.logs span.a{background:var(--green);color:#fff} .logs span.b{background:#5b7ea6;color:#fff}
+.logs span.a small,.logs span.b small{color:#e6eeea}
+.bars{display:flex;align-items:flex-end;gap:2px;height:110px;margin-top:8px}
+.bars i{flex:1;background:linear-gradient(var(--gold),var(--gold-d));border-radius:3px 3px 0 0}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Криптосистеми з відкритим ключем</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">RSA</div><h1>Криптосистеми з відкритим ключем</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="RSA, Діффі–Геллман, підписи">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Криптосистеми з відкритим ключем</h2>
+    <p>Як двом сторонам, що ніколи не зустрічалися, домовитися про секретний ключ, спілкуючись лише відкритим каналом, який прослуховує противник? Відповідь кінця 1970-х — криптографія з відкритим ключем — спирається на функції, які легко обчислити, але, наскільки відомо, практично неможливо обернути.</p></div>
+
+  <div class="card">
+    <h3>1. Симетричні шифри і проблема розподілу ключів</h3>
+    <div class="grid2">
+      <div>
+        <div class="defn"><b>Означення 9.1</b>Симетрична криптосистема — набір \((\mathcal M,\mathcal C,\mathcal K,E,D)\) з \(D(k,E(k,m))=m\). За принципом Керкгоффса (1883) стійкість має залежати лише від секретності ключа, а не алгоритму.</div>
+        <p>Шифр Цезаря (26 ключів) і афінний шифр (\(\varphi(26)\cdot26=312\) ключів) ламаються перебором і частотним аналізом. <b>Одноразовий блокнот</b> \(c=m\oplus k\) абсолютно стійкий (Шеннон, 1949): \(\Pr[C=c\mid M=m]=2^{-n}\) незалежно від \(m\). Але ключ такий самий довгий, як повідомлення, і його не можна використовувати двічі.</p>
+      </div>
+      <div>
+        <p><b>Проблема розподілу ключів.</b> Перед зв’язком Аліса й Боб мають отримати спільний ключ захищеним каналом. Для \(n\) учасників потрібно \(\binom n2\) ключів — для мільйона користувачів близько \(5\cdot10^{11}\).</p>
+        <div class="defn"><b>Означення 9.4 (неформальне)</b>Функція \(f\) <i>одностороння</i>, якщо \(f(x)\) обчислюється за поліноміальний час, а знайти прообраз випадкового \(y=f(x)\) може лише з нехтовно малою ймовірністю будь-який поліноміальний алгоритм. <i>З секретом</i> — якщо легко обертається за додаткової інформації.</div>
+        <div class="warn"><b>Чесне застереження</b>Існування односторонніх функцій не доведено (з нього випливало б \(P\ne NP\)). Уся криптографія з відкритим ключем спирається на гіпотези про складність задач.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Криптосистема RSA (Рівест, Шамір, Адлеман, 1977)</h3>
+    <div class="grid2">
+      <div>
+        <p><b>Генерація ключів.</b> Боб генерує великі прості \(p\ne q\), обчислює \(N=pq\), \(\varphi(N)=(p-1)(q-1)\), обирає \(e\) з \(\gcd(e,\varphi(N))=1\) (часто \(e=65537\)) і \(d=e^{-1}\bmod\varphi(N)\). Відкритий ключ \((N,e)\), секретний — \(d\).</p>
+        <p><b>Шифрування:</b> \(c=m^e\bmod N\). <b>Розшифрування:</b> \(m=c^d\bmod N\).</p>
+        <div class="thm"><b>Теорема 9.5 (коректність)</b>\((m^e)^d\equiv m\pmod N\) для <i>кожного</i> \(m\in\mathbb Z_N\). Доведення: \(ed=1+t(p-1)(q-1)\); за малою теоремою Ферма \(m^{ed}\equiv m\pmod p\) (і тоді, коли \(p\mid m\)), так само за модулем \(q\), а далі — КТО.</div>
+      </div>
+      <div>
+        <div class="defn"><b>Приклад 9.6</b>\(p=61,\ q=53,\ N=3233,\ \varphi(N)=3120,\ e=17,\ d=2753\). Для \(m=65\): \(c=65^{17}\bmod3233=2790\), і \(2790^{2753}\bmod3233=65\).</div>
+        <div class="thm"><b>Твердження 9.7</b>Знаючи \(N\) і \(\varphi(N)\), можна знайти \(p,q\): це корені \(x^2-(N-\varphi(N)+1)x+N=0\). Знаючи \(d\), теж можна розкласти \(N\) (ймовірнісний алгоритм).</div>
+        <p><b>Вимоги:</b> \(N\ge2048\) біт; \(p,q\) не близькі (метод Ферма); \(d\) не малий (атака Вінера, \(d\lt \frac13N^{1/4}\)); \(p,q\) випадкові й незалежні (спільний множник знаходиться через \(\gcd(N_1,N_2)\)). Рекорд факторизації — 829 біт (RSA-250, 2020).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>3. Атаки на «підручникову» RSA</h3>
+      <p><b>Мале повідомлення:</b> при \(e=3\) і \(m\lt N^{1/3}\) маємо \(m=\sqrt[3]{c}\). <b>Атака Хостада:</b> одне \(m\) надіслано трьом адресатам з \(e=3\) — КТО дає \(m^3\) як ціле число. <b>Спільний модуль:</b> з \(ue_1+ve_2=1\) маємо \(c_1^uc_2^v\equiv m\). <b>Мультиплікативність:</b> \((m_1m_2)^e=m_1^em_2^e\).</p>
+      <p>Тому на практиці RSA застосовують лише з випадковим доповненням (OAEP), яке робить шифрування ймовірнісним.</p>
+      <div class="thm"><b>Криптосистема Рабіна (1979)</b>\(c=m^2\bmod N\), \(p\equiv q\equiv3\pmod4\). Розшифрування рівносильне факторизації — стійкість доведена (за умови складності факторизації). Приклад: \(N=77\), \(m=20\), \(c=15\); корені 13, 20, 57, 64.</div>
+    </div>
+    <div class="card">
+      <h3>4. Дискретний логарифм, Діффі–Геллман, Ель-Гамаль</h3>
+      <div class="defn"><b>Означення 9.10</b>У циклічній групі \(G=\langle g\rangle\) порядку \(n\): \(x=\log_gh\), якщо \(g^x=h\). Складність DLP залежить від способу задання групи: у \(\mathbb Z_n\) (адитивно) — тривіальна, у \(\mathbb F_p^*\) — субекспоненційна, на еліптичних кривих — експоненційна.</div>
+      <p><b>Діффі–Геллман (1976):</b> Аліса надсилає \(A=g^a\), Боб — \(B=g^b\), спільний ключ \(K=B^a=A^b=g^{ab}\). Приклад: \(p=23,g=5,a=6,b=15\): \(A=8,\ B=19,\ K=2\). Протокол вразливий до атаки «людина посередині» без автентифікації.</p>
+      <p><b>Ель-Гамаль (1985):</b> \(h=g^x\); шифротекст \((g^k,\ m\cdot h^k)\); розшифрування \(m=c_2(c_1^x)^{-1}\). Значення \(k\) ніколи не можна повторювати.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>5. Цифрові підписи і геш-функції</h3>
+    <div class="grid2">
+      <div>
+        <p><b>Підпис RSA:</b> \(s=H(m)^d\bmod N\), перевірка \(s^e\equiv H(m)\). Геш-функція потрібна, бо без неї можлива екзистенційна підробка (\(m=s^e\)) і «множення» підписів.</p>
+        <p><b>Підпис Ель-Гамаля:</b> \(r=g^k\), \(s=k^{-1}(z-xr)\bmod(p-1)\); перевірка \(y^rr^s\equiv g^z\). На ньому побудовано DSA і ECDSA.</p>
+        <p><b>Гібридне шифрування:</b> асиметрична криптографія узгоджує короткий сеансовий ключ, а дані шифрує швидкий симетричний шифр — так працює TLS.</p>
+      </div>
+      <div>
+        <div class="thm"><b>Твердження 9.14 (парадокс днів народження)</b>Для \(k\) випадкових значень з множини потужності \(N\): \(\Pr[\text{усі різні}]=\prod_{i\lt k}\left(1-\frac iN\right)\le e^{-k(k-1)/(2N)}\); при \(k\ge1+\sqrt{2N\ln2}\) колізія виникає з імовірністю \(\ge\frac12\).</div>
+        <p>Тому для \(n\)-бітового гешу колізію знаходять за \(\approx2^{n/2}\) спроб, і для 128-бітової стійкості потрібні 256-бітові геші (SHA-256).</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>6. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>\(d\) за модулем \(N\)</b>Секретний показник — обернений до \(e\) за модулем \(\varphi(N)\) (або \(\mathrm{lcm}(p-1,q-1)\)), а не за модулем \(N\).</div>
+      <div class="warn"><b>\(\gcd(m,N)=1\)?</b>Коректність RSA не вимагає цієї умови, але доведення через теорему Ейлера її потребує — потрібна КТО.</div>
+      <div class="warn"><b>Стійкість = факторизація?</b>Доведено лише, що відновлення \(d\) рівносильне факторизації; для розшифрування це невідомо.</div>
+      <div class="warn"><b>Повторне \(k\) і відсутність автентифікації</b>Повторення \(k\) у схемі Ель-Гамаля руйнує стійкість; Діффі–Геллман без автентифікації вразливий до «людини посередині».</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RSA ============ -->
+<section class="page" id="rsa" data-ic="🔑" data-title="Лабораторія RSA" data-sub="Ключі, шифрування, КТО">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Згенеруйте власні ключі RSA</h2>
+    <p>Задайте прості \(p,q\) і показник \(e\) або згенеруйте великі прості автоматично. Застосунок обчислить ключі, зашифрує текст посимвольно і розшифрує його — звичайним способом і через китайську теорему.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="flex:1;min-width:150px"><label>p</label><input id="rp" class="mono" type="text" value="61"></div>
+      <div class="field" style="flex:1;min-width:150px"><label>q</label><input id="rq" class="mono" type="text" value="53"></div>
+      <div class="field" style="flex:1;min-width:150px"><label>e</label><input id="re" class="mono" type="text" value="17"></div>
+    </div>
+    <div class="row"><button class="btn gold sm" data-bits="16">🎲 Прості по 16 біт</button><button class="btn gold sm" data-bits="64">🎲 по 64 біти</button><button class="btn gold sm" data-bits="256">🎲 по 256 біт</button><button class="btn ghost sm" id="rEx">Приклад 9.6</button></div>
+    <div class="err" id="rErr"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Ключі</h3><div id="rKeys"></div></div>
+    <div class="card">
+      <h3>Шифрування повідомлення</h3>
+      <div class="field"><label>Текст (кожна літера — окреме число m)</label><input id="rMsg" type="text" value="ПРИВІТ, КАРАЗІНЕ!"></div>
+      <div id="rEnc"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ АТАКИ ============ -->
+<section class="page" id="attacks" data-ic="⚔" data-title="Атаки на RSA" data-sub="Ферма, gcd, Хостад, φ(N)">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Як ламають неправильно налаштовану RSA</h2>
+    <p>Кожна атака використовує порушення однієї з вимог до параметрів. Оберіть атаку й поекспериментуйте з числами.</p></div>
+  <div class="card">
+    <div class="chips" id="atSel"></div>
+  </div>
+  <div class="card" id="atBox"></div>
+</section>
+
+<!-- ============ ДІФФІ–ГЕЛЛМАН ============ -->
+<section class="page" id="dh" data-ic="gᵃᵇ" data-title="Діффі–Геллман і Ель-Гамаль" data-sub="Спільний ключ відкритим каналом">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Обмін ключами через відкритий канал</h2>
+    <p>Аліса й Боб домовляються про спільний секрет, а Єва бачить усе, що передається каналом. Увімкніть атаку «людина посередині», щоб побачити, чому протокол потребує автентифікації.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="flex:1;min-width:120px"><label>p (просте)</label><input id="dp" class="mono" type="text" value="23"></div>
+      <div class="field" style="flex:1;min-width:100px"><label>g</label><input id="dg" class="mono" type="text" value="5"></div>
+      <div class="field" style="flex:1;min-width:100px"><label>секрет Аліси a</label><input id="da" class="mono" type="text" value="6"></div>
+      <div class="field" style="flex:1;min-width:100px"><label>секрет Боба b</label><input id="db" class="mono" type="text" value="15"></div>
+    </div>
+    <div class="row"><label class="hint"><input type="checkbox" id="dMitm"> Єва перехоплює й підміняє повідомлення (секрет Єви e = <input id="de" class="mono" type="text" value="9" style="width:70px;display:inline-block;padding:3px 6px">)</label><button class="btn ghost sm" id="dBig">🎲 Великі параметри (128 біт)</button></div>
+    <div class="err" id="dErr"></div>
+  </div>
+  <div class="card"><div class="svgbox" id="dSvg"></div><div id="dInfo" style="margin-top:10px"></div></div>
+  <div class="grid2">
+    <div class="card"><h3>Таблиця дискретних логарифмів</h3><div id="dLog"></div></div>
+    <div class="card">
+      <h3>Схема Ель-Гамаля</h3>
+      <div class="row"><div class="field" style="flex:1"><label>секрет Боба x</label><input id="ex" class="mono" type="text" value="6"></div><div class="field" style="flex:1"><label>повідомлення m</label><input id="em" class="mono" type="text" value="10"></div><div class="field" style="flex:1"><label>випадкове k</label><input id="ek" class="mono" type="text" value="3"></div></div>
+      <div id="eOut"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ПІДПИСИ ============ -->
+<section class="page" id="sign" data-ic="✍" data-title="Підписи і геш-функції" data-sub="Підпис, підробка, колізії">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Цифровий підпис і парадокс днів народження</h2>
+    <p>Підпишіть повідомлення ключем RSA і змініть хоч одну літеру — перевірка не пройде. Потім знайдіть колізію навчальної геш-функції і переконайтеся, що для \(n\)-бітового гешу вистачає близько \(2^{n/2}\) спроб.</p></div>
+  <div class="card">
+    <h3>Підпис RSA з гешем</h3>
+    <div class="row"><div class="field" style="flex:1;min-width:180px"><label>N</label><input id="sN" class="mono" type="text" value="3233"></div><div class="field" style="flex:1;min-width:120px"><label>e</label><input id="se" class="mono" type="text" value="17"></div><div class="field" style="flex:1;min-width:120px"><label>d (секрет)</label><input id="sd" class="mono" type="text" value="2753"></div></div>
+    <div class="grid2">
+      <div><div class="field"><label>Повідомлення, яке підписує Боб</label><textarea id="sMsg" style="min-height:70px;font-family:inherit">Переказати 100 грн Алісі</textarea></div><div id="sSign"></div></div>
+      <div><div class="field"><label>Повідомлення, яке отримала Аліса (спробуйте змінити)</label><textarea id="sRecv" style="min-height:70px;font-family:inherit">Переказати 100 грн Алісі</textarea></div><div id="sVer"></div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Пошук колізії навчального гешу</h3>
+    <div class="row"><div class="slider" style="flex:1;min-width:240px"><span class="hint">Довжина гешу n біт</span><input type="range" id="bhN" min="8" max="32" value="20"><output id="bhNo">20</output></div><button class="btn gold sm" id="bhGo">🔍 Шукати колізію</button><button class="btn ghost sm" id="bhStat">📊 50 експериментів</button></div>
+    <div id="bhOut" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="Блокнот, TLS, факторизація">
+  <div class="page-head"><div class="kicker">Криптографія в реальному світі</div><h2>Де працюють ці протоколи</h2>
+    <p>Кожне з’єднання з банком чи поштою за протоколом HTTPS виконує обмін ключами, перевіряє підписи сертифікатів і шифрує дані симетричним шифром.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Одноразовий блокнот і небезпека повторного ключа</h3>
+      <p>Зашифруйте два повідомлення одним і тим самим ключем. Кожен шифротекст окремо виглядає випадковим, але \(c_1\oplus c_2=m_1\oplus m_2\) — ключ зникає, і з’являється інформація про тексти. Саме так у 1940-х роках американська програма «Венона» розшифрувала частину радянських повідомлень, де одноразові блокноти використали повторно.</p></div></div>
+    <div class="grid2">
+      <div class="field"><label>m₁</label><input id="otp1" class="mono" type="text" value="ATTACK AT DAWN"></div>
+      <div class="field"><label>m₂</label><input id="otp2" class="mono" type="text" value="RETREAT AT TEN"></div>
+    </div>
+    <button class="btn ghost sm" id="otpKey">🎲 Новий ключ</button>
+    <div id="otpOut" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">2</div><div><h3>Що відбувається, коли ви відкриваєте https://</h3>
+      <p>Гібридна схема крок за кроком (спрощено, у стилі TLS 1.3). Натискайте «Далі».</p></div></div>
+    <div class="row"><button class="btn sm" id="tlsPrev">◀</button><button class="btn gold sm" id="tlsNext">Далі ▶</button><span id="tlsStep" class="hint"></span></div>
+    <div class="svgbox" id="tlsSvg" style="margin-top:10px"></div>
+    <div id="tlsText" class="note" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">3</div><div><h3>Рекорди факторизації і довжина ключа</h3>
+      <p>Найбільші розкладені числа з конкурсу RSA Factoring Challenge. Повзунок показує, наскільки складніше за оцінкою \(L_N=\exp\bigl(1{,}92(\ln N)^{1/3}(\ln\ln N)^{2/3}\bigr)\) розкласти модуль більшої довжини порівняно з рекордом 829 біт.</p></div></div>
+    <div class="svgbox" id="facSvg"></div>
+    <div class="slider" style="margin-top:10px"><span class="hint" style="min-width:110px">Модуль, біт</span><input type="range" id="facB" min="512" max="4096" step="64" value="2048"><output id="facBo">2048</output></div>
+    <div id="facOut" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Змішування фарб Діффі–Геллмана">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Діффі–Геллман як змішування фарб</h2>
+    <p>Змішати фарби легко, а розділити суміш — практично неможливо: це аналог односторонньої функції \(x\mapsto g^x\). Аліса й Боб змішують спільну відкриту фарбу зі своїми секретними, обмінюються сумішами й додають свій секрет ще раз — у результаті обидва отримують однаковий колір, якого Єва відтворити не може.</p></div>
+  <div class="card">
+    <div class="row"><button class="btn gold sm" id="paintGo">↻ Спочатку</button><button class="btn ghost sm" id="paintNew">🎨 Інші секретні кольори</button></div>
+    <canvas class="anim" id="paintCv" style="margin-top:14px"></canvas>
+    <div id="paintInfo" class="hint" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2><p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===== комбінаторні утиліти (BigInt) ===== */
+const R = String.raw;
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const falling = (n, k) => { if (k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+const binom = (n, k) => (k < 0 || n < 0 || k > n) ? 0n : falling(n, k) / fact(k);
+const fmt = b => { const s = String(b); const neg = s[0] === '-'; const t = neg ? s.slice(1) : s; const r = t.length > 4 ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : t; return neg ? '−' + r : r; };
+const fmtTeX = b => fmt(b).replace(/ /g, '\\,').replace('−', '-');
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || d).join('');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+function factorize(n) { const f = []; for (let p = 2; p * p <= n; p++) { if (n % p === 0) { let a = 0; while (n % p === 0) { n /= p; a++; } f.push([p, a]); } } if (n > 1) f.push([n, 1]); return f; }
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const PAL = ['#ca9d48', '#3f8f77', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5', '#a39a3c', '#d08a3c'];
+
+/* ===== модульна арифметика на BigInt ===== */
+const bmod = (a, n) => ((a % n) + n) % n;
+const bpow = (a, e, n) => { let r = 1n; a = bmod(a, n); while (e > 0n) { if (e & 1n) r = r * a % n; a = a * a % n; e >>= 1n; } return r; };
+const bgcd = (a, b) => { a = a < 0n ? -a : a; b = b < 0n ? -b : b; while (b) [a, b] = [b, a % b]; return a; };
+function egcd(a, b) { let [r0, r1, u0, u1, v0, v1] = [a, b, 1n, 0n, 0n, 1n]; while (r1) { const q = r0 / r1;[r0, r1] = [r1, r0 - q * r1];[u0, u1] = [u1, u0 - q * u1];[v0, v1] = [v1, v0 - q * v1]; } return [r0, u0, v0]; }
+const binv = (a, n) => { const [g, u] = egcd(bmod(a, n), n); return g === 1n ? bmod(u, n) : null; };
+const toBig = s => { const t = String(s).replace(/[\s_]/g, ''); if (!/^-?\d+$/.test(t)) throw { msg: `«${s}» — не ціле число` }; return BigInt(t); };
+function isqrt(n) { if (n < 2n) return n; let x = BigInt(Math.floor(Math.sqrt(Number(n)))); if (x === 0n) x = 1n; while (true) { const y = (x + n / x) >> 1n; if (y >= x) { while (x * x > n) x--; while ((x + 1n) * (x + 1n) <= n) x++; return x; } x = y; } }
+function icbrt(n) { if (n < 2n) return n; let lo = 0n, hi = 1n; while (hi * hi * hi <= n) hi <<= 1n; while (lo < hi) { const m = (lo + hi + 1n) >> 1n; if (m * m * m <= n) lo = m; else hi = m - 1n; } return lo; }
+function randBig(bits) { let s = '1'; for (let i = 1; i < bits; i++) s += Math.random() < .5 ? '1' : '0'; return BigInt('0b' + s); }
+function isProbPrime(n, rounds = 20) {
+  if (n < 2n) return false; for (const p of [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n]) { if (n === p) return true; if (n % p === 0n) return false; }
+  let d = n - 1n, s = 0; while (!(d & 1n)) { d >>= 1n; s++; }
+  for (let i = 0; i < rounds; i++) { const a = 2n + bmod(randBig(Math.max(8, n.toString(2).length - 1)), n - 3n); let x = bpow(a, d, n); if (x === 1n || x === n - 1n) continue; let ok = false; for (let r = 1; r < s; r++) { x = x * x % n; if (x === n - 1n) { ok = true; break; } } if (!ok) return false; }
+  return true;
+}
+function randPrime(bits) { while (true) { let c = randBig(bits) | 1n; if (isProbPrime(c)) return c; } }
+const short = (x, k = 24) => { const s = x.toString(); return s.length > k ? s.slice(0, k / 2) + '…' + s.slice(-k / 2 + 2) : s; };
+
+/* ===================== Криптосистеми з відкритим ключем ===================== */
+const ALPH = ' АБВГҐДЕЄЖЗИІЇЙКЛМНОПРСТУФХЦЧШЩЬЮЯ0123456789.,!?-ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const errOf = e => e && e.msg ? e.msg : String(e);
+function fnv32(str) { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(str)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+
+/* ---------- RSA ---------- */
+const RSA = {};
+function initRSA() {
+  $$('[data-bits]').forEach(b => b.onclick = () => {
+    const bits = +b.dataset.bits; $('#rErr').textContent = 'Генеруємо прості…';
+    setTimeout(() => { const p = randPrime(bits); let q; do { q = randPrime(bits); } while (q === p); $('#rp').value = p; $('#rq').value = q; const phi = (p - 1n) * (q - 1n); $('#re').value = [65537n, 257n, 17n, 3n].find(e => e < phi && bgcd(e, phi) === 1n) ?? 5n; upd(); }, 30);
+  });
+  $('#rEx').onclick = () => { $('#rp').value = 61; $('#rq').value = 53; $('#re').value = 17; upd(); };
+  function upd() {
+    let p, q, e;
+    try {
+      p = toBig($('#rp').value); q = toBig($('#rq').value); e = toBig($('#re').value);
+      if (!isProbPrime(p)) throw { msg: `p = ${short(p)} не просте` }; if (!isProbPrime(q)) throw { msg: `q = ${short(q)} не просте` }; if (p === q) throw { msg: 'p і q мають бути різними' };
+      const phi = (p - 1n) * (q - 1n); if (e <= 1n || e >= phi) throw { msg: 'Потрібно 1 < e < φ(N)' }; if (bgcd(e, phi) !== 1n) throw { msg: `gcd(e, φ(N)) = ${bgcd(e, phi)} ≠ 1 — оберіть інше e` };
+      $('#rErr').textContent = '';
+    } catch (er) { $('#rErr').textContent = errOf(er); return; }
+    const N = p * q, phi = (p - 1n) * (q - 1n), d = binv(e, phi);
+    Object.assign(RSA, { p, q, e, N, phi, d });
+    const row = (k, v, cls = '') => `<tr class="${cls}"><td>${k}</td><td class="mono long">${v}</td></tr>`;
+    $('#rKeys').innerHTML = `<div class="tbl-wrap"><table class="tt pf">${row('N = p·q', N)}${row('φ(N) = (p−1)(q−1)', phi)}${row('e', e, 'pub')}${row('d = e⁻¹ mod φ(N)', d, 'sec')}${row('перевірка e·d mod φ(N)', e * d % phi)}</table></div><div class="row" style="margin-top:10px"><span class="badge t">🔓 відкритий ключ (N, e)</span><span class="badge f">🔒 секретний ключ d</span><span class="badge n">N має ${N.toString(2).length} біт</span></div>`;
+    enc();
+  }
+  function enc() {
+    if (!RSA.N) return; const { N, e, d, p, q } = RSA;
+    const txt = $('#rMsg').value.toUpperCase();
+    if (N <= BigInt(ALPH.length)) { $('#rEnc').innerHTML = `<p class="err">N має бути більшим за ${ALPH.length} (кількість символів абетки)</p>`; return; }
+    const ms = [...txt].map(ch => ALPH.indexOf(ch)).filter(x => x >= 0).map(BigInt);
+    const cs = ms.map(m => bpow(m, e, N)), dec = cs.map(c => bpow(c, d, N));
+    const dp = d % (p - 1n), dq = d % (q - 1n), qinv = binv(q, p);
+    const crt = c => { const mp = bpow(c, dp, p), mq = bpow(c, dq, q); return mq + q * bmod(qinv * (mp - mq), p); };
+    const big = N > 10n ** 30n;
+    let rows = ms.slice(0, 14).map((m, i) => `<tr><td><b>${esc(ALPH[Number(m)] === ' ' ? '␣' : ALPH[Number(m)])}</b></td><td>${m}</td><td class="mono long">${big ? short(cs[i], 30) : cs[i]}</td><td>${dec[i]}</td><td>${esc(ALPH[Number(dec[i])])}</td></tr>`).join('');
+    // хронометраж
+    let ratio = '';
+    if (N > 10n ** 40n && cs.length) { const T = 30; let t0 = performance.now(); for (let i = 0; i < T; i++) bpow(cs[i % cs.length], d, N); const t1 = performance.now() - t0; t0 = performance.now(); for (let i = 0; i < T; i++) crt(cs[i % cs.length]); const t2 = performance.now() - t0; ratio = `<p class="hint">Хронометраж у вашому браузері: звичайне розшифрування ${(t1 / T).toFixed(2)} мс, через КТО ${(t2 / T).toFixed(2)} мс — у ${(t1 / t2).toFixed(1)} раза швидше (теорія: ≈ 4).</p>`; }
+    $('#rEnc').innerHTML = `<div class="tbl-wrap"><table class="tt"><tr><th>символ</th><th>m</th><th>c = mᵉ mod N</th><th>cᵈ mod N</th><th></th></tr>${rows}</table></div>${ms.length > 14 ? '<p class="hint">… показано перші 14 символів</p>' : ''}<p>Розшифровано: <b>${esc(dec.map(x => ALPH[Number(x)]).join(''))}</b> ${dec.every((x, i) => x === ms[i]) ? '✓' : ''}</p><p>Через КТО: ${tex(`m_p=c^{d\\bmod(p-1)}\\bmod p,\\ m_q=c^{d\\bmod(q-1)}\\bmod q`)} — результат ${cs.every(c => crt(c) === bpow(c, d, N)) ? 'збігається ✓' : 'не збігся'}.</p>${ratio}<div class="warn"><b>Чому так шифрувати не можна</b>Однакові літери дають однакові шифротексти — посимвольне «підручникове» RSA ламається частотним аналізом. Зверніть увагу й на m = 0 і m = 1 (пробіл і «А»): вони взагалі не змінюються, бо 0ᵉ = 0 і 1ᵉ = 1. Справжні системи шифрують один довгий блок із випадковим доповненням (OAEP).</div>`;
+    renderMath($('#rEnc'));
+  }
+  ['#rp', '#rq', '#re'].forEach(id => $(id).addEventListener('input', debounce(upd, 400)));
+  $('#rMsg').addEventListener('input', debounce(enc, 250)); upd();
+}
+
+/* ---------- атаки ---------- */
+function initAttacks() {
+  const A = {
+    fermat: ['Метод Ферма (близькі p і q)', `<h3>Метод Ферма</h3><p>Якщо \\(p\\) і \\(q\\) близькі, то \\(N=s^2-t^2\\) з малим \\(t=\\frac{q-p}2\\). Перебираємо \\(s=\\lceil\\sqrt N\\rceil,\\lceil\\sqrt N\\rceil+1,\\dots\\), доки \\(s^2-N\\) не стане повним квадратом.</p><div class="row"><div class="field" style="flex:1"><label>N</label><input id="fN" class="mono" type="text" value="5959"></div><button class="btn gold sm" id="fGen" style="align-self:flex-end;margin-bottom:12px">🎲 Згенерувати N з близьких 100-бітових простих</button></div><div id="fOut"></div>`, () => {
+      const run = () => { let N; try { N = toBig($('#fN').value); if (N < 9n || N % 2n === 0n) throw { msg: 'Потрібне непарне N' }; } catch (e) { $('#fOut').innerHTML = `<p class="err">${errOf(e)}</p>`; return; }
+        let s = isqrt(N); if (s * s < N) s++; const rows = []; let res = null;
+        for (let k = 0; k < 200000; k++) { const t2 = s * s - N, t = isqrt(t2); if (k < 8) rows.push(`<tr><td>${short(s, 30)}</td><td>${short(t2, 30)}</td><td>${t * t === t2 ? '✓ квадрат ' + short(t, 20) + '²' : '—'}</td></tr>`); if (t * t === t2) { res = [s - t, s + t, k + 1]; break; } s++; }
+        $('#fOut').innerHTML = `<div class="tbl-wrap"><table class="tt"><tr><th>s</th><th>s² − N</th><th></th></tr>${rows.join('')}</table></div>` + (res ? `<p><span class="badge t">Розкладено за ${res[2]} ${res[2] % 10 === 1 && res[2] % 100 !== 11 ? 'крок' : [2, 3, 4].includes(res[2] % 10) && ![12, 13, 14].includes(res[2] % 100) ? 'кроки' : 'кроків'}</span> ${tex(`N=${short(res[0], 40)}\\cdot ${short(res[1], 40)}`)}</p>` : '<p class="badge n">За 200 000 кроків не знайдено — p і q далекі один від одного (і це добре).</p>'); renderMath($('#fOut')); };
+      $('#fN').addEventListener('input', debounce(run, 300)); $('#fGen').onclick = () => { const p = randPrime(100); let q = p + 2n; while (!isProbPrime(q)) q += 2n; $('#fN').value = p * q; run(); }; run();
+    }],
+    gcd: ['Спільний простий множник', `<h3>Два ключі зі спільним простим</h3><p>Поганий генератор випадкових чисел може видати однакове \\(p\\) для двох різних ключів. Тоді \\(\\gcd(N_1,N_2)=p\\) обчислюється миттєво — і обидва ключі зламано. У 2012 р. дослідники знайшли так десятки тисяч вразливих ключів в інтернеті.</p><button class="btn gold sm" id="gGen">🎲 Згенерувати два 512-бітові модулі зі спільним p</button><div class="field"><label>N₁</label><input id="gN1" class="mono" type="text"></div><div class="field"><label>N₂</label><input id="gN2" class="mono" type="text"></div><div id="gOut"></div>`, () => {
+      const run = () => { let a, b; try { a = toBig($('#gN1').value); b = toBig($('#gN2').value); } catch (e) { $('#gOut').innerHTML = `<p class="err">${errOf(e)}</p>`; return; } const t0 = performance.now(), g = bgcd(a, b), t = performance.now() - t0;
+        $('#gOut').innerHTML = g > 1n && g < a ? `<p><span class="badge t">gcd знайдено за ${t.toFixed(2)} мс</span></p><div class="tbl-wrap"><table class="tt pf"><tr><td>p = gcd(N₁, N₂)</td><td class="mono long">${g}</td></tr><tr><td>q₁ = N₁ / p</td><td class="mono long">${a / g}</td></tr><tr><td>q₂ = N₂ / p</td><td class="mono long">${b / g}</td></tr></table></div>` : `<p><span class="badge n">gcd = ${g}</span> — спільного множника немає.</p>`; };
+      $('#gGen').onclick = () => { const p = randPrime(256), q1 = randPrime(256), q2 = randPrime(256); $('#gN1').value = p * q1; $('#gN2').value = p * q2; run(); }; $('#gGen').click();
+      ['#gN1', '#gN2'].forEach(id => $(id).addEventListener('input', debounce(run, 300)));
+    }],
+    hastad: ['Атака Хостада (e = 3)', `<h3>Широкомовна розсилка з e = 3</h3><p>Одне повідомлення \\(m\\) зашифровано для трьох адресатів з \\(e=3\\). За КТО Єва знаходить \\(C\\equiv m^3\\pmod{N_1N_2N_3}\\); оскільки \\(m^3<N_1N_2N_3\\), це рівність цілих чисел, і \\(m=\\sqrt[3]C\\).</p><div class="field"><label>Секретне повідомлення (латиницею або числом)</label><input id="hM" type="text" value="KHARKIV"></div><button class="btn gold sm" id="hGo">🎲 Нові ключі адресатів</button><div id="hOut"></div>`, () => {
+      let Ns = [];
+      const gen = () => { Ns = []; while (Ns.length < 3) { const p = randPrime(80), q = randPrime(80); if ((p - 1n) % 3n && (q - 1n) % 3n) Ns.push(p * q); } run(); };
+      const run = () => { const s = $('#hM').value; const m = /^\d+$/.test(s) ? BigInt(s) : BigInt('0x' + ([...new TextEncoder().encode(s)].map(b => b.toString(16).padStart(2, '0')).join('') || '0'));
+        if (Ns.some(N => m >= N)) { $('#hOut').innerHTML = '<p class="err">Повідомлення задовге для цих модулів</p>'; return; }
+        const cs = Ns.map(N => bpow(m, 3n, N)), M = Ns.reduce((a, b) => a * b, 1n); let C = 0n; Ns.forEach((N, i) => { const Mi = M / N; C += cs[i] * Mi * binv(Mi, N); }); C = bmod(C, M); const r = icbrt(C);
+        const back = /^\d+$/.test(s) ? r.toString() : (() => { const hx = r.toString(16), hh = (hx.length % 2 ? '0' : '') + hx; return new TextDecoder().decode(new Uint8Array((hh.match(/../g) || []).map(h => parseInt(h, 16)))); })();
+        $('#hOut').innerHTML = `<div class="tbl-wrap"><table class="tt pf">${Ns.map((N, i) => `<tr><td>адресат ${i + 1}: N${'₁₂₃'[i]}</td><td class="mono long">${short(N, 40)}</td></tr><tr><td>c${'₁₂₃'[i]} = m³ mod N${'₁₂₃'[i]}</td><td class="mono long">${short(cs[i], 40)}</td></tr>`).join('')}<tr><td>C за КТО</td><td class="mono long">${short(C, 40)}</td></tr><tr><td>∛C</td><td class="mono long">${short(r, 40)}</td></tr></table></div><p><span class="badge f">Єва відновила повідомлення: ${esc(back)}</span></p>`; };
+      $('#hGo').onclick = gen; $('#hM').addEventListener('input', debounce(run, 300)); gen();
+    }],
+    phi: ['Знаючи φ(N)', `<h3>Знання φ(N) рівносильне розкладу</h3><p>\\(p+q=N-\\varphi(N)+1\\), \\(pq=N\\), тож \\(p,q\\) — корені \\(x^2-(N-\\varphi(N)+1)x+N=0\\) (задача 3 з лекції).</p><div class="row"><div class="field" style="flex:1"><label>N</label><input id="pN" class="mono" type="text" value="2021027"></div><div class="field" style="flex:1"><label>φ(N)</label><input id="pP" class="mono" type="text" value="2018016"></div></div><div id="pOut"></div>`, () => {
+      const run = () => { let N, F; try { N = toBig($('#pN').value); F = toBig($('#pP').value); } catch (e) { $('#pOut').innerHTML = `<p class="err">${errOf(e)}</p>`; return; } const S = N - F + 1n, D = S * S - 4n * N, r = isqrt(D);
+        $('#pOut').innerHTML = D >= 0n && r * r === D ? `<div class="mathout">${tex(`p+q=${S},\\quad D=(p+q)^2-4N=${D}=${r}^2`, true)}${tex(`p=\\frac{${S}-${r}}{2}=${(S - r) / 2n},\\qquad q=\\frac{${S}+${r}}{2}=${(S + r) / 2n}`, true)}</div><p>Перевірка: ${(S - r) / 2n} · ${(S + r) / 2n} = ${(S - r) / 2n * ((S + r) / 2n)} ✓</p>` : '<p class="err">Дискримінант не є повним квадратом — такої пари (N, φ(N)) не буває</p>'; };
+      ['#pN', '#pP'].forEach(id => $(id).addEventListener('input', debounce(run, 300))); run();
+    }],
+    common: ['Спільний модуль', `<h3>Спільний модуль з різними показниками</h3><p>Повідомлення \\(m\\) зашифровано з одним \\(N\\) і показниками \\(e_1,e_2\\), \\(\\gcd(e_1,e_2)=1\\). З Безу \\(ue_1+ve_2=1\\), тому \\(c_1^uc_2^v\\equiv m\\) — без жодного секретного ключа.</p><div class="row"><div class="field" style="flex:1"><label>m</label><input id="cm" class="mono" type="text" value="1234"></div><div class="field" style="flex:1"><label>e₁</label><input id="ce1" class="mono" type="text" value="17"></div><div class="field" style="flex:1"><label>e₂</label><input id="ce2" class="mono" type="text" value="65537"></div></div><div id="cOut"></div>`, () => {
+      const N = randPrime(64) * randPrime(64);
+      const run = () => { let m, e1, e2; try { m = toBig($('#cm').value); e1 = toBig($('#ce1').value); e2 = toBig($('#ce2').value); } catch (e) { $('#cOut').innerHTML = `<p class="err">${errOf(e)}</p>`; return; } const [g, u, v] = egcd(e1, e2);
+        if (g !== 1n) { $('#cOut').innerHTML = '<p class="err">Потрібно gcd(e₁, e₂) = 1</p>'; return; } const c1 = bpow(m, e1, N), c2 = bpow(m, e2, N);
+        const part = (c, x) => x >= 0n ? bpow(c, x, N) : bpow(binv(c, N), -x, N); const r = part(c1, u) * part(c2, v) % N;
+        $('#cOut').innerHTML = `<div class="tbl-wrap"><table class="tt pf"><tr><td>N (128 біт)</td><td class="mono long">${N}</td></tr><tr><td>c₁ = m^e₁ mod N</td><td class="mono long">${c1}</td></tr><tr><td>c₂ = m^e₂ mod N</td><td class="mono long">${c2}</td></tr><tr><td>Безу</td><td>${u}·${e1} + ${v}·${e2} = 1</td></tr><tr><td>c₁ᵘ·c₂ᵛ mod N</td><td class="mono"><b>${r}</b></td></tr></table></div><p>${r === bmod(m, N) ? '<span class="badge f">Повідомлення відновлено без секретного ключа</span>' : ''}</p>`; };
+      ['#cm', '#ce1', '#ce2'].forEach(id => $(id).addEventListener('input', debounce(run, 300))); run();
+    }],
+  };
+  let cur = 'fermat';
+  $('#atSel').innerHTML = Object.entries(A).map(([k, v]) => `<span class="chip ${k === cur ? 'on' : ''}" data-k="${k}">${v[0]}</span>`).join('');
+  $$('#atSel .chip').forEach(c => c.onclick = () => { cur = c.dataset.k; $$('#atSel .chip').forEach(x => x.classList.toggle('on', x === c)); go(); });
+  function go() { $('#atBox').innerHTML = A[cur][1]; renderMath($('#atBox')); A[cur][2](); }
+  go();
+}
+
+/* ---------- Діффі–Геллман ---------- */
+function initDH() {
+  $('#dBig').onclick = () => { let q, p; do { q = randPrime(127); p = 2n * q + 1n; } while (!isProbPrime(p)); let g = 2n; while (bpow(g, q, p) === 1n || bpow(g, 2n, p) === 1n) g++; $('#dp').value = p; $('#dg').value = g; $('#da').value = 2n + bmod(randBig(126), p - 3n); $('#db').value = 2n + bmod(randBig(126), p - 3n); $('#de').value = 2n + bmod(randBig(126), p - 3n); upd(); };
+  function upd() {
+    let p, g, a, b, e; const mitm = $('#dMitm').checked;
+    try { p = toBig($('#dp').value); g = toBig($('#dg').value); a = toBig($('#da').value); b = toBig($('#db').value); e = toBig($('#de').value); if (!isProbPrime(p)) throw { msg: 'p має бути простим' }; $('#dErr').textContent = ''; } catch (er) { $('#dErr').textContent = errOf(er); return; }
+    const A = bpow(g, a, p), B = bpow(g, b, p), E = bpow(g, e, p);
+    const recvA = mitm ? E : B, recvB = mitm ? E : A, KA = bpow(recvA, a, p), KB = bpow(recvB, b, p);
+    const s = x => short(x, 18);
+    const W = 760, H = 330;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#345a53"/></marker><marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#c0533f"/></marker></defs>`;
+    const person = (x, name, col, lines) => `<rect x="${x - 95}" y="40" width="190" height="180" rx="18" fill="${col}" fill-opacity=".1" stroke="${col}" stroke-width="2"/><text x="${x}" y="70" text-anchor="middle" font-size="18" font-weight="800" fill="${col}">${name}</text>` + lines.map((l, i) => `<text x="${x}" y="${100 + i * 26}" text-anchor="middle" font-size="13" font-weight="700" fill="#24403b">${esc(l)}</text>`).join('');
+    svg += person(110, 'Аліса', '#345a53', [`секрет a = ${s(a)}`, `A = gᵃ = ${s(A)}`, `отримала ${s(recvA)}`, `K = ${s(KA)}`]);
+    svg += person(650, 'Боб', '#5b7ea6', [`секрет b = ${s(b)}`, `B = gᵇ = ${s(B)}`, `отримав ${s(recvB)}`, `K = ${s(KB)}`]);
+    svg += `<rect x="285" y="${mitm ? 170 : 200}" width="190" height="${mitm ? 110 : 80}" rx="16" fill="#c0533f" fill-opacity=".08" stroke="#c0533f" stroke-dasharray="5 4"/><text x="380" y="${mitm ? 192 : 222}" text-anchor="middle" font-size="15" font-weight="800" fill="#c0533f">Єва ${mitm ? '(активна)' : '(слухає)'}</text>` + (mitm ? `<text x="380" y="214" text-anchor="middle" font-size="12" fill="#24403b">ключ з Алісою ${s(bpow(A, e, p))}</text><text x="380" y="234" text-anchor="middle" font-size="12" fill="#24403b">ключ з Бобом ${s(bpow(B, e, p))}</text><text x="380" y="256" text-anchor="middle" font-size="11" fill="#7d776b">бачить: p, g, A, B</text>` : `<text x="380" y="246" text-anchor="middle" font-size="12" fill="#24403b">бачить p, g, A, B — і все</text>`);
+    if (!mitm) { svg += `<line x1="210" y1="95" x2="545" y2="95" stroke="#345a53" stroke-width="2.5" marker-end="url(#ar)"/><text x="380" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#345a53">A = ${s(A)}</text><line x1="550" y1="140" x2="215" y2="140" stroke="#5b7ea6" stroke-width="2.5" marker-end="url(#ar)"/><text x="380" y="133" text-anchor="middle" font-size="13" font-weight="800" fill="#5b7ea6">B = ${s(B)}</text>`; }
+    else { svg += `<path d="M210,95 Q290,100 330,165" stroke="#345a53" stroke-width="2.5" fill="none" marker-end="url(#ar)"/><text x="245" y="88" font-size="12" font-weight="800" fill="#345a53">A</text><path d="M550,95 Q470,100 430,165" stroke="#5b7ea6" stroke-width="2.5" fill="none" marker-end="url(#ar)"/><text x="505" y="88" font-size="12" font-weight="800" fill="#5b7ea6">B</text><path d="M300,180 Q250,150 215,140" stroke="#c0533f" stroke-width="2.5" fill="none" marker-end="url(#arr)"/><path d="M460,180 Q510,150 545,140" stroke="#c0533f" stroke-width="2.5" fill="none" marker-end="url(#arr)"/><text x="380" y="310" text-anchor="middle" font-size="12" font-weight="800" fill="#c0533f">замість A і B обом іде E = gᵉ = ${s(E)}</text>`; }
+    $('#dSvg').innerHTML = svg + '</svg>';
+    $('#dInfo').innerHTML = !mitm ? `<p>${tex(`K=B^a=A^b=g^{ab}\\bmod p`)} — <b>${KA === KB ? 'ключі збіглися ✓' : 'ключі різні'}</b>. Щоб знайти K, Єві потрібно розв’язати задачу Діффі–Геллмана: за \\(g^a\\) і \\(g^b\\) знайти \\(g^{ab}\\) — для великих p це, наскільки відомо, нереально.</p>` : `<div class="warn"><b>Атака «людина посередині»</b>Аліса і Боб отримали різні ключі (${s(KA)} і ${s(KB)}), і обидва ці ключі знає Єва: вона розшифровує трафік Аліси, читає його, перешифровує для Боба. Захист — автентифікація відкритих значень цифровими підписами (сертифікати).</div>`;
+    renderMath($('#dInfo'));
+    // таблиця логарифмів
+    if (p <= 200n) { const P = Number(p), G = Number(g); let ord = 1, y = G % P; while (y !== 1 && ord < P) { y = y * G % P; ord++; } const pw = []; let x = 1; for (let k = 0; k < ord; k++) { pw.push(x); x = x * G % P; }
+      $('#dLog').innerHTML = `<p>Степені ${tex(`${G}^k\\bmod ${P}`)}${ord === P - 1 ? ' (g — первісний корінь)' : `; порядок g = ${ord} < p − 1`}:</p><div class="logs">${pw.map((v, k) => `<span class="${v === Number(A) ? 'a' : v === Number(B) ? 'b' : ''}"><small>${k}</small>${v}</span>`).join('')}</div><p class="hint">Зелена клітинка — A (її показник ${Number(a) % ord} = a mod ord), синя — B. Для p з 600 цифр складати таку таблицю безглуздо — у цьому вся стійкість.</p>`; renderMath($('#dLog')); }
+    else $('#dLog').innerHTML = `<p class="hint">Для p з ${p.toString().length} цифр таблиця мала б ≈ 10${sup(p.toString().length - 1)} клітинок. Повний перебір неможливий — на цьому тримається стійкість протоколу.</p>`;
+    elg(p, g);
+  }
+  function elg(p, g) {
+    if (p === undefined) { try { p = toBig($('#dp').value); g = toBig($('#dg').value); } catch (e) { return; } }
+    let x, m, k; try { x = toBig($('#ex').value); m = toBig($('#em').value); k = toBig($('#ek').value); } catch (e) { $('#eOut').innerHTML = `<p class="err">${errOf(e)}</p>`; return; }
+    if (m <= 0n || m >= p) { $('#eOut').innerHTML = '<p class="err">Потрібно 0 < m < p</p>'; return; }
+    const h = bpow(g, x, p), c1 = bpow(g, k, p), c2 = m * bpow(h, k, p) % p, back = c2 * binv(bpow(c1, x, p), p) % p;
+    $('#eOut').innerHTML = `<div class="mathout">${tex(`h=g^x=${short(h)},\\quad (c_1,c_2)=(g^k,\\ m\\,h^k)=(${short(c1)},\\ ${short(c2)})`, true)}${tex(`c_2\\,(c_1^x)^{-1}\\bmod p=${short(back)}`, true)}</div><p class="hint">Зашифруйте те саме m з іншим k — шифротекст зміниться: схема ймовірнісна. Якщо ж два повідомлення зашифровано з однаковим k, то \\(c_2/c_2'=m/m'\\), і одне повідомлення розкриває інше.</p>`;
+    renderMath($('#eOut'));
+  }
+  ['#dp', '#dg', '#da', '#db', '#de'].forEach(id => $(id).addEventListener('input', debounce(upd, 350))); $('#dMitm').onchange = upd;
+  ['#ex', '#em', '#ek'].forEach(id => $(id).addEventListener('input', debounce(() => elg(), 300)));
+  upd();
+}
+
+/* ---------- підписи ---------- */
+function initSign() {
+  function keys() { try { return { N: toBig($('#sN').value), e: toBig($('#se').value), d: toBig($('#sd').value) }; } catch (e) { return null; } }
+  function run() {
+    const K = keys(); if (!K) return; const { N, e, d } = K;
+    const m = $('#sMsg').value, r = $('#sRecv').value, H = BigInt(fnv32(m)) % N, s = bpow(H, d, N), Hr = BigInt(fnv32(r)) % N, v = bpow(s, e, N);
+    $('#sSign').innerHTML = `<div class="tbl-wrap"><table class="tt pf"><tr><td>H(m) = FNV-1a(m) mod N</td><td class="mono">${H}</td></tr><tr><td>підпис s = H(m)ᵈ mod N</td><td class="mono"><b>${s}</b></td></tr></table></div>`;
+    $('#sVer').innerHTML = `<div class="tbl-wrap"><table class="tt pf"><tr><td>H(отримане) mod N</td><td class="mono">${Hr}</td></tr><tr><td>sᵉ mod N</td><td class="mono">${v}</td></tr></table></div><p>${v === Hr ? '<span class="badge t">✓ Підпис дійсний: повідомлення від Боба і не змінене</span>' : '<span class="badge f">✗ Підпис недійсний: повідомлення змінено або підроблено</span>'}</p>${v === Hr && m !== r ? '<p class="warn"><b>Колізія!</b>Повідомлення різні, а геші за модулем N збіглися — навчальний N замалий. Справжні геші мають 256 біт.</p>' : ''}`;
+  }
+  ['#sN', '#se', '#sd', '#sMsg', '#sRecv'].forEach(id => $(id).addEventListener('input', debounce(run, 250))); run();
+  $('#bhN').oninput = () => $('#bhNo').textContent = $('#bhN').value;
+  const find = n => { const mask = n === 32 ? 0xffffffff : (1 << n) - 1, seen = new Map(), salt = Math.random().toString(36).slice(2, 7); for (let i = 1; ; i++) { const msg = `Повідомлення ${salt}-${i}`, h = (fnv32(msg) & mask) >>> 0; if (seen.has(h)) return { i, a: seen.get(h), b: msg, h }; seen.set(h, msg); } };
+  $('#bhGo').onclick = () => { const n = +$('#bhN').value, t0 = performance.now(), r = find(n), t = performance.now() - t0, exp = Math.sqrt(Math.PI / 2 * 2 ** n);
+    $('#bhOut').innerHTML = `<p><span class="badge f">Колізію знайдено за ${r.i.toLocaleString('uk-UA')} спроб (${t.toFixed(0)} мс)</span></p><div class="tbl-wrap"><table class="tt pf"><tr><td class="mono">«${esc(r.a)}»</td><td rowspan="2" class="mono">H = ${r.h.toString(16).padStart(Math.ceil(n / 4), '0')}</td></tr><tr><td class="mono">«${esc(r.b)}»</td></tr></table></div><p class="hint">Очікувана кількість спроб ≈ \\(\\sqrt{\\pi 2^n/2}\\) ≈ ${Math.round(exp).toLocaleString('uk-UA')}, тоді як усіх значень гешу 2${sup(n)} = ${(2 ** n).toLocaleString('uk-UA')}. Тому 256-бітовий геш дає лише 128-бітову стійкість до колізій.</p>`; renderMath($('#bhOut')); };
+  $('#bhStat').onclick = () => { const n = +$('#bhN').value; const xs = []; for (let k = 0; k < 50; k++) xs.push(find(n).i); xs.sort((a, b) => a - b); const avg = xs.reduce((a, b) => a + b, 0) / xs.length, exp = Math.sqrt(Math.PI / 2 * 2 ** n), mx = xs[xs.length - 1];
+    $('#bhOut').innerHTML = `<p>Середня кількість спроб у 50 експериментах: <b>${Math.round(avg).toLocaleString('uk-UA')}</b>; теорія ≈ ${Math.round(exp).toLocaleString('uk-UA')}.</p><div class="bars">${xs.map(x => `<i style="height:${x / mx * 100}%"></i>`).join('')}</div>`; };
+  $('#bhGo').click();
+}
+
+/* ---------- прикладні ---------- */
+function initApps() {
+  let key = [];
+  const bytes = s => [...new TextEncoder().encode(s)];
+  const hex = arr => arr.map(b => b.toString(16).padStart(2, '0')).join(' ');
+  const newKey = () => { key = Array.from({ length: 64 }, () => Math.floor(Math.random() * 256)); otp(); };
+  function otp() {
+    const m1 = bytes($('#otp1').value), m2 = bytes($('#otp2').value), L = Math.min(m1.length, m2.length, 64);
+    const k = key.slice(0, Math.max(m1.length, m2.length)), c1 = m1.map((b, i) => b ^ key[i]), c2 = m2.map((b, i) => b ^ key[i]), x = c1.slice(0, L).map((b, i) => b ^ c2[i]), y = m1.slice(0, L).map((b, i) => b ^ m2[i]);
+    $('#otpOut').innerHTML = `<div class="tbl-wrap"><table class="tt pf mono-sm"><tr><td>ключ k</td><td>${hex(k)}</td></tr><tr><td>c₁ = m₁ ⊕ k</td><td>${hex(c1)}</td></tr><tr><td>c₂ = m₂ ⊕ k</td><td>${hex(c2)}</td></tr><tr class="hl"><td>c₁ ⊕ c₂</td><td>${hex(x)}</td></tr><tr class="hl"><td>m₁ ⊕ m₂</td><td>${hex(y)}</td></tr></table></div><p>${x.every((b, i) => b === y[i]) ? '<span class="badge f">c₁ ⊕ c₂ = m₁ ⊕ m₂: ключ зник!</span>' : ''}</p><div class="field"><label>Єва вгадує частину m₁ (наприклад, «ATTACK») — і отримує відповідну частину m₂:</label><input id="otpG" class="mono" type="text" value="ATTACK"></div><p id="otpR"></p>`;
+    const g = () => { const gb = bytes($('#otpG').value).slice(0, L); $('#otpR').innerHTML = `m₂ починається з: <b class="mono">${esc(new TextDecoder().decode(new Uint8Array(gb.map((b, i) => b ^ x[i]))))}</b>`; }; $('#otpG').addEventListener('input', g); g();
+  }
+  ['#otp1', '#otp2'].forEach(id => $(id).addEventListener('input', debounce(otp, 250))); $('#otpKey').onclick = newKey; newKey();
+  // TLS
+  const ST = [
+    ['Привітання клієнта', 'Браузер надсилає серверу список підтримуваних шифрів і свою частину обміну Діффі–Геллмана на еліптичній кривій: відкриту точку a·G (секрет a лишається в браузері).', [0]],
+    ['Відповідь сервера', 'Сервер обирає параметри, надсилає свою відкриту частину b·G, сертифікат зі своїм відкритим ключем і цифровий підпис усього обміну, зроблений своїм секретним ключем.', [1]],
+    ['Перевірка сертифіката', 'Браузер перевіряє підпис центру сертифікації на сертифікаті (ланцюжок довіри до вбудованих кореневих сертифікатів) і підпис сервера на обміні. Це і є автентифікація, яка зупиняє «людину посередині».', [2]],
+    ['Спільний секрет', 'Обидві сторони обчислюють спільну точку abG (як у Діффі–Геллмана) і за допомогою геш-функції виводять з неї короткі симетричні сеансові ключі.', [3]],
+    ['Симетричне шифрування', 'Усі подальші дані шифруються швидким симетричним шифром (AES або ChaCha20) на сеансових ключах. Асиметрична криптографія знадобилася лише на початку — це гібридна схема.', [4]]];
+  let st = 0;
+  function tls() {
+    const W = 760, H = 270, act = ST[st][2];
+    const box = (x, t, sub) => `<rect x="${x}" y="30" width="170" height="210" rx="18" fill="#e7efed" stroke="#345a53" stroke-width="2"/><text x="${x + 85}" y="62" text-anchor="middle" font-size="17" font-weight="800" fill="#24403b">${t}</text><text x="${x + 85}" y="84" text-anchor="middle" font-size="11" fill="#5f6d6a">${sub}</text>`;
+    const arrow = (i, y, dir, label, col) => { const on = act.includes(i), seen = i <= st; return `<g style="opacity:${seen ? 1 : .15};transition:opacity .4s"><line x1="${dir > 0 ? 205 : 555}" y1="${y}" x2="${dir > 0 ? 550 : 210}" y2="${y}" stroke="${on ? '#ca9d48' : col}" stroke-width="${on ? 4 : 2.5}" marker-end="url(#ta)"/><text x="380" y="${y - 8}" text-anchor="middle" font-size="13" font-weight="800" fill="${on ? '#a77d2e' : col}">${label}</text></g>`; };
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ta" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#345a53"/></marker></defs>${box(30, 'Браузер', 'секрет a')}${box(560, 'Сервер', 'секрет b, ключ підпису')}`;
+    s += arrow(0, 80, 1, 'ClientHello: a·G', '#345a53') + arrow(1, 125, -1, 'ServerHello: b·G, сертифікат, підпис', '#5b7ea6');
+    s += `<g style="opacity:${st >= 2 ? 1 : .15}"><text x="115" y="150" text-anchor="middle" font-size="12" font-weight="800" fill="${st === 2 ? '#a77d2e' : '#2f8f6b'}">✓ підписи перевірено</text></g>`;
+    s += `<g style="opacity:${st >= 3 ? 1 : .15}"><text x="115" y="180" text-anchor="middle" font-size="13" font-weight="800" fill="${st === 3 ? '#a77d2e' : '#345a53'}">ключ = H(abG)</text><text x="645" y="180" text-anchor="middle" font-size="13" font-weight="800" fill="${st === 3 ? '#a77d2e' : '#345a53'}">ключ = H(abG)</text></g>`;
+    s += arrow(4, 220, 1, '🔒 AES-GCM: дані', '#345a53');
+    $('#tlsSvg').innerHTML = s + '</svg>'; $('#tlsText').innerHTML = `<b>Крок ${st + 1}. ${ST[st][0]}</b>${ST[st][1]}`; $('#tlsStep').textContent = `${st + 1} / ${ST.length}`;
+  }
+  $('#tlsNext').onclick = () => { st = Math.min(ST.length - 1, st + 1); tls(); }; $('#tlsPrev').onclick = () => { st = Math.max(0, st - 1); tls(); }; tls();
+  // факторизація
+  const REC = [['RSA-129', 1994, 426], ['RSA-140', 1999, 463], ['RSA-155', 1999, 512], ['RSA-160', 2003, 530], ['RSA-200', 2005, 663], ['RSA-768', 2009, 768], ['RSA-240', 2019, 795], ['RSA-250', 2020, 829]];
+  const W = 640, H = 230, X = y => 50 + (y - 1990) / 34 * (W - 70), Y = b => H - 30 - (b - 380) / (2100 - 380) * (H - 50);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  [512, 1024, 2048].forEach(b => s += `<line x1="50" x2="${W - 20}" y1="${Y(b)}" y2="${Y(b)}" stroke="${b === 2048 ? '#2f8f6b' : '#ddd6c8'}" stroke-dasharray="4 4"/><text x="45" y="${Y(b) + 4}" text-anchor="end" font-size="10" fill="#5f6d6a">${b}</text>`);
+  s += `<text x="${W - 22}" y="${Y(2048) - 6}" text-anchor="end" font-size="11" font-weight="800" fill="#2f8f6b">рекомендований мінімум 2048 біт</text>`;
+  s += `<polyline fill="none" stroke="#ca9d48" stroke-width="2" points="${REC.map(r => X(r[1]) + ',' + Y(r[2])).join(' ')}"/>` + REC.map(r => `<circle cx="${X(r[1])}" cy="${Y(r[2])}" r="5" fill="#c0533f"/><text x="${X(r[1])}" y="${Y(r[2]) - 9}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#24403b">${r[0]}</text>`).join('');
+  [1995, 2005, 2015, 2024].forEach(y => s += `<text x="${X(y)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#5f6d6a">${y}</text>`);
+  $('#facSvg').innerHTML = s + '</svg>';
+  const L = bits => { const ln = bits * Math.LN2; return 1.923 * Math.cbrt(ln) * Math.cbrt(Math.log(ln) ** 2); };
+  const fac = () => { const b = +$('#facB').value; $('#facBo').textContent = b; const r = (L(b) - L(829)) / Math.LN10, cy = 2700 * Math.pow(10, r);
+    $('#facOut').innerHTML = `<p>Модуль ${b} біт приблизно в <b>10${sup(Math.max(0, r).toFixed(0))}</b> разів складніший за RSA-250 (≈ 2700 ядро-років). Тобто ≈ ${cy < 1e6 ? Math.round(cy).toLocaleString('uk-UA') : cy.toExponential(1).replace('e+', '·10^')} ядро-років обчислень${b >= 2048 ? ' — далеко за межами можливостей класичних комп’ютерів' : b <= 829 ? ' — уже досяжно' : ''}.</p><p class="hint">Оцінка груба: стала o(1) у формулі ігнорується, тож це порядок величини, а не прогноз.</p>`; };
+  $('#facB').oninput = fac; fac();
+}
+
+/* ---------- анімація: фарби ---------- */
+function initPaint() {
+  const cv = $('#paintCv'); let ctx, W, H, t0 = performance.now(), cols;
+  const resize = () => { const r = fitCanvas(cv, w => Math.min(560, Math.max(420, w * .6))); ctx = r.ctx; W = r.w; H = r.h; };
+  resize(); window.addEventListener('resize', resize); App.onShow('anim', () => { resize(); t0 = performance.now(); });
+  const PAL2 = [[220, 40, 60], [40, 90, 220], [40, 170, 90], [150, 40, 180], [240, 120, 20], [20, 160, 170]];
+  const pick = () => { const i = Math.floor(Math.random() * PAL2.length); let j; do { j = Math.floor(Math.random() * PAL2.length); } while (j === i); cols = { c: [245, 215, 60], a: PAL2[i], b: PAL2[j] }; };
+  pick(); $('#paintNew').onclick = () => { pick(); t0 = performance.now(); }; $('#paintGo').onclick = () => t0 = performance.now();
+  const mix = (...cs) => [0, 1, 2].map(k => Math.round(255 * Math.pow(cs.reduce((p, c) => p * Math.max(.02, c[k] / 255), 1), 1 / cs.length) * 1.12)).map(v => Math.min(255, v));
+  const rgb = c => `rgb(${c.join(',')})`;
+  function jar(x, y, col, level, label, sub, glow) {
+    const w = 64, h = 82;
+    if (glow) { ctx.shadowColor = rgb(col); ctx.shadowBlur = 30 * glow; }
+    ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.strokeStyle = 'rgba(232,213,166,.7)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, 12); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+    if (level > 0) { ctx.save(); ctx.beginPath(); ctx.roundRect(x - w / 2 + 3, y - h / 2 + 3, w - 6, h - 6, 10); ctx.clip(); ctx.fillStyle = rgb(col); const lh = (h - 6) * level; ctx.fillRect(x - w / 2, y + h / 2 - 3 - lh, w, lh); ctx.restore(); }
+    ctx.fillStyle = '#e8d5a6'; ctx.font = '700 12px Manrope, system-ui'; ctx.textAlign = 'center'; ctx.fillText(label, x, y + h / 2 + 16); if (sub) { ctx.fillStyle = 'rgba(232,213,166,.6)'; ctx.font = '600 10.5px Manrope, system-ui'; ctx.fillText(sub, x, y + h / 2 + 30); }
+  }
+  const lerp = (a, b, t) => a + (b - a) * t, ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+  function frame(now) {
+    const T = Math.max(0, (now - t0) / 1000); if (T > 16) t0 = now;
+    ctx.fillStyle = '#12211d'; ctx.fillRect(0, 0, W, H);
+    const xa = W * .14, xb = W * .86, xm = W * .5, y1 = H * .2, y2 = H * .5, y3 = H * .8;
+    ctx.fillStyle = 'rgba(232,213,166,.08)'; ctx.fillRect(xm - W * .14, 0, W * .28, H);
+    ctx.fillStyle = '#ff9c7a'; ctx.font = '800 14px Manrope, system-ui'; ctx.textAlign = 'center'; ctx.fillText('Відкритий канал — Єва бачить усе тут', xm, 22);
+    ctx.fillStyle = '#9ee6c8'; ctx.fillText('Аліса', xa, 22); ctx.fillStyle = '#a9c8ff'; ctx.fillText('Боб', xb, 22);
+    const A = mix(cols.c, cols.a), B = mix(cols.c, cols.b), K = mix(cols.c, cols.a, cols.b), Ev = mix(cols.c, cols.c, cols.a, cols.b);
+    // етап 0: спільна фарба
+    jar(xm, y1 + 8, cols.c, 1, 'спільна фарба', 'відкрита (g, p)', 0);
+    const s1 = ease((T - .5) / 1.2);
+    jar(lerp(xm, xa, s1), lerp(y1 + 8, y2, s1), cols.c, s1 > 0 ? .5 : 0, '', '', 0); jar(lerp(xm, xb, s1), lerp(y1 + 8, y2, s1), cols.c, s1 > 0 ? .5 : 0, '', '', 0);
+    // секрети
+    jar(xa, y1 + 8, cols.a, 1, 'секрет Аліси', 'a', 0); jar(xb, y1 + 8, cols.b, 1, 'секрет Боба', 'b', 0);
+    const s2 = ease((T - 2) / 1.2);
+    if (T > 1.8) { for (let k = 0; k < 5; k++) { const tt = ((T * 1.6 + k / 5) % 1); if (T < 3.4) { [[xa, cols.a], [xb, cols.b]].forEach(([x, c]) => { ctx.fillStyle = rgb(c); ctx.beginPath(); ctx.arc(x + Math.sin(k) * 6, lerp(y1 + 50, y2 - 30, tt), 4, 0, 7); ctx.fill(); }); } } }
+    const cA = s2 > 0 ? A.map((v, i) => Math.round(lerp(cols.c[i], v, s2))) : cols.c, cB = s2 > 0 ? B.map((v, i) => Math.round(lerp(cols.c[i], v, s2))) : cols.c;
+    if (s1 >= 1) { jar(xa, y2, cA, .5 + .25 * s2, s2 >= 1 ? 'A = gᵃ' : '', s2 >= 1 ? 'суміш Аліси' : '', 0); jar(xb, y2, cB, .5 + .25 * s2, s2 >= 1 ? 'B = gᵇ' : '', s2 >= 1 ? 'суміш Боба' : '', 0); }
+    // обмін
+    const s3 = ease((T - 4) / 2);
+    if (T > 4) { jar(lerp(xa, xb, s3), lerp(y2, y3, s3) - Math.sin(Math.PI * s3) * 40, A, .55, s3 < 1 ? 'A →' : '', '', 0); jar(lerp(xb, xa, s3), lerp(y2, y3, s3) + Math.sin(Math.PI * s3) * 40, B, .55, s3 < 1 ? '← B' : '', '', 0); }
+    if (T > 4.5) { jar(xm - 40, y2 + 10, A, .55, 'A', '', 0); jar(xm + 40, y2 + 10, B, .55, 'B', '', 0); }
+    // фінал
+    const s4 = ease((T - 6.6) / 1.4);
+    if (T > 6.3) { for (let k = 0; k < 5; k++) { const tt = ((T * 1.6 + k / 5) % 1); if (T < 8) [[xa, cols.a, -1], [xb, cols.b, 1]].forEach(([x, c, sd]) => { ctx.fillStyle = rgb(c); ctx.beginPath(); ctx.arc(x - sd * 70 + Math.sin(k) * 5, lerp(y2 + 30, y3 - 30, tt), 4, 0, 7); ctx.fill(); }); } }
+    if (T > 6) { const fb = B.map((v, i) => Math.round(lerp(v, K[i], s4))), fa = A.map((v, i) => Math.round(lerp(v, K[i], s4))); const g = s4 >= 1 ? .6 + .4 * Math.sin(now / 250) : 0;
+      jar(xa, y3, fb, .55 + .2 * s4, s4 >= 1 ? 'K = Bᵃ' : 'B + секрет a', '', g); jar(xb, y3, fa, .55 + .2 * s4, s4 >= 1 ? 'K = Aᵇ' : 'A + секрет b', '', g);}
+    if (T > 9) { const s5 = ease((T - 9) / 1.2); jar(xm, y3, Ev.map((v, i) => Math.round(lerp(255, v, s5))), .8 * s5, 'Єва: A + B', 'не той колір!', 0);
+      if (s5 >= 1) { ctx.strokeStyle = '#ff6a5c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xm - 30, y3 - 40); ctx.lineTo(xm + 30, y3 + 40); ctx.moveTo(xm + 30, y3 - 40); ctx.lineTo(xm - 30, y3 + 40); ctx.stroke(); } }
+    const msg = T < 2 ? 'Крок 1: спільна відкрита фарба відома всім.' : T < 4 ? 'Крок 2: кожен додає свій секретний колір (як обчислення gᵃ і gᵇ).' : T < 6.3 ? 'Крок 3: суміші пересилають відкритим каналом — Єва їх бачить.' : T < 9 ? 'Крок 4: кожен додає до чужої суміші свій секрет — і обидва отримують однаковий колір K.' : 'Крок 5: Єва змішує A і B, але отримує інший відтінок — спільна фарба в ньому «подвоєна», а розділити суміш неможливо.';
+    $('#paintInfo').textContent = msg;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- тест ---------- */
+const QUIZ = [
+  { q: R`Чому одноразовий блокнот не можна використовувати двічі з тим самим ключем?`, opts: [R`бо \(c_1\oplus c_2=m_1\oplus m_2\) — ключ зникає`, R`бо ключ стає коротшим`, R`бо XOR некомутативний`, R`можна, це безпечно`], a: 0, e: R`Різниця шифротекстів не залежить від ключа і розкриває інформацію про тексти.` },
+  { q: R`Для \(p=61,\ q=53,\ e=17\) секретний показник \(d\) дорівнює…`, opts: [R`\(2753\)`, R`\(3233\)`, R`\(17\)`, R`\(3120\)`], a: 0, e: R`\(d=17^{-1}\bmod3120=2753\): \(17\cdot2753=46801=15\cdot3120+1\).` },
+  { q: R`За яким модулем обчислюють \(d\) в RSA?`, opts: [R`\(\varphi(N)\) (або \(\mathrm{lcm}(p-1,q-1)\))`, R`\(N\)`, R`\(p\)`, R`\(e\)`], a: 0, e: R`Потрібно \(ed\equiv1\pmod{\varphi(N)}\), щоб \(m^{ed}\equiv m\).` },
+  { q: R`Чи вимагає коректність RSA умови \(\gcd(m,N)=1\)?`, opts: [R`Ні, \((m^e)^d\equiv m\) для всіх \(m\in\mathbb Z_N\)`, R`Так, інакше не розшифрується`, R`Лише для парних \(m\)`, R`Так, якщо \(e=3\)`], a: 0, e: R`Доведення за кожним простим модулем окремо (Ферма + КТО) охоплює й випадок \(p\mid m\).` },
+  { q: R`Знаючи \(N\) і \(\varphi(N)\), можна…`, opts: [R`знайти \(p\) і \(q\) як корені квадратного рівняння`, R`лише перевірити простоту \(N\)`, R`нічого корисного`, R`знайти лише \(e\)`], a: 0, e: R`\(p+q=N-\varphi(N)+1\), \(pq=N\).` },
+  { q: R`Чому \(p\) і \(q\) не повинні бути близькими?`, opts: [R`метод Ферма швидко розкладе \(N\)`, R`\(N\) стане парним`, R`\(\varphi(N)\) стане нулем`, R`\(e\) не матиме оберненого`], a: 0, e: R`\(N=s^2-t^2\) з малим \(t\); перебір \(s\) від \(\lceil\sqrt N\rceil\) швидко знаходить розклад.` },
+  { q: R`Атака Хостада використовує…`, opts: [R`мале \(e\) і одне повідомлення для кількох адресатів (КТО)`, R`спільний простий множник`, R`повторне \(k\)`, R`малий \(d\)`], a: 0, e: R`КТО дає \(m^3\) за модулем \(N_1N_2N_3\), а оскільки \(m^3\) менше, це ціле число.` },
+  { q: R`Для \(p=23,\ g=5,\ a=6,\ b=15\) спільний ключ Діффі–Геллмана дорівнює…`, opts: [R`\(2\)`, R`\(8\)`, R`\(19\)`, R`\(90\)`], a: 0, e: R`\(A=8,\ B=19\), \(K=19^6\bmod23=8^{15}\bmod23=2\).` },
+  { q: R`Від чого не захищає протокол Діффі–Геллмана без автентифікації?`, opts: [R`від атаки «людина посередині»`, R`від пасивного прослуховування`, R`від перебору \(a\)`, R`від помилок передавання`], a: 0, e: R`Активна Єва проводить окремі обміни з Алісою і Бобом.` },
+  { q: R`Чому схема Ель-Гамаля ймовірнісна?`, opts: [R`бо для кожного шифрування обирається нове випадкове \(k\)`, R`бо розшифрування випадкове`, R`бо ключ \(x\) змінюється`, R`бо \(p\) випадкове`], a: 0, e: R`Одне повідомлення щоразу шифрується по-різному; ціна — подвоєна довжина шифротексту.` },
+  { q: R`Навіщо в підписі RSA геш-функція?`, opts: [R`щоб унеможливити екзистенційну підробку і підписувати довгі повідомлення`, R`щоб прискорити генерацію ключів`, R`щоб зашифрувати повідомлення`, R`щоб зменшити \(N\)`], a: 0, e: R`Без гешу \(s\) і \(m=s^e\) — «підписана» пара; також \(s_1s_2\) — підпис \(m_1m_2\).` },
+  { q: R`Скільки спроб приблизно потрібно, щоб знайти колізію \(n\)-бітового гешу?`, opts: [R`\(\approx2^{n/2}\)`, R`\(\approx2^n\)`, R`\(\approx n^2\)`, R`\(\approx n\)`], a: 0, e: R`Парадокс днів народження: тому для 128-бітової стійкості потрібен 256-бітовий геш.` },
+];
+
+whenReady(() => {
+  buildNav();
+  initRSA(); initAttacks(); initDH(); initSign(); initApps(); initPaint();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>
