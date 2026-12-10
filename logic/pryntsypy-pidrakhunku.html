@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Основні принципи підрахунку · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+.schemes{display:grid;grid-template-columns:130px 1fr 1fr;gap:10px;margin:12px 0}
+.schemes .sh,.schemes .sv{font-weight:800;color:var(--green);font-size:.88rem;display:flex;align-items:center;justify-content:center;text-align:center}
+.schemes .sh{background:var(--green-l);border-radius:10px;padding:8px}
+.schemes .sv{background:var(--gold-l);border-radius:10px;padding:8px;color:var(--gold-d)}
+.schemes .sc{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center;background:#fff;transition:all .3s}
+.schemes .sc b{display:block;color:var(--green-d)}
+.schemes .sc small{color:var(--muted)}
+.schemes .sc.act{border-color:var(--gold);background:var(--gold-l);box-shadow:0 6px 20px rgba(202,157,72,.3);transform:scale(1.02)}
+.schemes .sc .val{font-size:1.05rem;margin-top:4px}
+.objlist{display:flex;flex-wrap:wrap;gap:6px;max-height:380px;overflow-y:auto}
+.obj{background:var(--green-l);border-radius:9px;padding:4px 9px;font-size:.92rem;animation:popIn .35s both}
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.ptri-wrap{overflow-x:auto;padding:14px 0}
+.ptri{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:max-content;margin:0 auto}
+.prow{display:flex;gap:4px;justify-content:center}
+.ptri .pc{min-width:calc(var(--fs,.85rem) * 3.4);height:calc(var(--fs,.85rem) * 2.6);border-radius:999px;border:0;background:#eee9de;color:var(--green-d);font-weight:800;font-size:var(--fs,.85rem);cursor:pointer;transition:all .25s;padding:0 6px}
+.ptri .pc:hover{background:#e3d8bf}
+.ptri .pc.a{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(52,90,83,.35)}
+.ptri .pc.b{background:var(--gold);color:var(--green-dd);box-shadow:0 0 0 3px rgba(202,157,72,.35),0 6px 16px rgba(202,157,72,.5);transform:scale(1.08)}
+.ptri .pc.sel{outline:2px solid var(--gold-d)}
+.ptri .pc.odd{background:var(--green);color:#fff} .ptri .pc.even{background:#f3efe6;color:#c9c2b4}
+.stars{margin:12px 0;padding:16px;border-radius:14px;background:#14251f;overflow-x:auto}
+.srow{display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;flex-wrap:wrap}
+.srow .st{color:#f3c96b;font-size:1.8rem;text-shadow:0 0 12px rgba(243,201,107,.7);animation:popIn .4s both}
+.srow .bar{color:#9ee6c8;font-size:2.1rem;font-weight:300;animation:popIn .4s both}
+.slab{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:8px;color:#cfe3dc;font-size:.9rem}
+.cages{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.cage{width:96px;min-height:130px;border:2px solid var(--line);border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px;background:repeating-linear-gradient(90deg,#fff 0 12px,#f4f0e7 12px 14px);transition:all .3s}
+.cage.max{border-color:var(--gold);box-shadow:0 6px 20px rgba(202,157,72,.35)}
+.cage .rab{display:flex;flex-wrap:wrap-reverse;gap:4px;justify-content:center;margin-bottom:6px}
+.cage .rab i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#7fbfae,var(--green));animation:popIn .4s both}
+.cage.max .rab i{background:radial-gradient(circle at 35% 35%,#f8de9f,var(--gold))}
+.cage b{font-size:1.2rem;color:var(--green-d)} .cage small{color:var(--muted);font-size:.75rem}
+.dboxes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:12px}
+.dbox{border:1.5px solid var(--line);border-radius:12px;padding:8px;background:#fff;min-height:72px;transition:all .3s}
+.dbox.hit{border-color:var(--gold);background:var(--gold-l);box-shadow:0 4px 16px rgba(202,157,72,.35)}
+.dlab{font-size:.72rem;font-weight:800;color:var(--muted);margin-bottom:4px}
+.dnums{display:flex;flex-wrap:wrap;gap:4px}
+.dnums span{background:var(--green-l);border-radius:8px;padding:2px 7px;font-weight:800;color:var(--green-d);display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.dnums small{font-size:.62rem;color:var(--muted);font-weight:600}
+.dbox.hit .dnums span{background:var(--gold);color:var(--green-dd)}
+@media (max-width:640px){.schemes{grid-template-columns:1fr}.schemes>div:first-child{display:none}.schemes .sh{display:none}}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Основні принципи підрахунку</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">Σ</div><h1>Основні принципи підрахунку</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Правила, схеми, біном, Діріхле">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Основні принципи підрахунку</h2>
+    <p>Питання «скільки?» виникає в усіх розділах математики. Кілька простих принципів — правила суми й добутку, бієктивний принцип, подвійний підрахунок і принцип Діріхле — породжують усю елементарну комбінаторику.</p></div>
+
+  <div class="card">
+    <h3>1. Правила суми, добутку і бієктивний принцип</h3>
+    <div class="grid3">
+      <div class="thm"><b>Бієктивний принцип</b>Якщо між скінченними множинами \(A\) і \(B\) існує бієкція, то \(|A|=|B|\).</div>
+      <div class="thm"><b>Правило суми</b>Для попарно неперетинних множин \(|A_1\cup\dots\cup A_k|=|A_1|+\dots+|A_k|\).</div>
+      <div class="thm"><b>Правило добутку</b>\(|A_1\times\dots\times A_k|=|A_1|\cdots|A_k|\).</div>
+    </div>
+    <p>На практиці правило добутку застосовують покроково: якщо об’єкт будується за \(k\) кроків і на \(i\)-му кроці є рівно \(n_i\) варіантів незалежно від попередніх виборів, то об’єктів \(n_1n_2\cdots n_k\). Від попередніх виборів може залежати, <i>які</i> варіанти доступні, але не їхня <i>кількість</i>.</p>
+    <div class="grid3">
+      <div class="defn"><b>Відображення</b>\(|B^A|=|B|^{|A|}\): образ кожного з \(|A|\) елементів обирається \(|B|\) способами. Слів довжини \(k\) в алфавіті з \(n\) літер — \(n^k\).</div>
+      <div class="defn"><b>Підмножини</b>Підмножині \(S\subseteq[n]\) відповідає характеристичний вектор з \(\{0,1\}^n\) — це бієкція, тому \(|2^{[n]}|=2^n\).</div>
+      <div class="defn"><b>Ін’єкції</b>\([k]\to[n]\): \(n(n-1)\cdots(n-k+1)=(n)_k=\dfrac{n!}{(n-k)!}\) — спадний факторіал.</div>
+    </div>
+    <div class="svgbox" id="bijSvg" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. Чотири схеми вибору \(k\) елементів з \(n\)</h3>
+    <p>Схеми розрізняються двома питаннями: чи важливий порядок і чи дозволені повторення.</p>
+    <div class="schemes">
+      <div></div><div class="sh">без повторень</div><div class="sh">з повтореннями</div>
+      <div class="sv">порядок важливий</div>
+      <div class="sc"><b>Розміщення</b>\[(n)_k=\frac{n!}{(n-k)!}\]<small>староста і заступник</small></div>
+      <div class="sc"><b>Розміщення з повтореннями</b>\[n^k\]<small>PIN-код, слова</small></div>
+      <div class="sv">порядок не важливий</div>
+      <div class="sc"><b>Комбінації</b>\[\binom nk=\frac{n!}{k!\,(n-k)!}\]<small>двоє чергових</small></div>
+      <div class="sc"><b>Комбінації з повтореннями</b>\[\binom{n+k-1}{k}\]<small>k тістечок n сортів</small></div>
+    </div>
+    <p><b>Перший приклад подвійного підрахунку.</b> Розміщення з \(n\) по \(k\) можна отримати так: спочатку обрати \(k\)-елементну підмножину, потім упорядкувати її (\(k!\) способів). Тому \((n)_k=\binom nk\cdot k!\). Перестановок \(n\) елементів — \(n!\).</p>
+    <div class="grid2">
+      <div class="thm"><b>Властивості біноміальних коефіцієнтів</b>\[\binom nk=\binom n{n-k}\ \text{(симетрія)},\qquad \binom nk=\binom{n-1}{k-1}+\binom{n-1}k\ \text{(правило Паскаля)}.\]Правило Паскаля доводиться виділенням елемента: підмножини, що містять \(n\), і ті, що не містять.</div>
+      <div class="thm"><b>Перестановки мультимножини</b>Скільки слів можна утворити з літер слова «математика»? Літер 10: «а» — 3, «м» — 2, «т» — 2, решта по одній. \[\frac{10!}{3!\,2!\,2!}=151\,200.\]</div>
+    </div>
+    <div class="thm"><b>Зірочки й перегородки</b>Кількість розв’язків \(x_1+\dots+x_n=k\) у невід’ємних цілих числах (і кількість комбінацій з повтореннями) дорівнює \(\binom{n+k-1}{k}\): розв’язку \((2,0,3,0)\) відповідає слово \(\ast\ast\,|\,|\,\ast\ast\ast\,|\) з \(k\) зірочок і \(n-1\) перегородок. У натуральних числах (\(x_i\ge1\)) — \(\binom{k-1}{n-1}\).</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>3. Біноміальна і поліноміальна формули</h3>
+      <div class="thm"><b>Біном Ньютона</b>\[(a+b)^n=\sum_{k=0}^{n}\binom nk a^kb^{n-k}.\]</div>
+      <p>Комбінаторне пояснення: розкриваючи дужки в \((a+b)(a+b)\cdots(a+b)\), з кожної дужки обираємо \(a\) або \(b\); одночлен \(a^kb^{n-k}\) з’являється стільки разів, скількома способами можна обрати \(k\) дужок, тобто \(\binom nk\). При \(a=b=1\): \(\sum_k\binom nk=2^n\); при \(a=-1,b=1\): \(\sum_k(-1)^k\binom nk=0\).</p>
+      <div class="thm"><b>Поліноміальна формула</b>\[(x_1+\dots+x_m)^n=\sum_{k_1+\dots+k_m=n}\binom{n}{k_1,\dots,k_m}x_1^{k_1}\cdots x_m^{k_m},\quad \binom{n}{k_1,\dots,k_m}=\frac{n!}{k_1!\cdots k_m!}.\]</div>
+    </div>
+    <div class="card">
+      <h3>4. Метод подвійного підрахунку</h3>
+      <p>Одну й ту саму множину рахують двома способами — і отримують тотожність без жодних обчислень.</p>
+      <div class="thm"><b>Тотожність Вандермонда</b>\[\sum_{j=0}^{k}\binom mj\binom n{k-j}=\binom{m+n}k.\]Оберемо \(k\) людей із групи з \(m\) дівчат і \(n\) хлопців: праворуч — напряму, ліворуч — розбиваючи за кількістю \(j\) дівчат.</div>
+      <div class="thm"><b>«Хокейна ключка»</b>\[\sum_{m=k}^{n}\binom mk=\binom{n+1}{k+1}.\]Класифікуємо \((k+1)\)-підмножини \([n+1]\) за найбільшим елементом \(m+1\).</div>
+      <p class="hint">Обидві тотожності можна побачити в трикутнику Паскаля — див. відповідну лабораторію.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>5. Принцип Діріхле</h3>
+    <div class="grid2">
+      <div>
+        <div class="thm"><b>Теорема</b>Нехай \(f:A\to B\) — відображення скінченних множин. (а) Якщо \(|A|\gt |B|\), то \(f\) не ін’єктивне. (б) Існує \(b\in B\) з \(|f^{-1}(b)|\ge\left\lceil |A|/|B|\right\rceil\).</div>
+        <p>Традиційно: якщо \(n+1\) кролика розсадити в \(n\) кліток, то в деякій клітці опиниться не менше двох. Принцип неконструктивний, а вся складність — у виборі «кроликів» і «кліток».</p>
+      </div>
+      <div>
+        <div class="defn"><b>Приклад</b>Серед будь-яких \(n+1\) чисел з \([2n]\) знайдуться два, одне з яких ділить інше. Кожне \(a=2^s m\) з непарним \(m\); непарних частин рівно \(n\) (клітки), а чисел \(n+1\). Два числа з однаковою непарною частиною \(2^sm\) і \(2^tm\) діляться одне на одне.</div>
+        <div class="defn"><b>Приклад</b>Серед \(n+1\) чисел з \([2n]\) є два взаємно прості: клітки — пари \(\{1,2\},\{3,4\},\dots\); сусідні числа взаємно прості.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>6. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>Неправильний вибір схеми</b>Старосту й заступника з \(n\) студентів обирають \((n)_2\) способами (ролі різні), а двох чергових — \(\binom n2\) способами.</div>
+      <div class="warn"><b>Повторний підрахунок</b>«Комісія з 3 осіб, де є хоча б одна жінка (5 жінок, 5 чоловіків): обрати жінку, потім будь-яких двох» — \(5\cdot\binom92=180\) — неправильно: комісію з двома жінками пораховано двічі. Правильно: \(\binom{10}3-\binom53=110\).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ СХЕМИ ============ -->
+<section class="page" id="schemes" data-ic="n·k" data-title="Схеми вибору" data-sub="Калькулятор і перелік об’єктів">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Калькулятор схем вибору</h2>
+    <p>Задайте \(n\) і \(k\), відповідайте на два питання — і застосунок визначить схему, обчислить кількість і (для невеликих значень) покаже всі об’єкти.</p></div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <div class="slider"><span class="hint" style="min-width:110px">Елементів \(n\)</span><input type="range" id="sN" min="1" max="12" value="4"><output id="sNo">4</output></div>
+        <div class="slider" style="margin-top:10px"><span class="hint" style="min-width:110px">Обираємо \(k\)</span><input type="range" id="sK" min="0" max="10" value="2"><output id="sKo">2</output></div>
+        <div class="field"><label for="sAlpha">Елементи (необов’язково, через кому)</label><input id="sAlpha" type="text" value="🍎, 🍐, 🍒, 🍋" spellcheck="false"></div>
+      </div>
+      <div>
+        <h4 style="margin-top:0">Чи важливий порядок?</h4>
+        <div class="chips" id="sOrd"><span class="chip on" data-v="1">так, порядок важливий</span><span class="chip" data-v="0">ні</span></div>
+        <h4>Чи дозволені повторення?</h4>
+        <div class="chips" id="sRep"><span class="chip" data-v="1">так</span><span class="chip on" data-v="0">ні</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="schemes calc" id="sGrid"></div>
+  </div>
+  <div class="card">
+    <h3 id="sListH">Усі об’єкти</h3>
+    <div id="sList" class="objlist"></div>
+  </div>
+</section>
+
+<!-- ============ ПАСКАЛЬ ============ -->
+<section class="page" id="pascal" data-ic="△" data-title="Трикутник Паскаля" data-sub="Тотожності наочно">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Трикутник Паскаля</h2>
+    <p>Оберіть режим і клацніть на клітинку трикутника — застосунок підсвітить відповідну тотожність і запише її з числами.</p></div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div class="chips" id="pMode"></div>
+      <div class="slider" style="min-width:240px"><span class="hint">Рядків</span><input type="range" id="pRows" min="5" max="16" value="11"><output id="pRo">11</output></div>
+    </div>
+    <div class="ptri-wrap"><div id="pTri" class="ptri"></div></div>
+    <div id="pInfo" class="mathout" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- ============ МУЛЬТИМНОЖИНИ ============ -->
+<section class="page" id="multi" data-ic="★|" data-title="Слова і зірочки" data-sub="Мультимножини, зірочки й перегородки">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Перестановки слів і «зірочки й перегородки»</h2>
+    <p>Введіть будь-яке слово — застосунок порахує кількість різних слів з тих самих літер. Нижче — бієкція між розв’язками рівняння і рядками з зірочок і перегородок.</p></div>
+  <div class="card">
+    <h3>Скільки слів можна скласти з літер слова?</h3>
+    <div class="field"><input id="wIn" type="text" value="математика" spellcheck="false"></div>
+    <div id="wFreq" class="chips"></div>
+    <div id="wOut" class="mathout" style="margin-top:12px"></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost sm" id="wShuf">🔀 Випадкова перестановка</button><span id="wShow" class="mono" style="font-size:1.3rem;letter-spacing:.15em;color:var(--green-d)"></span></div>
+  </div>
+  <div class="card">
+    <h3>Зірочки й перегородки: \(x_1+\dots+x_n=k\)</h3>
+    <div class="row">
+      <div class="slider" style="flex:1;min-width:220px"><span class="hint" style="min-width:150px">Сортів (змінних) \(n\)</span><input type="range" id="bN" min="1" max="8" value="4"><output id="bNo">4</output></div>
+      <div class="slider" style="flex:1;min-width:220px"><span class="hint" style="min-width:150px">Тістечок (сума) \(k\)</span><input type="range" id="bK" min="0" max="12" value="5"><output id="bKo">5</output></div>
+    </div>
+    <div class="field"><label for="bVec">Розв’язок (можна ввести вручну через кому)</label><input id="bVec" class="mono" type="text" value="2, 0, 3, 0"></div>
+    <div class="err" id="bErr"></div>
+    <div id="bStars" class="stars"></div>
+    <div class="row"><button class="btn gold sm" id="bRnd">🎲 Інший розв’язок</button></div>
+    <div id="bOut" class="mathout" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- ============ ДІРІХЛЕ ============ -->
+<section class="page" id="pigeon" data-ic="⌈⌉" data-title="Принцип Діріхле" data-sub="Кролики, клітки, подільність">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Принцип Діріхле в дії</h2>
+    <p>Спочатку — загальна форма з оцінкою \(\lceil N/K\rceil\), потім — класична задача про подільність, де вся майстерність полягає у виборі «кліток».</p></div>
+  <div class="card">
+    <h3>\(N\) кроликів у \(K\) клітках</h3>
+    <div class="row">
+      <div class="slider" style="flex:1;min-width:220px"><span class="hint" style="min-width:110px">Кроликів \(N\)</span><input type="range" id="gN" min="1" max="40" value="17"><output id="gNo">17</output></div>
+      <div class="slider" style="flex:1;min-width:220px"><span class="hint" style="min-width:110px">Кліток \(K\)</span><input type="range" id="gK" min="1" max="10" value="5"><output id="gKo">5</output></div>
+      <button class="btn gold sm" id="gGo">🐇 Розсадити випадково</button>
+    </div>
+    <div id="gCages" class="cages"></div>
+    <div id="gInfo" class="mathout" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <h3>Серед \(n+1\) чисел з \(\{1,\dots,2n\}\) завжди…</h3>
+    <div class="row">
+      <div class="slider" style="min-width:220px;flex:1"><span class="hint">\(n\)</span><input type="range" id="dN" min="2" max="15" value="8"><output id="dNo">8</output></div>
+      <div class="chips" id="dMode"><span class="chip on" data-m="div">…одне ділить інше</span><span class="chip" data-m="cop">…два взаємно прості</span></div>
+    </div>
+    <div class="field"><label for="dIn">Числа (n+1 штук через кому) — або натисніть «Випадково»</label><div class="row"><input id="dIn" class="mono" type="text" style="flex:1;min-width:220px"><button class="btn ghost sm" id="dRnd">🎲 Випадково</button></div></div>
+    <div class="err" id="dErr"></div>
+    <div id="dBoxes" class="dboxes"></div>
+    <div id="dInfo" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="Паролі, дні народження, лотерея">
+  <div class="page-head"><div class="kicker">Комбінаторика в реальному світі</div><h2>Де рахують варіанти</h2>
+    <p>Правило добутку визначає складність повного перебору, біноміальні коефіцієнти — шанси в лотереї та кількість кодових слів, а принцип Діріхле пояснює, чому не буває «ідеального» стиснення і геш-функцій без колізій.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Наскільки надійний ваш пароль?</h3>
+      <p>Пароль довжини \(L\) в алфавіті з \(n\) символів — це розміщення з повтореннями: варіантів \(n^L\). Порахуємо, скільки часу триватиме повний перебір.</p></div></div>
+    <div class="grid2">
+      <div>
+        <div class="chips" id="pwAlpha"></div>
+        <div class="slider" style="margin-top:12px"><span class="hint" style="min-width:90px">Довжина</span><input type="range" id="pwL" min="4" max="20" value="10"><output id="pwLo">10</output></div>
+        <div class="slider" style="margin-top:8px"><span class="hint" style="min-width:90px">Перевірок/с</span><input type="range" id="pwS" min="3" max="13" value="10"><output id="pwSo">10¹⁰</output></div>
+      </div>
+      <div id="pwOut"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="app-hero"><div class="num">2</div><div><h3>Парадокс днів народження</h3>
+        <p>Ймовірність, що серед \(k\) людей усі дні народження різні, дорівнює \(\dfrac{(365)_k}{365^k}\) — частка ін’єкцій серед усіх відображень. Уже для 23 людей збіг імовірніший за 50%.</p></div></div>
+      <div class="slider"><span class="hint" style="min-width:70px">Людей \(k\)</span><input type="range" id="bdK" min="2" max="80" value="23"><output id="bdKo">23</output></div>
+      <div class="svgbox" id="bdSvg" style="margin-top:10px"></div>
+      <div id="bdOut" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="app-hero"><div class="num">3</div><div><h3>Лотерея «\(k\) з \(n\)»</h3>
+        <p>Квиток — це комбінація: порядок номерів неважливий, повторень немає. Шанс угадати все — \(1/\binom nk\), а рівно \(j\) номерів — \(\binom kj\binom{n-k}{k-j}/\binom nk\) (тотожність Вандермонда гарантує, що сума ймовірностей дорівнює 1).</p></div></div>
+      <div class="row"><div class="field" style="flex:1"><label>n</label><input type="number" id="ltN" value="49" min="2" max="90"></div><div class="field" style="flex:1"><label>k</label><input type="number" id="ltK" value="6" min="1" max="20"></div></div>
+      <div id="ltOut"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">4</div><div><h3>Чому не існує «архіватора, що стискає все»</h3>
+      <p>Файлів довжини \(n\) бітів — \(2^n\), а всіх коротших файлів — \(2^0+2^1+\dots+2^{n-1}=2^n-1\). За принципом Діріхле ін’єкції з першої множини в другу не існує: якийсь файл не стиснеться (або два файли «стиснуться» однаково і їх не можна буде відновити). Так само будь-яка геш-функція, що перетворює довгі повідомлення на рядки фіксованої довжини, має колізії; у криптографії вимагають лише, щоб їх було обчислювально важко знайти.</p>
+      <div class="slider" style="max-width:480px"><span class="hint" style="min-width:110px">Довжина \(n\) бітів</span><input type="range" id="cmN" min="1" max="12" value="3"><output id="cmNo">3</output></div>
+      <div id="cmOut" style="margin-top:10px"></div></div></div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Дошка Гальтона">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Дошка Гальтона: біноміальні коефіцієнти «падають» самі</h2>
+    <p>Кулька проходить \(R\) рядів кілочків і на кожному відскакує ліворуч або праворуч. Потрапити в кошик \(k\) можна стількома шляхами, скільки є способів обрати \(k\) «правих» відскоків з \(R\), тобто \(\binom Rk\). Тому кульки складаються в «дзвін» — рядок трикутника Паскаля.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="slider" style="flex:1;min-width:200px"><span class="hint">Рядів \(R\)</span><input type="range" id="gbR" min="4" max="14" value="10"><output id="gbRo">10</output></div>
+      <div class="slider" style="flex:1;min-width:200px"><span class="hint">Ймовірність вправо \(p\)</span><input type="range" id="gbP" min="0.1" max="0.9" step="0.05" value="0.5"><output id="gbPo">0.5</output></div>
+      <div class="slider" style="flex:1;min-width:200px"><span class="hint">Швидкість</span><input type="range" id="gbS" min="1" max="12" value="4"></div>
+      <button class="btn ghost sm" id="gbReset">↻ Очистити</button>
+    </div>
+    <canvas class="anim" id="gbCv" style="margin-top:14px"></canvas>
+    <p class="hint" id="gbInfo" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2>
+    <p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===================== Основні принципи підрахунку ===================== */
+const R = String.raw;
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const falling = (n, k) => { if (k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+const binom = (n, k) => (k < 0 || k > n) ? 0n : falling(n, k) / fact(k);
+const fmt = b => { const s = b.toString(); return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, '\u2009') : s; };
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+
+/* ---------- теорія ---------- */
+function initTheory() {
+  const n = 3, rows = [];
+  for (let m = 0; m < 8; m++) { const S = [1, 2, 3].filter((x, i) => m >> (2 - i) & 1); rows.push([S, m.toString(2).padStart(3, '0')]); }
+  let s = `<svg viewBox="0 0 640 260" xmlns="http://www.w3.org/2000/svg"><text x="120" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#345a53">підмножини {1,2,3}</text><text x="520" y="22" text-anchor="middle" font-size="13" font-weight="800" fill="#a77d2e">вектори з {0,1}³</text>`;
+  rows.forEach(([S, b], i) => {
+    const y = 44 + i * 27;
+    s += `<rect x="40" y="${y - 14}" width="160" height="22" rx="11" fill="#e7efed"/><text x="120" y="${y + 2}" text-anchor="middle" font-size="13" font-weight="700" fill="#24403b">${S.length ? '{' + S.join(',') + '}' : '∅'}</text>`;
+    s += `<rect x="440" y="${y - 14}" width="160" height="22" rx="11" fill="#f7edd9"/><text x="520" y="${y + 2}" text-anchor="middle" font-size="14" font-weight="800" fill="#a77d2e" font-family="ui-monospace,monospace">${b}</text>`;
+    s += `<line x1="204" y1="${y - 3}" x2="436" y2="${y - 3}" stroke="#ca9d48" stroke-width="1.6" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="1s" repeatCount="indefinite"/></line>`;
+  });
+  s += `<text x="320" y="252" text-anchor="middle" font-size="12" fill="#5f6d6a">Бієкція S ↦ характеристичний вектор: тому підмножин рівно 2ⁿ</text></svg>`;
+  $('#bijSvg').innerHTML = s;
+}
+
+/* ---------- схеми вибору ---------- */
+function initSchemes() {
+  let ord = 1, rep = 0;
+  const pick = (id, set) => $$(`#${id} .chip`).forEach(c => c.onclick = () => { $$(`#${id} .chip`).forEach(x => x.classList.toggle('on', x === c)); set(+c.dataset.v); upd(); });
+  pick('sOrd', v => ord = v); pick('sRep', v => rep = v);
+  ['#sN', '#sK'].forEach(id => $(id).oninput = upd);
+  $('#sAlpha').addEventListener('input', debounce(upd, 300));
+  function items(n) { const u = $('#sAlpha').value.split(',').map(s => s.trim()).filter(Boolean); return Array.from({ length: n }, (_, i) => u[i] || String.fromCharCode(97 + i)); }
+  function enumerate(n, k, o, r, limit = 360) {
+    const out = [], cur = [];
+    (function go(start, used) {
+      if (out.length >= limit) return;
+      if (cur.length === k) { out.push(cur.slice()); return; }
+      for (let i = o ? 0 : start; i < n; i++) { if (!r && used & (1 << i)) continue; cur.push(i); go(r ? i : i + 1, used | (1 << i)); cur.pop(); if (out.length >= limit) return; }
+    })(0, 0);
+    return out;
+  }
+  function upd() {
+    const n = +$('#sN').value, k = +$('#sK').value; $('#sNo').textContent = n; $('#sKo').textContent = k;
+    const cells = [
+      { o: 1, r: 0, name: 'Розміщення', f: R`(n)_k=\frac{n!}{(n-k)!}`, v: falling(n, k), num: `(${n})_{${k}}` },
+      { o: 1, r: 1, name: 'Розміщення з повтореннями', f: R`n^k`, v: BigInt(n) ** BigInt(k), num: `${n}^{${k}}` },
+      { o: 0, r: 0, name: 'Комбінації', f: R`\binom nk=\frac{n!}{k!\,(n-k)!}`, v: binom(n, k), num: `\\binom{${n}}{${k}}` },
+      { o: 0, r: 1, name: 'Комбінації з повтореннями', f: R`\binom{n+k-1}{k}`, v: binom(n + k - 1, k), num: `\\binom{${n + k - 1}}{${k}}` }];
+    $('#sGrid').innerHTML = `<div></div><div class="sh">без повторень</div><div class="sh">з повтореннями</div>` +
+      [1, 0].map(o => `<div class="sv">порядок ${o ? 'важливий' : 'не важливий'}</div>` + [0, 1].map(r => { const c = cells.find(c => c.o === o && c.r === r); return `<div class="sc ${o === ord && r === rep ? 'act' : ''}"><b>${c.name}</b>${tex(c.f, true)}<div class="val">${tex(c.num + '=' + fmt(c.v).replace(/\u2009/g, '\\,'))}</div></div>`; }).join('')).join('');
+    const c = cells.find(c => c.o === ord && c.r === rep), it = items(n);
+    const list = enumerate(n, k, ord, rep);
+    $('#sListH').textContent = `${c.name}: ${fmt(c.v)} ${c.v > 360n ? '(показано перші 360)' : ''}`;
+    const br = ord ? ['(', ')'] : ['{', '}'];
+    $('#sList').innerHTML = k === 0 ? '<span class="hint">Порожній вибір — рівно один спосіб.</span>' : list.map((t, i) => `<span class="obj" style="animation-delay:${Math.min(i, 80) * 12}ms">${br[0]}${t.map(x => esc(it[x])).join(', ')}${br[1]}</span>`).join('') || '<span class="hint">Жодного способу: без повторень не можна обрати більше елементів, ніж є.</span>';
+  }
+  upd();
+}
+
+/* ---------- трикутник Паскаля ---------- */
+function initPascal() {
+  const modes = [['pascal', 'Правило Паскаля'], ['sym', 'Симетрія'], ['hockey', 'Хокейна ключка'], ['row', 'Сума рядка'], ['par', 'Парність (Серпінський)']];
+  let mode = 'pascal', sel = [6, 3];
+  $('#pMode').innerHTML = modes.map(m => `<span class="chip ${m[0] === mode ? 'on' : ''}" data-m="${m[0]}">${m[1]}</span>`).join('');
+  $$('#pMode .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; $$('#pMode .chip').forEach(x => x.classList.toggle('on', x === c)); draw(); });
+  $('#pRows').oninput = () => { $('#pRo').textContent = $('#pRows').value; draw(); };
+  function draw() {
+    const Rn = +$('#pRows').value; if (sel[0] >= Rn) sel = [Rn - 1, Math.min(sel[1], Rn - 1)];
+    const [N, K] = sel, cls = {}; const set = (n, k, c) => cls[n + ',' + k] = c;
+    let info = '';
+    if (mode === 'pascal') { set(N, K, 'b'); if (N > 0 && (K === 0 || K === N)) info = `\\binom{${N}}{${K}}=1\\quad\\text{(край трикутника — оберіть внутрішню клітинку)}`; else if (N > 0) { if (K > 0) set(N - 1, K - 1, 'a'); if (K < N) set(N - 1, K, 'a'); info = `\\binom{${N}}{${K}}=\\binom{${N - 1}}{${K - 1}}+\\binom{${N - 1}}{${K}}=${binom(N - 1, K - 1)}+${binom(N - 1, K)}=${binom(N, K)}`; } else info = '\\binom00=1'; }
+    if (mode === 'sym') { set(N, K, 'b'); set(N, N - K, 'a'); info = `\\binom{${N}}{${K}}=\\binom{${N}}{${N - K}}=${binom(N, K)}\\quad\\text{(доповнення: } S\\mapsto[n]\\setminus S)`; }
+    if (mode === 'hockey') { if (K === 0 || N === 0) info = '\\text{Оберіть клітинку з } k\\ge1'; else { set(N, K, 'b'); const terms = []; for (let m = K - 1; m <= N - 1; m++) { set(m, K - 1, 'a'); terms.push(binom(m, K - 1)); } info = `\\sum_{m=${K - 1}}^{${N - 1}}\\binom m{${K - 1}}=${terms.join('+')}=${binom(N, K)}=\\binom{${N}}{${K}}`; } }
+    if (mode === 'row') { for (let k = 0; k <= N; k++) set(N, k, 'a'); const t = []; for (let k = 0; k <= N; k++) t.push(binom(N, k)); info = `\\sum_{k=0}^{${N}}\\binom{${N}}{k}=${N <= 10 ? t.join('+') + '=' : ''}${2n ** BigInt(N)}=2^{${N}}\\qquad (a+b)^{${N}}=${N <= 7 ? [...Array(N + 1).keys()].map(k => { const c = binom(N, k); const a = k ? (k > 1 ? `a^{${k}}` : 'a') : '', b = N - k ? (N - k > 1 ? `b^{${N - k}}` : 'b') : ''; return (c > 1n ? c : '') + a + b; }).join('+') : '\\sum_k\\binom{' + N + '}{k}a^kb^{' + N + '-k}'}`; }
+    if (mode === 'par') info = '\\binom nk\\ \\text{непарне} \\iff k \\text{ і } n-k \\text{ не мають спільних одиниць у двійковому записі (теорема Люка)}';
+    let h = '';
+    for (let n = 0; n < Rn; n++) {
+      h += '<div class="prow">';
+      for (let k = 0; k <= n; k++) { const v = binom(n, k), c = mode === 'par' ? (v % 2n ? 'odd' : 'even') : (cls[n + ',' + k] || ''); h += `<button class="pc ${c} ${n === N && k === K && mode !== 'row' && mode !== 'par' ? 'sel' : ''}" data-n="${n}" data-k="${k}" title="C(${n},${k})">${fmt(v)}</button>`; }
+      h += '</div>';
+    }
+    $('#pTri').innerHTML = h;
+    $('#pTri').style.setProperty('--fs', Rn > 13 ? '.62rem' : Rn > 10 ? '.72rem' : '.85rem');
+    $$('#pTri .pc').forEach(b => b.onclick = () => { sel = [+b.dataset.n, +b.dataset.k]; draw(); });
+    $('#pInfo').innerHTML = tex(info, true);
+  }
+  draw();
+}
+
+/* ---------- слова і зірочки ---------- */
+function initMulti() {
+  function word() {
+    const w = [...$('#wIn').value.replace(/\s/g, '')]; if (!w.length) { $('#wOut').innerHTML = ''; $('#wFreq').innerHTML = ''; return; }
+    const f = new Map(); w.forEach(c => f.set(c, (f.get(c) || 0) + 1));
+    const ent = [...f.entries()].sort((a, b) => b[1] - a[1]);
+    $('#wFreq').innerHTML = ent.map(([c, m]) => `<span class="chip ${m > 1 ? 'on' : ''}">«${esc(c)}» × ${m}</span>`).join('');
+    const den = ent.filter(e => e[1] > 1).map(e => e[1] + '!').join('\\,') || '1';
+    let v = fact(w.length); ent.forEach(e => v /= fact(e[1]));
+    $('#wOut').innerHTML = tex(`\\frac{${w.length}!}{${den}}=${fmt(v).replace(/\u2009/g, '\\,')}`, true) + `<p class="hint" style="text-align:center">Якби всі ${w.length} літер були різними, слів було б ${fmt(fact(w.length))}; кожне справжнє слово отримується з ${fmt(fact(w.length) / v)} «індексованих» — перестановками однакових літер.</p>`;
+    $('#wShow').textContent = '';
+  }
+  $('#wIn').addEventListener('input', debounce(word, 250)); word();
+  $('#wShuf').onclick = () => { const w = [...$('#wIn').value.replace(/\s/g, '')]; for (let i = w.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[w[i], w[j]] = [w[j], w[i]]; } $('#wShow').textContent = w.join(''); };
+
+  function rnd() { const n = +$('#bN').value, k = +$('#bK').value, x = Array(n).fill(0); for (let i = 0; i < k; i++) x[Math.floor(Math.random() * n)]++; $('#bVec').value = x.join(', '); stars(); }
+  ['#bN', '#bK'].forEach(id => $(id).oninput = () => { $('#bNo').textContent = $('#bN').value; $('#bKo').textContent = $('#bK').value; rnd(); });
+  $('#bRnd').onclick = rnd;
+  function stars() {
+    const n = +$('#bN').value, k = +$('#bK').value;
+    const x = $('#bVec').value.split(/[,\s]+/).filter(Boolean).map(Number);
+    if (x.length !== n || x.some(v => !Number.isInteger(v) || v < 0) || x.reduce((a, b) => a + b, 0) !== k) { $('#bErr').textContent = `Потрібно ${n} невід’ємних цілих чисел із сумою ${k}`; return; }
+    $('#bErr').textContent = '';
+    let h = '', idx = 0;
+    x.forEach((v, i) => { for (let j = 0; j < v; j++) h += `<span class="st" style="animation-delay:${idx++ * 40}ms">★</span>`; if (i < n - 1) h += `<span class="bar" style="animation-delay:${idx++ * 40}ms">|</span>`; });
+    $('#bStars').innerHTML = `<div class="srow">${h || '<span class="hint">порожньо</span>'}</div><div class="slab">${x.map((v, i) => `<span>x<sub>${i + 1}</sub>=${v}</span>`).join('')}</div>`;
+    $('#bOut').innerHTML = tex(`\\#\\{x_1+\\dots+x_{${n}}=${k},\\ x_i\\ge0\\}=\\binom{${n}+${k}-1}{${k}}=\\binom{${n + k - 1}}{${k}}=${fmt(binom(n + k - 1, k))}`, true) + tex(`\\text{при } x_i\\ge1:\\ \\binom{${k}-1}{${n}-1}=${fmt(binom(k - 1, n - 1))}`, true) + `<p class="hint" style="text-align:center">Рядок містить ${k} зірочок і ${n - 1} перегородок — разом ${n + k - 1} позицій; розв’язок визначається вибором позицій для перегородок.</p>`;
+  }
+  $('#bVec').addEventListener('input', debounce(stars, 300)); stars();
+}
+
+/* ---------- Діріхле ---------- */
+function initPigeon() {
+  let cages = [];
+  function go() {
+    const N = +$('#gN').value, K = +$('#gK').value; $('#gNo').textContent = N; $('#gKo').textContent = K;
+    cages = Array(K).fill(0); for (let i = 0; i < N; i++) cages[Math.floor(Math.random() * K)]++;
+    const mx = Math.max(...cages), need = Math.ceil(N / K);
+    $('#gCages').innerHTML = cages.map((c, i) => `<div class="cage ${c === mx ? 'max' : ''}"><div class="rab">${Array.from({ length: c }, (_, j) => `<i style="animation-delay:${j * 50}ms"></i>`).join('')}</div><b>${c}</b><small>клітка ${i + 1}</small></div>`).join('');
+    $('#gInfo').innerHTML = tex(`\\max = ${mx}\\ \\ge\\ \\left\\lceil\\frac{${N}}{${K}}\\right\\rceil=${need}`, true) + `<p class="hint" style="text-align:center">Як не розсаджуй — у найзаповненішій клітці завжди щонайменше ${need} ${need % 10 === 1 && need % 100 !== 11 ? 'кролик' : [2, 3, 4].includes(need % 10) && ![12, 13, 14].includes(need % 100) ? 'кролики' : 'кроликів'}. ${N > K ? 'Оскільки N > K, якась клітка містить двох або більше.' : ''}</p>`;
+  }
+  ['#gN', '#gK'].forEach(id => $(id).oninput = go); $('#gGo').onclick = go; go();
+
+  let mode = 'div';
+  $$('#dMode .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; $$('#dMode .chip').forEach(x => x.classList.toggle('on', x === c)); draw(); });
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  function rnd() { const n = +$('#dN').value, all = [...Array(2 * n).keys()].map(i => i + 1); for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[all[i], all[j]] = [all[j], all[i]]; } $('#dIn').value = all.slice(0, n + 1).sort((a, b) => a - b).join(', '); draw(); }
+  $('#dN').oninput = () => { $('#dNo').textContent = $('#dN').value; rnd(); };
+  $('#dRnd').onclick = rnd;
+  $('#dIn').addEventListener('input', debounce(draw, 300));
+  function draw() {
+    const n = +$('#dN').value, a = [...new Set($('#dIn').value.split(/[,\s]+/).filter(Boolean).map(Number))];
+    if (a.some(x => !Number.isInteger(x) || x < 1 || x > 2 * n)) { $('#dErr').textContent = `Числа мають бути від 1 до ${2 * n}`; return; }
+    $('#dErr').textContent = a.length < n + 1 ? `Введено ${a.length} різних чисел — для гарантії потрібно ${n + 1}` : '';
+    const key = x => mode === 'div' ? (() => { while (x % 2 === 0) x /= 2; return x; })() : Math.ceil(x / 2);
+    const boxes = [...Array(n).keys()].map(i => mode === 'div' ? 2 * i + 1 : i + 1);
+    const content = new Map(boxes.map(b => [b, []])); a.forEach(x => content.get(key(x)).push(x));
+    const hit = boxes.find(b => content.get(b).length >= 2);
+    $('#dBoxes').innerHTML = boxes.map(b => `<div class="dbox ${b === hit ? 'hit' : ''}"><div class="dlab">${mode === 'div' ? 'непарна частина ' + b : `{${2 * b - 1}, ${2 * b}}`}</div><div class="dnums">${content.get(b).map(x => `<span>${x}${mode === 'div' && x !== b ? `<small>=2${sup(Math.log2(x / b))}·${b}</small>` : ''}</span>`).join('')}</div></div>`).join('');
+    if (hit !== undefined) {
+      const [x, y] = content.get(hit).sort((p, q) => p - q);
+      $('#dInfo').innerHTML = mode === 'div' ? `<div class="thm"><b>Знайдено!</b>${tex(`${x}\\mid ${y}`)}: обидва числа мають непарну частину ${hit}, тобто ${tex(`${y}=${y / x}\\cdot${x}`)}. Кліток (непарних частин) лише ${n}, а чисел ${a.length}.</div>`
+        : `<div class="thm"><b>Знайдено!</b>${tex(`${x}`)} і ${tex(`${y}`)} — сусідні числа з однієї пари, тому ${tex(`\\gcd(${x},${y})=${gcd(x, y)}`)}: спільний дільник ділить їхню різницю 1.</div>`;
+    } else $('#dInfo').innerHTML = `<div class="note"><b>Пари не знайдено</b>Так буває, лише коли чисел не більше ${n}: наприклад, ${mode === 'div' ? `${n + 1}, …, ${2 * n} — жодне не ділить інше` : `усі непарні числа`}. Додайте ще одне число — і принцип Діріхле спрацює.</div>`;
+  }
+  rnd();
+}
+
+/* ---------- прикладні задачі ---------- */
+function initApps() {
+  const AL = [['a–z', 26, true], ['A–Z', 26, false], ['0–9', 10, true], ['!@#…', 32, false], ['а–я, А–Я', 66, false]];
+  const on = AL.map(x => x[2]);
+  $('#pwAlpha').innerHTML = AL.map((x, i) => `<span class="chip ${on[i] ? 'on' : ''}" data-i="${i}">${x[0]} (${x[1]})</span>`).join('');
+  $$('#pwAlpha .chip').forEach(c => c.onclick = () => { on[c.dataset.i] = !on[c.dataset.i]; c.classList.toggle('on'); pw(); });
+  ['#pwL', '#pwS'].forEach(id => $(id).oninput = pw);
+  const human = s => { const Y = 3.156e7; if (s < 1) return 'менше секунди'; if (s < 60) return s.toFixed(0) + ' с'; if (s < 3600) return (s / 60).toFixed(1) + ' хв'; if (s < 86400) return (s / 3600).toFixed(1) + ' год'; if (s < Y) return (s / 86400).toFixed(1) + ' діб'; const y = s / Y; if (y < 1e6) return Math.round(y).toLocaleString('uk-UA') + ' років'; return y.toExponential(2).replace('e+', '·10^') + ' років'; };
+  function pw() {
+    const L = +$('#pwL').value, e = +$('#pwS').value; $('#pwLo').textContent = L; $('#pwSo').textContent = '10' + sup(e);
+    const n = AL.reduce((s, x, i) => s + (on[i] ? x[1] : 0), 0);
+    if (!n) { $('#pwOut').innerHTML = '<p class="hint">Оберіть хоча б один набір символів.</p>'; return; }
+    const cnt = BigInt(n) ** BigInt(L), lg = L * Math.log10(n), sec = Math.pow(10, lg - e);
+    const age = 4.35e17, ratio = sec / age;
+    const lvl = sec < 3600 ? ['f', 'Миттєво ламається'] : sec < 3.156e7 * 10 ? ['n', 'Слабкий'] : ['t', 'Надійний проти перебору'];
+    $('#pwOut').innerHTML = `<div class="mathout">${tex(`${n}^{${L}}\\approx 10^{${lg.toFixed(1)}}`, true)}</div><div class="grid2" style="gap:10px;margin-top:10px"><div class="stat"><div class="k">Варіантів</div><div class="v" style="font-size:1rem">${cnt.toString().length > 24 ? '≈ 10' + sup(Math.floor(lg)) : fmt(cnt)}</div></div><div class="stat"><div class="k">Повний перебір</div><div class="v" style="font-size:1rem">${human(sec)}</div></div></div><div style="margin-top:10px"><span class="badge ${lvl[0]}">${lvl[1]}</span>${ratio > 1 ? ` <span class="hint">— це у ${ratio < 1e6 ? ratio.toFixed(0) : ratio.toExponential(1)} разів довше за вік Всесвіту</span>` : ''}</div><p class="hint">Кожен додатковий символ множить кількість варіантів на ${n} — це і є правило добутку.</p>`;
+  }
+  pw();
+  function bd() {
+    const k = +$('#bdK').value; $('#bdKo').textContent = k;
+    const P = []; let q = 1; for (let i = 1; i <= 80; i++) { q *= (365 - i + 1) / 365; P.push(1 - q); }
+    const W = 400, H = 210, L = 36, B = 28, X = i => L + (i - 1) / 79 * (W - L - 10), Y = p => 10 + (1 - p) * (H - 10 - B);
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    [0, .5, 1].forEach(p => s += `<line x1="${L}" x2="${W - 10}" y1="${Y(p)}" y2="${Y(p)}" stroke="${p === .5 ? '#ca9d48' : '#ddd6c8'}" stroke-dasharray="${p === .5 ? '4 4' : ''}"/><text x="${L - 5}" y="${Y(p) + 4}" text-anchor="end" font-size="10" fill="#5f6d6a">${p * 100}%</text>`);
+    [1, 20, 40, 60, 80].forEach(i => s += `<text x="${X(i)}" y="${H - 10}" text-anchor="middle" font-size="10" fill="#5f6d6a">${i}</text>`);
+    s += `<polyline fill="none" stroke="#345a53" stroke-width="2.5" points="${P.map((p, i) => X(i + 1) + ',' + Y(p)).join(' ')}"/>`;
+    s += `<line x1="${X(k)}" x2="${X(k)}" y1="${Y(0)}" y2="${Y(P[k - 1])}" stroke="#c0533f" stroke-width="1.5"/><circle cx="${X(k)}" cy="${Y(P[k - 1])}" r="6" fill="#c0533f" stroke="#fff" stroke-width="2"/></svg>`;
+    $('#bdSvg').innerHTML = s;
+    $('#bdOut').innerHTML = `${tex(`P(\\text{збіг})=1-\\frac{(365)_{${k}}}{365^{${k}}}\\approx ${(P[k - 1] * 100).toFixed(1)}\\%`)}`;
+  }
+  $('#bdK').oninput = bd; bd();
+  function lt() {
+    const n = Math.max(2, Math.min(90, +$('#ltN').value | 0)), k = Math.max(1, Math.min(n - 1, 20, +$('#ltK').value | 0));
+    const tot = binom(n, k);
+    let rows = ''; for (let j = k; j >= 0; j--) { const c = binom(k, j) * binom(n - k, k - j); const p = Number(c * 10n ** 12n / tot) / 1e12; rows += `<tr><td>${j}</td><td>${fmt(c)}</td><td>${p < 1e-4 ? '1 : ' + fmt(tot / c) : (p * 100).toFixed(3) + '%'}</td></tr>`; }
+    $('#ltOut').innerHTML = `<div class="mathout">${tex(`\\binom{${n}}{${k}}=${fmt(tot).replace(/\u2009/g, '\\,')}\\ \\text{квитків}`, true)}</div><div class="tbl-wrap" style="margin-top:10px"><table class="tt"><tr><th>Угадано</th><th>Способів</th><th>Ймовірність</th></tr>${rows}</table></div>`;
+  }
+  ['#ltN', '#ltK'].forEach(id => $(id).addEventListener('input', debounce(lt, 250))); lt();
+  function cm() {
+    const n = +$('#cmN').value; $('#cmNo').textContent = n;
+    const full = 2 ** n, shorter = full - 1;
+    const show = n <= 4 ? `<div class="chips" style="margin-top:8px">${[...Array(full).keys()].map(i => `<span class="chip">${i.toString(2).padStart(n, '0')}</span>`).join('')}</div>` : '';
+    $('#cmOut').innerHTML = `<div class="row"><span class="badge n">файлів довжини ${n}: ${fmt(BigInt(full))}</span><span class="badge f">коротших файлів: ${fmt(BigInt(shorter))}</span></div>${show}<p class="hint">Кроликів (${full}) більше, ніж кліток (${shorter}), тож дві різні «стиснуті» версії неминуче збіжуться.</p>`;
+  }
+  $('#cmN').oninput = cm; cm();
+}
+
+/* ---------- анімація: дошка Гальтона ---------- */
+function initGalton() {
+  const cv = $('#gbCv'); let ctx, W, H;
+  const resize = () => { const r = fitCanvas(cv, w => Math.min(620, Math.max(420, w * .68))); ctx = r.ctx; W = r.w; H = r.h; };
+  resize(); window.addEventListener('resize', resize); App.onShow('anim', resize);
+  let Rr = 10, p = .5, balls = [], bins = [], total = 0, acc = 0, last = performance.now();
+  function reset() { Rr = +$('#gbR').value; p = +$('#gbP').value; $('#gbRo').textContent = Rr; $('#gbPo').textContent = p.toFixed(2); balls = []; bins = Array(Rr + 1).fill(0); total = 0; }
+  ['#gbR', '#gbP'].forEach(id => $(id).oninput = reset); $('#gbReset').onclick = reset; reset();
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const sp = +$('#gbS').value;
+    const dx = Math.min((W - 40) / (Rr + 2), 54), dy = dx * .8, top = 46 + dy, cx = W / 2;
+    const binTop = top + (Rr + .6) * dy + 8, binH = H - binTop - 34;
+    acc += dt * sp * 3.2; while (acc > 1 && balls.length < 260) { acc -= 1; balls.push({ r: -1, j: 0, t: 0, path: Array.from({ length: Rr }, () => Math.random() < p ? 1 : 0), hue: Math.random() }); }
+    const rowT = .32 / Math.sqrt(sp);
+    ctx.fillStyle = '#12211d'; ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(cx, top, 10, cx, top, H); g.addColorStop(0, 'rgba(70,110,100,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // кілочки
+    for (let r = 0; r < Rr; r++) for (let j = 0; j <= r; j++) { const x = cx + (j - r / 2) * dx, y = top + r * dy; ctx.fillStyle = '#6f958c'; ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 7); ctx.fill(); }
+    // кошики
+    const mxC = Math.max(1, ...bins); let mxE = 0; const E = []; for (let k = 0; k <= Rr; k++) { const e = Number(binom(Rr, k)) * Math.pow(p, k) * Math.pow(1 - p, Rr - k) * total; E.push(e); mxE = Math.max(mxE, e); }
+    const scale = binH / Math.max(mxC, mxE, 8);
+    for (let k = 0; k <= Rr; k++) {
+      const x = cx + (k - Rr / 2) * dx, h = bins[k] * scale;
+      ctx.strokeStyle = 'rgba(160,190,180,.25)'; ctx.beginPath(); ctx.moveTo(x - dx / 2, binTop); ctx.lineTo(x - dx / 2, binTop + binH); ctx.stroke();
+      const gg = ctx.createLinearGradient(0, binTop + binH - h, 0, binTop + binH); gg.addColorStop(0, '#f3c96b'); gg.addColorStop(1, '#a77d2e');
+      ctx.fillStyle = gg; ctx.fillRect(x - dx / 2 + 3, binTop + binH - h, dx - 6, h);
+      ctx.fillStyle = '#cfe3dc'; ctx.font = `700 ${Math.max(9, Math.min(12, dx / 3.4))}px Manrope, system-ui`; ctx.textAlign = 'center';
+      ctx.fillText(p === .5 ? String(binom(Rr, k)) : bins[k], x, binTop + binH + 16);
+    }
+    // теоретична крива
+    if (total > 0) { ctx.strokeStyle = '#ff9c7a'; ctx.lineWidth = 2.2; ctx.beginPath(); E.forEach((e, k) => { const x = cx + (k - Rr / 2) * dx, y = binTop + binH - e * scale; k ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); E.forEach((e, k) => { ctx.fillStyle = '#ff9c7a'; ctx.beginPath(); ctx.arc(cx + (k - Rr / 2) * dx, binTop + binH - e * scale, 3, 0, 7); ctx.fill(); }); }
+    // кульки
+    balls = balls.filter(b => {
+      b.t += dt / rowT;
+      while (b.t >= 1) { b.t -= 1; if (b.r >= 0) b.j += b.path[b.r]; b.r++; if (b.r >= Rr) { bins[b.j]++; total++; return false; } }
+      const r0 = Math.max(b.r, 0), x0 = cx + (b.j - r0 / 2) * dx, y0 = top + r0 * dy - (b.r < 0 ? dy : 0);
+      const nj = b.r >= 0 ? b.j + b.path[b.r] : b.j, r1 = b.r + 1, x1 = cx + (nj - r1 / 2) * dx, y1 = top + r1 * dy;
+      const t = b.t, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t - Math.sin(Math.PI * t) * dy * .45 - 6;
+      ctx.fillStyle = `hsl(${40 + b.hue * 12},80%,${62 + b.hue * 10}%)`; ctx.shadowColor = '#f3c96b'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(x, y, Math.max(3, dx / 9), 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+      return true;
+    });
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e8d5a6'; ctx.font = '700 13px Manrope, system-ui'; ctx.fillText(`Кульок: ${total}`, 14, 22);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#ff9c7a'; ctx.fillText('— очікувано: C(R,k)·pᵏ·(1−p)ᴿ⁻ᵏ·N', W - 14, 22);
+    requestAnimationFrame(frame);
+  }
+  $('#gbInfo').innerHTML = 'Золоті стовпчики — кількість кульок у кошиках, червона лінія — теоретичне значення. Під кошиками при \\(p=\\tfrac12\\) підписано біноміальні коефіцієнти \\(\\binom Rk\\) — кількість різних шляхів до кошика \\(k\\). Змініть \\(p\\), щоб побачити несиметричний біноміальний розподіл.';
+  requestAnimationFrame(frame);
+}
+
+/* ---------- тест ---------- */
+const QUIZ = [
+  { q: R`Скільки існує відображень з множини з 3 елементів у множину з 5 елементів?`, opts: [R`\(125\)`, R`\(243\)`, R`\(60\)`, R`\(15\)`], a: 0, e: R`\(|B^A|=|B|^{|A|}=5^3=125\).` },
+  { q: R`Скількома способами можна обрати старосту й заступника з 20 студентів?`, opts: [R`\(380\)`, R`\(190\)`, R`\(400\)`, R`\(40\)`], a: 0, e: R`Ролі різні, порядок важливий: \((20)_2=20\cdot19=380\). Двох чергових — \(\binom{20}{2}=190\).` },
+  { q: R`Чому дорівнює \(\binom{7}{3}\)?`, opts: [R`\(35\)`, R`\(21\)`, R`\(210\)`, R`\(42\)`], a: 0, e: R`\(\frac{7\cdot6\cdot5}{3!}=35\).` },
+  { q: R`Скільки різних слів можна утворити з літер слова «мама»?`, opts: [R`\(6\)`, R`\(24\)`, R`\(12\)`, R`\(4\)`], a: 0, e: R`\(\frac{4!}{2!\,2!}=6\).` },
+  { q: R`Скількома способами можна купити 5 тістечок трьох сортів?`, opts: [R`\(\binom{7}{5}=21\)`, R`\(3^5=243\)`, R`\(\binom{5}{3}=10\)`, R`\(5^3=125\)`], a: 0, e: R`Комбінації з повтореннями: \(\binom{n+k-1}{k}=\binom{7}{5}=21\).` },
+  { q: R`Яка тотожність є правилом Паскаля?`, opts: [R`\(\binom nk=\binom{n-1}{k-1}+\binom{n-1}{k}\)`, R`\(\binom nk=\binom n{n-k}\)`, R`\(\sum_k\binom nk=2^n\)`, R`\(\binom nk=\frac{(n)_k}{k!}\)`], a: 0, e: R`Його доводять виділенням елемента \(n\): підмножини, що містять його, і ті, що не містять.` },
+  { q: R`Коефіцієнт при \(a^2b^3\) у розкладі \((a+b)^5\) дорівнює…`, opts: [R`\(10\)`, R`\(5\)`, R`\(20\)`, R`\(15\)`], a: 0, e: R`\(\binom52=10\): треба обрати 2 дужки з 5, з яких беремо \(a\).` },
+  { q: R`Чому дорівнює \(\sum_{k=0}^{n}\binom nk\)?`, opts: [R`\(2^n\)`, R`\(n!\)`, R`\(n^2\)`, R`\(0\)`], a: 0, e: R`Біном при \(a=b=1\), або: кількість усіх підмножин \(n\)-елементної множини.` },
+  { q: R`Скільки людей треба зібрати, щоб принаймні у двох гарантовано збігся місяць народження?`, opts: [R`\(13\)`, R`\(12\)`, R`\(24\)`, R`\(366\)`], a: 0, e: R`Кліток (місяців) 12; за принципом Діріхле 13 кроликів гарантують збіг.` },
+  { q: R`Скільки розв’язків має \(x_1+x_2+x_3=6\) у натуральних числах (\(x_i\ge1\))?`, opts: [R`\(\binom52=10\)`, R`\(\binom82=28\)`, R`\(\binom63=20\)`, R`\(3^6\)`], a: 0, e: R`\(\binom{k-1}{n-1}=\binom{5}{2}=10\) (заміна \(y_i=x_i-1\)).` },
+  { q: R`Комісію з 3 осіб з хоча б однією жінкою (5 жінок, 5 чоловіків) можна обрати…`, opts: [R`\(\binom{10}3-\binom53=110\) способами`, R`\(5\cdot\binom92=180\) способами`, R`\(\binom53=10\) способами`, R`\(\binom{10}{3}=120\) способами`], a: 0, e: R`Від усіх комісій віднімаємо «лише чоловічі». Відповідь 180 рахує деякі комісії кілька разів.` },
+  { q: R`Чому не існує архіватора, який скорочує кожен файл?`, opts: [R`За принципом Діріхле: коротших файлів менше, ніж файлів довжини \(n\)`, R`Бо стиснення повільне`, R`Бо \(2^n\) — непарне число`, R`Через правило суми`], a: 0, e: R`Файлів довжини \(n\) — \(2^n\), коротших — \(2^n-1\); ін’єкції не існує.` },
+];
+
+whenReady(() => {
+  buildNav();
+  initTheory(); initSchemes(); initPascal(); initMulti(); initPigeon(); initApps(); initGalton();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>

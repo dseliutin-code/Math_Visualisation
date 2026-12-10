@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Логічний наслідок і числення висловлень · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+.clause-list{display:flex;flex-wrap:wrap;gap:10px}
+.cl{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--green-l);border:1.5px solid #c9dad5;border-radius:14px;padding:8px 14px;min-width:90px}
+.cl .no{font-size:.75rem;font-weight:800;color:var(--gold-d)}
+.cl small{font-size:.7rem;color:var(--muted);font-family:ui-monospace,monospace;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl.unused{opacity:.45}
+.step{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:12px;margin-bottom:6px;background:#faf8f3;border:1px solid var(--line);opacity:.25;transition:all .35s;transform:translateX(-6px)}
+.step.shown{opacity:1;transform:none}
+.step.cur{background:var(--gold-l);border-color:var(--gold);box-shadow:0 4px 14px rgba(202,157,72,.25)}
+.step .no{font-weight:800;color:var(--gold-d);min-width:34px}
+.step .just{margin-left:auto;color:var(--muted)}
+.day{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.day .dot{width:14px;height:14px;border-radius:50%;flex:0 0 14px}
+table.pf td{text-align:left;white-space:normal}
+table.pf td:first-child{text-align:center;font-weight:800;color:var(--gold-d)}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Логічний наслідок і числення висловлень</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">⊨</div><h1>Логічний наслідок і числення висловлень</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Наслідок, резолюції, числення">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Логічний наслідок і числення висловлень</h2>
+    <p>Які міркування правильні? Коли твердження логічно випливає з інших? Відповідь дають два підходи: семантичний (через оцінки й таблиці істинності) і синтаксичний (через формальні виводи). Головний результат — вони збігаються.</p></div>
+
+  <div class="card">
+    <h3>1. Семантичний наслідок</h3>
+    <p>Міркування «Якщо функція диференційовна, то вона неперервна. Функція \(f\) диференційовна. Отже, \(f\) неперервна» правильне незалежно від того, що таке диференційовність: його схема \(p\to q,\ p\), отже, \(q\). А міркування «…\(f\) неперервна, отже, диференційовна» неправильне, хоча за деякого змісту висновок може виявитися істинним. Правильність — властивість <b>форми</b>: висновок має бути істинним щоразу, коли істинні засновки.</p>
+    <div class="defn"><b>Означення</b>Формула \(\varphi\) є <i>логічним (семантичним) наслідком</i> множини формул \(\Gamma\), якщо кожна оцінка, яка виконує всі формули з \(\Gamma\), виконує й \(\varphi\). Позначення: \(\Gamma\models\varphi\).</div>
+    <div class="grid3">
+      <div class="thm"><b>Modus ponens</b>\(p\to q,\ p\models q\)</div>
+      <div class="thm"><b>Modus tollens</b>\(p\to q,\ \lnot q\models\lnot p\)</div>
+      <div class="warn"><b>Підтвердження наслідку</b>\(p\to q,\ q\not\models p\): контрприклад \(p=0,\ q=1\).</div>
+    </div>
+    <p>Якщо \(\Gamma\) невиконувана, то \(\Gamma\models\varphi\) для <i>будь-якої</i> \(\varphi\): із суперечливих засновків випливає що завгодно.</p>
+    <div class="thm"><b>Твердження 2.3</b>(а) \(\Gamma\cup\{\varphi\}\models\psi\iff\Gamma\models\varphi\to\psi\);&nbsp; (б) \(\gamma_1,\dots,\gamma_k\models\psi\iff\ \models\gamma_1\to(\gamma_2\to\dots\to(\gamma_k\to\psi)\dots)\);&nbsp; (в) \(\Gamma\models\varphi\iff\) множина \(\Gamma\cup\{\lnot\varphi\}\) невиконувана.</div>
+    <p>Пункт (в) — це логіка <b>доведення від супротивного</b>: щоб показати, що \(\varphi\) випливає з \(\Gamma\), приєднуємо \(\lnot\varphi\) і виводимо суперечність. На цій ідеї побудовано метод резолюцій.</p>
+  </div>
+
+  <div class="card">
+    <h3>2. Метод резолюцій (Дж. Робінсон, 1965)</h3>
+    <p>Клаузу розглядаємо як множину літералів, а КНФ — як множину клауз. Порожня клауза \(\Box\) не виконується жодною оцінкою.</p>
+    <div class="grid2">
+      <div>
+        <div class="defn"><b>Означення</b>Якщо \(\ell\in C_1\) і \(\bar\ell\in C_2\), то клауза \[\mathrm{Res}_\ell(C_1,C_2)=(C_1\setminus\{\ell\})\cup(C_2\setminus\{\bar\ell\})\] називається <i>резольвентою</i>. Резолютивний вивід \(\Box\) з \(S\) називається <i>спростуванням</i> \(S\).</div>
+        <p>Правило узагальнює modus ponens: \(\{\lnot p,q\}\) — це клаузний запис \(p\to q\), і \(\mathrm{Res}_p(\{\lnot p,q\},\{p\})=\{q\}\).</p>
+      </div>
+      <div class="svgbox" id="resMini"></div>
+    </div>
+    <div class="grid2">
+      <div class="thm"><b>Теорема (коректність)</b>Якщо з множини клауз \(S\) виводиться \(\Box\), то \(S\) невиконувана. <span class="hint">Причина: оцінка, що виконує \(C_1\) і \(C_2\), виконує й їхню резольвенту.</span></div>
+      <div class="thm"><b>Теорема (повнота)</b>Якщо скінченна множина клауз \(S\) невиконувана, то з \(S\) виводиться \(\Box\). <span class="hint">Доведення — виключення змінних по черзі (алгоритм Девіса–Патнема, 1960); його вдосконалення DPLL лежить в основі сучасних SAT-розв’язувачів.</span></div>
+    </div>
+    <div class="note"><b>Метод перевірки наслідку</b>\(\gamma_1,\dots,\gamma_k\models\varphi\) тоді й лише тоді, коли з КНФ формул \(\gamma_1,\dots,\gamma_k,\lnot\varphi\) виводиться порожня клауза.</div>
+    <div class="warn"><b>Пастка</b>Резольвенту беруть лише за <b>одним</b> літералом. З \(\{p,q\}\) і \(\{\lnot p,\lnot q\}\) «одночасне скорочення» дало б \(\Box\), але ця множина виконувана: \(p=1,\ q=0\).</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>3. Аксіоматичне числення \(L\)</h3>
+      <p>Програма Фреге й Гільберта: описати доведення як скінченні послідовності формул за явними правилами, щоб правильність перевірялася механічно. Будуємо числення для зв’язок \(\lnot,\to\) (система повна).</p>
+      <div class="defn"><b>Схеми аксіом</b>
+        \[(A1)\ \ \varphi\to(\psi\to\varphi)\]
+        \[(A2)\ \ (\varphi\to(\psi\to\chi))\to((\varphi\to\psi)\to(\varphi\to\chi))\]
+        \[(A3)\ \ (\lnot\psi\to\lnot\varphi)\to((\lnot\psi\to\varphi)\to\psi)\]
+        Єдине правило — <b>modus ponens</b>: з \(\varphi\) і \(\varphi\to\psi\) виводиться \(\psi\).</div>
+      <p><i>Вивід</i> \(\varphi\) з \(\Gamma\) — послідовність формул, кожна з яких є аксіомою, гіпотезою або отримана за MP з двох попередніх. Пишемо \(\Gamma\vdash\varphi\).</p>
+    </div>
+    <div class="card">
+      <h3>4. Дедукція, коректність, повнота</h3>
+      <div class="thm"><b>Теорема про дедукцію</b>\(\Gamma\cup\{\varphi\}\vdash\psi\iff\Gamma\vdash\varphi\to\psi\).</div>
+      <p>Вона формалізує звичний прийом: щоб довести «якщо \(\varphi\), то \(\psi\)», припускаємо \(\varphi\) і виводимо \(\psi\).</p>
+      <div class="svgbox" id="sndCmp"></div>
+      <div class="thm"><b>Коректність і повнота</b>\(\Gamma\vdash\varphi\iff\Gamma\models\varphi\). Зокрема, теореми числення — це в точності тавтології (лема Кальмара).</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>5. Теорема компактності</h3>
+    <div class="thm"><b>Теорема</b>Множина формул \(\Gamma\) виконувана тоді й лише тоді, коли виконувана кожна її скінченна підмножина.</div>
+    <p><b>Застосування (де Брейн–Ердеш, 1951).</b> Якщо кожен скінченний підграф зліченного графа \(k\)-розфарбовуваний, то й увесь граф \(k\)-розфарбовуваний. Вводимо змінні \(p_{x,c}\) («вершина \(x\) має колір \(c\)») і формули: \(p_{x,1}\lor\dots\lor p_{x,k}\) (кожна вершина має колір), \(\lnot(p_{x,c}\land p_{x,d})\) при \(c\ne d\) (не більше одного кольору), \(\lnot(p_{x,c}\land p_{y,c})\) для кожного ребра \(xy\). Оцінки, що виконують ці формули, — це в точності правильні розфарбування. Те саме кодування використано в розділі «Прикладні задачі» для складання розкладу іспитів.</p>
+  </div>
+
+  <div class="card">
+    <h3>6. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>\(\models\) і \(\vdash\)</b>Перше визначене через оцінки, друге — через формальні виводи. Їхній збіг — нетривіальна теорема, а не означення.</div>
+      <div class="warn"><b>Забуте заперечення висновку</b>У методі резолюцій до засновків додається \(\lnot\varphi\), а не \(\varphi\). Вивід \(\Box\) із самих засновків означає, що засновки суперечливі.</div>
+      <div class="warn"><b>Резолюція за двома літералами</b>Некоректна — див. пастку вище.</div>
+      <div class="warn"><b>Дедукція як правило</b>Теорема про дедукцію — твердження <i>про</i> числення; єдине правило виведення в \(L\) — MP.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ НАСЛІДОК ============ -->
+<section class="page" id="cons" data-ic="⊨" data-title="Логічний наслідок" data-sub="Чи правильне міркування?">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Перевірка логічного наслідку</h2>
+    <p>Запишіть засновки (по одному в рядку) і висновок. Застосунок перегляне всі оцінки: підсвітить ті, де істинні всі засновки, і перевірить, чи істинний на них висновок.</p></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="field"><label for="cPrem">Засновки \(\Gamma\) (по одному в рядку)</label><textarea id="cPrem" spellcheck="false">p -> q
+q -> r
+p | s
+s -> q</textarea></div>
+      <div>
+        <div class="field"><label for="cConc">Висновок \(\varphi\)</label><input id="cConc" class="mono" type="text" value="r" spellcheck="false"></div>
+        <div class="keypad" id="cKeys"></div>
+        <h4>Приклади міркувань</h4>
+        <div class="chips" id="cPresets"></div>
+      </div>
+    </div>
+    <div class="err" id="cErr"></div>
+  </div>
+  <div class="card">
+    <div id="cVerdict"></div>
+    <div class="tbl-wrap" id="cTable" style="margin-top:14px;max-height:460px"></div>
+    <div class="row" style="margin-top:14px"><button class="btn gold" id="cToRes">Перевірити методом резолюцій →</button></div>
+  </div>
+</section>
+
+<!-- ============ РЕЗОЛЮЦІЇ ============ -->
+<section class="page" id="res" data-ic="□" data-title="Метод резолюцій" data-sub="Вивід порожньої клаузи">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Метод резолюцій крок за кроком</h2>
+    <p>Засновки разом із запереченням висновку перетворюються на клаузи, а потім застосунок шукає резолютивний вивід порожньої клаузи \(\Box\). Програйте вивід крок за кроком і роздивіться дерево спростування.</p></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="field"><label for="rPrem">Засновки (по одному в рядку)</label><textarea id="rPrem" spellcheck="false">p -> q
+q -> r
+p | s
+s -> q</textarea></div>
+      <div>
+        <div class="field"><label for="rConc">Висновок (можна залишити порожнім — тоді перевіряється суперечливість засновків)</label><input id="rConc" class="mono" type="text" value="r" spellcheck="false"></div>
+        <div class="chips" id="rPresets" style="margin-top:8px"></div>
+      </div>
+    </div>
+    <div class="err" id="rErr"></div>
+  </div>
+  <div class="card">
+    <h3>Клаузи</h3>
+    <div id="rClauses" class="clause-list"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Вивід</h3>
+      <div class="row" style="margin-bottom:10px"><button class="btn sm" id="rPrev">◀</button><button class="btn gold sm" id="rPlay">▶ Програти</button><button class="btn sm" id="rNext">▶</button><button class="btn ghost sm" id="rAll">Показати все</button></div>
+      <div id="rSteps"></div>
+      <div id="rVerdict" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h3>Дерево спростування</h3>
+      <div class="svgbox" id="rTree"></div>
+      <p class="hint">Угорі — вихідні клаузи, унизу — порожня клауза. Над кожною стрілкою — літерал, за яким виконано резолюцію.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЧИСЛЕННЯ ============ -->
+<section class="page" id="calc" data-ic="⊢" data-title="Числення висловлень" data-sub="Аксіоми, MP, перевірка виводу">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Формальні виводи в численні \(L\)</h2>
+    <p>Перевірка виводу — механічна процедура: досить для кожного рядка знайти, чи є він аксіомою, гіпотезою, чи отриманий за modus ponens. Саме так працюють системи комп’ютерної верифікації доведень.</p></div>
+  <div class="card">
+    <h3>Розпізнавач аксіом</h3>
+    <p>Введіть формулу — застосунок перевірить, чи є вона екземпляром схем (A1)–(A3), і знайде підстановку замість \(\varphi,\psi,\chi\).</p>
+    <div class="field"><input id="axIn" class="mono" type="text" value="(!q -> !p) -> ((!q -> p) -> q)" spellcheck="false"></div>
+    <div class="err" id="axErr"></div>
+    <div id="axOut"></div>
+  </div>
+  <div class="card">
+    <h3>Перевірка виводу</h3>
+    <div class="grid2">
+      <div>
+        <div class="field"><label for="pfHyp">Гіпотези \(\Gamma\) (по одній у рядку; можна залишити порожнім)</label><textarea id="pfHyp" spellcheck="false" style="min-height:70px"></textarea></div>
+        <div class="field"><label for="pfLines">Вивід (по одній формулі в рядку)</label><textarea id="pfLines" spellcheck="false" style="min-height:170px"></textarea></div>
+        <div class="chips" id="pfPresets"></div>
+        <div class="row" style="margin-top:12px"><span class="hint">Згенерувати вивід \(\vdash\varphi\to\varphi\) для</span><input id="idIn" class="mono" type="text" value="p -> q" style="max-width:180px"><button class="btn sm" id="idGen">Згенерувати</button></div>
+      </div>
+      <div>
+        <div id="pfOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="SAT, розклад, розслідування">
+  <div class="page-head"><div class="kicker">Логіка в реальному світі</div><h2>SAT-розв’язувачі навколо нас</h2>
+    <p>Перевірка виконуваності КНФ (задача SAT) — NP-повна, але сучасні розв’язувачі на основі ідей методу резолюцій і DPLL щодня обробляють формули з мільйонами клауз: перевіряють мікросхеми перед виробництвом, планують розклади, розв’язують залежності пакетів програм.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Розклад іспитів як задача SAT</h3>
+      <p>Вершини графа — дисципліни, ребро означає, що є студенти, які складають обидві (такі іспити не можна ставити в один день). Розклад на \(k\) днів — це правильне розфарбування графа в \(k\) кольорів. Кодуємо його формулами з теорії (змінна \(p_{x,c}\): «іспит \(x\) у день \(c\)») і запускаємо алгоритм DPLL. Клацніть на дві вершини, щоб додати чи прибрати ребро.</p></div></div>
+    <div class="row">
+      <span class="hint">Кількість днів \(k\):</span>
+      <div class="chips" id="gK"></div>
+      <span class="hint" style="margin-left:10px">Граф:</span>
+      <div class="chips" id="gPresets"></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="svgbox" id="gBox"></div>
+      <div>
+        <div class="grid2" style="gap:10px">
+          <div class="stat"><div class="k">Змінних</div><div class="v" id="gVars">—</div></div>
+          <div class="stat"><div class="k">Клауз</div><div class="v" id="gCl">—</div></div>
+          <div class="stat"><div class="k">Кроків DPLL</div><div class="v" id="gSteps">—</div></div>
+          <div class="stat"><div class="k">Результат</div><div class="v" id="gRes">—</div></div>
+        </div>
+        <div id="gSched" style="margin-top:12px"></div>
+        <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Показати кілька клауз кодування</summary><div id="gSample" class="mono hint" style="margin-top:8px;line-height:1.7"></div></details>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">2</div><div><h3>Хто розбив вазу?</h3>
+      <p>Під підозрою Аня (\(a\)), Богдан (\(b\)) і Віра (\(v\)). Відомо: (1) хтось із них винен; (2) якщо винна Аня, то винен і Богдан — вони були разом; (3) Віра нічого б не зробила без Ані; (4) Аня і Богдан посварилися й разом бути не могли. Хто винен? Формалізуйте й перевірте.</p></div></div>
+    <div class="grid2">
+      <div class="mathout">\[a\lor b\lor v,\quad a\to b,\quad v\to a,\quad \lnot(a\land b)\ \models\ ?\]</div>
+      <div class="row">
+        <button class="btn" data-sus="b">Винен Богдан?</button><button class="btn" data-sus="a">Винна Аня?</button><button class="btn" data-sus="v">Винна Віра?</button>
+      </div>
+    </div>
+    <div id="detOut" style="margin-top:12px"></div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">3</div><div><h3>Де ще працює логічний наслідок</h3>
+      <p><b>Верифікація апаратури.</b> Щоб довести, що оптимізована схема рівносильна вихідній, будують формулу «виходи різні» і доводять її невиконуваність — це рівно пункт (в) твердження 2.3. <b>Менеджери пакетів</b> (наприклад, conda, менеджери модулів Eclipse) формулюють умови «пакет A потребує B версії не нижче 2» як клаузи й шукають оцінку, що виконує всі клаузи. <b>Мова Prolog</b> і бази знань виконують запити саме методом резолюцій. <b>Системи перевірки доведень</b> (Lean, Coq/Rocq, Isabelle) механічно перевіряють формальні виводи — як наш розділ «Числення висловлень», тільки для значно багатших логік.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Зіткнення клауз">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Резолюція як «хімічна реакція» клауз</h2>
+    <p>Кожна клауза — частинка з літералами. Дві частинки з протилежними літералами \(\ell\) і \(\bar\ell\) зіштовхуються, пара анігілює, а з решти народжується резольвента. Коли народжується порожня частинка \(\Box\) — множина клауз суперечлива, і висновок доведено.</p></div>
+  <div class="card">
+    <div class="row"><div class="chips" id="aPresets"></div><button class="btn gold sm" id="aRestart">↻ Спочатку</button></div>
+    <canvas class="anim" id="aCv" style="margin-top:14px"></canvas>
+    <p class="hint" id="aInfo" style="margin-top:10px"></p>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2>
+    <p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===== Рушій логіки висловлень ===== */
+const Logic = (() => {
+  const OPS = {
+    and: { s: '∧', tex: '\\land', p: 4 }, nand: { s: '↑', tex: '\\uparrow', p: 4 },
+    or: { s: '∨', tex: '\\lor', p: 3 }, nor: { s: '↓', tex: '\\downarrow', p: 3 }, xor: { s: '⊕', tex: '\\oplus', p: 3 },
+    imp: { s: '→', tex: '\\to', p: 2, right: true }, iff: { s: '↔', tex: '\\leftrightarrow', p: 1 }
+  };
+  const MULTI = [['<->', 'iff'], ['<=>', 'iff'], ['->', 'imp'], ['=>', 'imp'], ['/\\', 'and'], ['\\/', 'or'], ['&&', 'and'], ['||', 'or']];
+  const SINGLE = { '¬': 'not', '!': 'not', '~': 'not', '-': 'not', '∧': 'and', '&': 'and', '*': 'and', '·': 'and', '∨': 'or', '|': 'or', '+': 'or', '→': 'imp', '⇒': 'imp', '↔': 'iff', '⇔': 'iff', '≡': 'iff', '⊕': 'xor', '^': 'xor', '↑': 'nand', '↓': 'nor', '(': '(', ')': ')', '[': '(', ']': ')' };
+  const WORDS = { not: 'not', and: 'and', or: 'or', xor: 'xor', nand: 'nand', nor: 'nor', imp: 'imp', iff: 'iff', true: 'T', false: 'F' };
+  function tokenize(s) {
+    const toks = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      const m = MULTI.find(([k]) => s.startsWith(k, i));
+      if (m) { toks.push({ t: m[1], pos: i }); i += m[0].length; continue; }
+      if (SINGLE[c]) { toks.push({ t: SINGLE[c], pos: i }); i++; continue; }
+      if (c === '0' || c === '1') { toks.push({ t: 'const', v: +c, pos: i }); i++; continue; }
+      if (/[A-Za-z]/.test(c)) {
+        let j = i; while (j < s.length && /[A-Za-z0-9_]/.test(s[j])) j++;
+        const w = s.slice(i, j), lw = w.toLowerCase();
+        if (w.length > 1 && WORDS[lw]) {
+          if (lw === 'true' || lw === 'false') toks.push({ t: 'const', v: lw === 'true' ? 1 : 0, pos: i });
+          else toks.push({ t: WORDS[lw], pos: i });
+        } else toks.push({ t: 'var', n: w, pos: i });
+        i = j; continue;
+      }
+      throw { msg: `Невідомий символ «${c}»`, pos: i };
+    }
+    return toks;
+  }
+  function parse(str) {
+    if (!str.trim()) throw { msg: 'Введіть формулу', pos: 0 };
+    const toks = tokenize(str); let k = 0;
+    const at = t => t ? str[t.pos] : '';
+    function primary() {
+      const t = toks[k];
+      if (!t) throw { msg: 'Формула обірвалася: бракує операнда', pos: str.length };
+      if (t.t === 'not') { k++; return { t: 'not', a: primary() }; }
+      if (t.t === '(') {
+        k++; const e = expr(0);
+        if (!toks[k] || toks[k].t !== ')') throw { msg: 'Бракує закривної дужки', pos: toks[k] ? toks[k].pos : str.length };
+        k++; return e;
+      }
+      if (t.t === 'var') { k++; return { t: 'var', n: t.n }; }
+      if (t.t === 'const') { k++; return { t: 'const', v: t.v }; }
+      throw { msg: `Неочікуваний символ «${at(t)}»`, pos: t.pos };
+    }
+    function expr(minP) {
+      let lhs = primary();
+      for (; ;) {
+        const t = toks[k]; if (!t || !OPS[t.t]) break;
+        const o = OPS[t.t]; if (o.p < minP) break; k++;
+        const rhs = expr(o.right ? o.p : o.p + 1);
+        lhs = { t: 'bin', op: t.t, a: lhs, b: rhs };
+      }
+      return lhs;
+    }
+    const e = expr(0);
+    if (k < toks.length) throw { msg: toks[k].t === ')' ? 'Зайва закривна дужка' : `Зайвий символ «${at(toks[k])}»`, pos: toks[k].pos };
+    return e;
+  }
+  const natCmp = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+  function vars(a, set = new Set()) {
+    if (a.t === 'var') set.add(a.n); else if (a.t === 'not') vars(a.a, set); else if (a.t === 'bin') { vars(a.a, set); vars(a.b, set); }
+    return [...set].sort(natCmp);
+  }
+  function ev(a, env) {
+    switch (a.t) {
+      case 'var': return env[a.n] ? 1 : 0;
+      case 'const': return a.v;
+      case 'not': return 1 - ev(a.a, env);
+    }
+    const x = ev(a.a, env), y = ev(a.b, env);
+    switch (a.op) {
+      case 'and': return x & y; case 'or': return x | y; case 'xor': return x ^ y;
+      case 'imp': return (1 - x) | y; case 'iff': return x === y ? 1 : 0;
+      case 'nand': return 1 - (x & y); case 'nor': return 1 - (x | y);
+    }
+  }
+  function needParen(child, op, side) {
+    if (child.t !== 'bin') return false;
+    const o = OPS[op], c = OPS[child.op];
+    if (child.op !== op || child.op === 'imp') return true;
+    if (c.p < o.p) return true;
+    if (c.p === o.p) { if (child.op !== op) return true; if (o.right ? side === 'a' : side === 'b') return true; }
+    return false;
+  }
+  function show(a) {
+    if (a.t === 'var') return a.n;
+    if (a.t === 'const') return String(a.v);
+    if (a.t === 'not') { const s = show(a.a); return '¬' + (a.a.t === 'bin' ? '(' + s + ')' : s); }
+    const L = show(a.a), R = show(a.b);
+    return (needParen(a.a, a.op, 'a') ? '(' + L + ')' : L) + ' ' + OPS[a.op].s + ' ' + (needParen(a.b, a.op, 'b') ? '(' + R + ')' : R);
+  }
+  function texVar(n) { const m = n.match(/^([A-Za-z]+)(\d+)$/); return m ? `${m[1]}_{${m[2]}}` : n; }
+  function toTeX(a) {
+    if (a.t === 'var') return texVar(a.n);
+    if (a.t === 'const') return String(a.v);
+    if (a.t === 'not') { const s = toTeX(a.a); return '\\lnot ' + (a.a.t === 'bin' ? '(' + s + ')' : s); }
+    const L = toTeX(a.a), R = toTeX(a.b);
+    return (needParen(a.a, a.op, 'a') ? '(' + L + ')' : L) + ' ' + OPS[a.op].tex + ' ' + (needParen(a.b, a.op, 'b') ? '(' + R + ')' : R);
+  }
+  function subformulas(a) {
+    const seen = new Map();
+    (function go(x) { if (x.t === 'not') go(x.a); if (x.t === 'bin') { go(x.a); go(x.b); } if (x.t === 'not' || x.t === 'bin') { const s = show(x); if (!seen.has(s)) seen.set(s, x); } })(a);
+    return [...seen.values()];
+  }
+  function envOf(vs, row) { const e = {}; vs.forEach((v, i) => e[v] = (row >> (vs.length - 1 - i)) & 1); return e; }
+  function vector(a, vs = vars(a)) { const n = vs.length, out = []; for (let r = 0; r < (1 << n); r++) out.push(ev(a, envOf(vs, r))); return out; }
+  function lit(v, val, texmode) { return val ? (texmode ? texVar(v) : v) : (texmode ? '\\lnot ' + texVar(v) : '¬' + v); }
+  function sdnf(vec, vs, texmode = true) {
+    const terms = []; vec.forEach((f, r) => { if (f) { const e = envOf(vs, r); terms.push(vs.map(v => lit(v, e[v], texmode)).join(texmode ? ' \\land ' : ' ∧ ')); } });
+    if (!terms.length) return null;
+    if (!vs.length) return '1';
+    return terms.map(t => vs.length > 1 ? '(' + t + ')' : t).join(texmode ? ' \\lor ' : ' ∨ ');
+  }
+  function scnf(vec, vs, texmode = true) {
+    const terms = []; vec.forEach((f, r) => { if (!f) { const e = envOf(vs, r); terms.push(vs.map(v => lit(v, 1 - e[v], texmode)).join(texmode ? ' \\lor ' : ' ∨ ')); } });
+    if (!terms.length) return null;
+    if (!vs.length) return '0';
+    return terms.map(t => vs.length > 1 ? '(' + t + ')' : t).join(texmode ? ' \\land ' : ' ∧ ');
+  }
+  function anf(vec) { const a = vec.slice(), N = a.length; for (let s = 1; s < N; s <<= 1) for (let i = 0; i < N; i++) if (i & s) a[i] ^= a[i ^ s]; return a; }
+  function popc(x) { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; }
+  function zhegalkin(vec, vs, texmode = true) {
+    const a = anf(vec), n = vs.length, monos = [];
+    a.forEach((c, m) => { if (c) monos.push(m); });
+    if (!monos.length) return '0';
+    monos.sort((x, y) => popc(x) - popc(y) || y - x);
+    return monos.map(m => { if (!m) return '1'; let s = ''; vs.forEach((v, i) => { if (m >> (n - 1 - i) & 1) s += texmode ? texVar(v) : v; }); return s; }).join(' + ');
+  }
+  function degree(vec) { const a = anf(vec); let d = 0; a.forEach((c, m) => { if (c) d = Math.max(d, popc(m)); }); return d; }
+  function post(vec) {
+    const N = vec.length, mask = N - 1, n = Math.round(Math.log2(N));
+    let S = true, M = true;
+    for (let i = 0; i < N; i++) { if (vec[i] === vec[mask ^ i]) S = false; for (let b = 0; b < n; b++) if (!(i >> b & 1) && vec[i] > vec[i | (1 << b)]) M = false; }
+    if (N === 1) S = false;
+    return { T0: vec[0] === 0, T1: vec[mask] === 1, S, M, L: degree(vec) <= 1 };
+  }
+  function classify(vec) { const s = vec.reduce((x, y) => x + y, 0); return s === vec.length ? 'taut' : s === 0 ? 'contr' : 'sat'; }
+  /* мінімальна ДНФ (для ≤ 6 змінних): прості імпліканти + точне покриття */
+  function minDNF(vec, vs, texmode = true) {
+    const n = vs.length, N = 1 << n;
+    if (vec.every(x => !x)) return '0';
+    if (vec.every(x => x)) return '1';
+    if (n > 6) return null;
+    // куб: масив значень 0,1,2(*) для кожної змінної
+    const cubes = []; const total = Math.pow(3, n);
+    const cubeMinterms = c => { let ms = [0]; c.forEach((d, i) => { const bit = 1 << (n - 1 - i); if (d === 1) ms = ms.map(m => m | bit); else if (d === 2) ms = ms.concat(ms.map(m => m | bit)); }); return ms; };
+    for (let t = 0; t < total; t++) { const c = []; let x = t; for (let i = 0; i < n; i++) { c.push(x % 3); x = Math.floor(x / 3); } const ms = cubeMinterms(c); if (ms.every(m => vec[m])) cubes.push({ c, ms }); }
+    const prime = cubes.filter(A => !cubes.some(B => B !== A && B.ms.length > A.ms.length && A.c.every((d, i) => B.c[i] === 2 || B.c[i] === d)));
+    const ones = []; for (let m = 0; m < N; m++) if (vec[m]) ones.push(m);
+    const cost = p => p.c.filter(d => d !== 2).length;
+    let best = null, bestCost = Infinity;
+    (function search(idx, chosen, covered, cst) {
+      if (cst >= bestCost && best) return;
+      const unc = ones.find(m => !covered.has(m));
+      if (unc === undefined) { if (!best || chosen.length < best.length || (chosen.length === best.length && cst < bestCost)) { best = chosen.slice(); bestCost = cst; } return; }
+      if (best && chosen.length >= best.length && cst >= bestCost) return;
+      prime.filter(p => p.ms.includes(unc)).forEach(p => { const nc = new Set(covered); p.ms.forEach(m => nc.add(m)); chosen.push(p); search(idx, chosen, nc, cst + cost(p)); chosen.pop(); });
+    })(0, [], new Set(), 0);
+    best.sort((A, B) => { const f = P => { const i = P.c.findIndex(d => d !== 2); return i * 3 + (P.c[i] === 1 ? 0 : 1); }; return f(A) - f(B); });
+    return best.map(p => { const ls = []; p.c.forEach((d, i) => { if (d !== 2) ls.push(lit(vs[i], d, texmode)); }); const t = ls.join(texmode ? ' \\land ' : ' ∧ '); return ls.length > 1 && best.length > 1 ? '(' + t + ')' : t; }).join(texmode ? ' \\lor ' : ' ∨ ');
+  }
+  function equal(a, b) { const vs = [...new Set([...vars(a), ...vars(b)])].sort(natCmp); const out = []; for (let r = 0; r < (1 << vs.length); r++) { const e = envOf(vs, r); out.push({ r, e, x: ev(a, e), y: ev(b, e) }); } return { vs, rows: out, eq: out.every(o => o.x === o.y) }; }
+  return { OPS, parse, vars, ev, show, toTeX, texVar, subformulas, envOf, vector, sdnf, scnf, anf, zhegalkin, degree, post, classify, minDNF, equal, natCmp };
+})();
+
+/* ===== Дерево розбору (SVG) ===== */
+function drawParseTree(ast, env, opt = {}) {
+  let leafX = 0; const nodes = [], edges = [];
+  function lay(a, d) {
+    const node = { a, d, kids: [] };
+    if (a.t === 'not') node.kids = [lay(a.a, d + 1)];
+    else if (a.t === 'bin') node.kids = [lay(a.a, d + 1), lay(a.b, d + 1)];
+    if (!node.kids.length) { node.x = leafX++; }
+    else node.x = node.kids.reduce((s, k) => s + k.x, 0) / node.kids.length;
+    node.h = node.kids.length ? Math.max(...node.kids.map(k => k.h)) + 1 : 0;
+    nodes.push(node); node.kids.forEach(k => edges.push([node, k]));
+    return node;
+  }
+  const root = lay(ast, 0);
+  const depth = Math.max(...nodes.map(n => n.d)) + 1, W = Math.max(leafX, 1);
+  const dx = 70, dy = 74, pad = 40, w = Math.max(W * dx + pad * 2 - dx, 260), h = depth * dy + pad * 2 - dy + 10;
+  const off = (w - ((W - 1) * dx)) / 2;
+  const X = n => off + n.x * dx, Y = n => pad + n.d * dy;
+  const lab = a => a.t === 'var' ? a.n : a.t === 'const' ? a.v : a.t === 'not' ? '¬' : Logic.OPS[a.op].s;
+  let s = `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="max-height:${Math.min(h, 520)}px">`;
+  s += `<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  edges.forEach(([p, c]) => {
+    const v = env ? Logic.ev(c.a, env) : null;
+    s += `<line x1="${X(p)}" y1="${Y(p)}" x2="${X(c)}" y2="${Y(c)}" stroke="${v === null ? '#b9b2a3' : v ? '#2f8f6b' : '#d9a79d'}" stroke-width="${v ? 3 : 2}" style="transition:stroke .4s ${c.h * .25}s" />`;
+  });
+  nodes.forEach(n => {
+    const leaf = !n.kids.length, v = env ? Logic.ev(n.a, env) : null;
+    const fill = v === null ? (leaf ? '#fff' : '#345a53') : v ? '#2f8f6b' : '#c0533f';
+    const tc = v === null && leaf ? '#24403b' : '#fff';
+    const r = leaf ? 17 : 20;
+    s += `<g class="tn" style="animation:popIn .5s ${n.h * .22}s both">`;
+    s += `<circle cx="${X(n)}" cy="${Y(n)}" r="${r}" fill="${fill}" stroke="${leaf ? '#345a53' : '#ca9d48'}" stroke-width="2.5" ${n === root && env ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<text x="${X(n)}" y="${Y(n) + 6}" text-anchor="middle" font-size="${leaf ? 15 : 18}" font-weight="700" fill="${tc}" font-family="Manrope,system-ui">${esc(lab(n.a))}</text>`;
+    if (v !== null) s += `<g><circle cx="${X(n) + r * .8}" cy="${Y(n) - r * .8}" r="9" fill="#ca9d48"/><text x="${X(n) + r * .8}" y="${Y(n) - r * .8 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#1a2f2b">${v}</text></g>`;
+    s += `</g>`;
+  });
+  return s + '</svg>';
+}
+
+/* ===================== Логічний наслідок і числення висловлень ===================== */
+const KEYS = [['¬'], ['∧'], ['∨'], ['→'], ['↔'], ['('], [')'], ['p'], ['q'], ['r'], ['s']];
+const errMsg = e => e && e.msg ? `${e.msg}${e.pos !== undefined ? ` (позиція ${e.pos + 1})` : ''}` : 'Помилка розбору';
+const R = String.raw;
+
+/* ---------- КНФ і резолюції ---------- */
+const N_ = x => ({ t: 'not', a: x }), B_ = (op, a, b) => ({ t: 'bin', op, a, b });
+function nnf(a, neg) {
+  switch (a.t) {
+    case 'var': return neg ? N_(a) : a;
+    case 'const': return { t: 'const', v: neg ? 1 - a.v : a.v };
+    case 'not': return nnf(a.a, !neg);
+  }
+  const A = a.a, B = a.b;
+  switch (a.op) {
+    case 'and': return neg ? B_('or', nnf(A, 1), nnf(B, 1)) : B_('and', nnf(A, 0), nnf(B, 0));
+    case 'or': return neg ? B_('and', nnf(A, 1), nnf(B, 1)) : B_('or', nnf(A, 0), nnf(B, 0));
+    case 'imp': return nnf(B_('or', N_(A), B), neg);
+    case 'nand': return nnf(B_('and', A, B), !neg);
+    case 'nor': return nnf(B_('or', A, B), !neg);
+    case 'iff': return nnf(B_('and', B_('imp', A, B), B_('imp', B, A)), neg);
+    case 'xor': return nnf(B_('iff', A, B), !neg);
+  }
+}
+function cnfOf(n) {
+  if (n.t === 'const') return n.v ? [] : [[]];
+  if (n.t === 'var') return [[n.n]];
+  if (n.t === 'not') return [['¬' + n.a.n]];
+  if (n.op === 'and') return cnfOf(n.a).concat(cnfOf(n.b));
+  const X = cnfOf(n.a), Y = cnfOf(n.b), out = [];
+  X.forEach(x => Y.forEach(y => out.push(x.concat(y))));
+  if (out.length > 300) throw { msg: 'КНФ виходить завеликою — спростіть формули' };
+  return out;
+}
+const comp = l => l[0] === '¬' ? l.slice(1) : '¬' + l;
+const litVar = l => l[0] === '¬' ? l.slice(1) : l;
+const litCmp = (a, b) => Logic.natCmp(litVar(a), litVar(b)) || (a[0] === '¬') - (b[0] === '¬');
+function normClause(c) { const s = [...new Set(c)].sort(litCmp); return s.some(l => s.includes(comp(l))) ? null : s; }
+function toClauses(formulas) {
+  const out = [], seen = new Set();
+  formulas.forEach(f => cnfOf(nnf(f, false)).forEach(c => { const n = normClause(c); if (n) { const k = n.join(','); if (!seen.has(k)) { seen.add(k); out.push({ lits: n, src: f.src }); } } }));
+  return out;
+}
+function resolution(init) {
+  const C = [], keys = new Map();
+  init.forEach(c => { const k = c.lits.join(','); if (!keys.has(k)) { keys.set(k, C.length); C.push({ lits: c.lits, par: null, src: c.src }); } });
+  const emptyIdx = C.findIndex(c => !c.lits.length);
+  if (emptyIdx >= 0) return { C, empty: emptyIdx };
+  const processed = [], done = new Set();
+  while (C.length < 2500) {
+    let u = -1;
+    C.forEach((c, i) => { if (!done.has(i) && (u < 0 || c.lits.length < C[u].lits.length)) u = i; });
+    if (u < 0) return { C, empty: -1 };
+    done.add(u);
+    for (const p of processed) {
+      for (const l of C[u].lits) {
+        if (!C[p].lits.includes(comp(l))) continue;
+        const r = normClause(C[u].lits.filter(x => x !== l).concat(C[p].lits.filter(x => x !== comp(l))));
+        if (!r) continue;
+        const k = r.join(',');
+        if (keys.has(k)) continue;
+        if (C.some(c => c.lits.every(x => r.includes(x)))) continue;
+        keys.set(k, C.length);
+        const [a, b] = p < u ? [p, u] : [u, p];
+        C.push({ lits: r, par: [a, b], on: litVar(l) });
+        if (!r.length) return { C, empty: C.length - 1 };
+      }
+    }
+    processed.push(u);
+  }
+  return { C, empty: -2 };
+}
+function extractProof(res, nOrig) {
+  const need = new Set();
+  (function go(i) { if (need.has(i)) return; need.add(i); const c = res.C[i]; if (c.par) { go(c.par[0]); go(c.par[1]); } })(res.empty);
+  const num = new Map(); let k = 0;
+  for (let i = 0; i < nOrig; i++) num.set(i, ++k);
+  const derived = [...need].filter(i => i >= nOrig).sort((a, b) => a - b);
+  derived.forEach(i => num.set(i, ++k));
+  return { num, derived, need };
+}
+const clauseTeX = lits => lits.length ? '\\{' + lits.map(l => l[0] === '¬' ? '\\lnot ' + Logic.texVar(l.slice(1)) : Logic.texVar(l)).join(',\\,') + '\\}' : '\\Box';
+const clauseTxt = lits => lits.length ? '{' + lits.join(', ') + '}' : '□';
+
+function parseList(text) {
+  return text.split('\n').map(s => s.trim()).filter(Boolean).map((s, i) => { try { const a = Logic.parse(s); a.src = s; return a; } catch (e) { throw { msg: `Рядок ${i + 1}: ${errMsg(e)}` }; } });
+}
+/* повний аналіз: засновки + висновок */
+function analyse(premText, concText) {
+  const prem = parseList(premText);
+  let conc = null;
+  if (concText.trim()) { conc = Logic.parse(concText); }
+  const neg = conc ? N_(conc) : null;
+  if (neg) neg.src = '¬(' + concText.trim() + ')';
+  const formulas = prem.concat(neg ? [neg] : []);
+  if (!formulas.length) throw { msg: 'Введіть хоча б один засновок' };
+  const vs = [...new Set(formulas.flatMap(f => Logic.vars(f)))].sort(Logic.natCmp);
+  if (vs.length > 10) throw { msg: 'Не більше 10 змінних' };
+  const clauses = toClauses(formulas);
+  const res = resolution(clauses);
+  return { prem, conc, vs, clauses, res };
+}
+
+/* ---------- Теорія: мінідіаграми ---------- */
+function initTheory() {
+  $('#resMini').innerHTML = `<svg viewBox="0 0 420 220" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ca9d48"/></marker></defs>
+  <rect x="20" y="22" width="150" height="50" rx="25" fill="#e7efed" stroke="#345a53" stroke-width="2"/><text x="95" y="53" text-anchor="middle" font-size="17" font-weight="700" fill="#24403b">{ ¬p , q }</text>
+  <rect x="250" y="22" width="150" height="50" rx="25" fill="#e7efed" stroke="#345a53" stroke-width="2"/><text x="325" y="53" text-anchor="middle" font-size="17" font-weight="700" fill="#24403b">{ p , r }</text>
+  <path d="M95,74 C110,120 180,130 200,150" stroke="#ca9d48" stroke-width="2.5" fill="none" marker-end="url(#ar)"/><path d="M325,74 C310,120 240,130 220,150" stroke="#ca9d48" stroke-width="2.5" fill="none" marker-end="url(#ar)"/>
+  <text x="210" y="118" text-anchor="middle" font-size="14" font-weight="800" fill="#c0533f">p ✕ ¬p</text>
+  <rect x="135" y="155" width="150" height="50" rx="25" fill="#f7edd9" stroke="#ca9d48" stroke-width="2.5"/><text x="210" y="186" text-anchor="middle" font-size="17" font-weight="800" fill="#a77d2e">{ q , r }</text></svg>`;
+  $('#sndCmp').innerHTML = `<svg viewBox="0 0 420 150" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="a2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#345a53"/></marker></defs>
+  <rect x="16" y="40" width="130" height="70" rx="16" fill="#345a53"/><text x="81" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">Γ ⊢ φ</text><text x="81" y="96" text-anchor="middle" font-size="12" fill="#e5d3a9">синтаксис: виводи</text>
+  <rect x="274" y="40" width="130" height="70" rx="16" fill="#ca9d48"/><text x="339" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="#1a2f2b">Γ ⊨ φ</text><text x="339" y="96" text-anchor="middle" font-size="12" fill="#3c3420">семантика: оцінки</text>
+  <path d="M150,58 Q210,20 270,58" stroke="#345a53" stroke-width="2.5" fill="none" marker-end="url(#a2)"/><text x="210" y="28" text-anchor="middle" font-size="13" font-weight="800" fill="#345a53">коректність</text>
+  <path d="M270,94 Q210,132 150,94" stroke="#345a53" stroke-width="2.5" fill="none" marker-end="url(#a2)"/><text x="210" y="140" text-anchor="middle" font-size="13" font-weight="800" fill="#345a53">повнота</text></svg>`;
+}
+
+/* ---------- Логічний наслідок ---------- */
+function initCons() {
+  const P = $('#cPrem'), C = $('#cConc'); let last = C;
+  [P, C].forEach(x => x.addEventListener('focus', () => last = x));
+  $('#cKeys').innerHTML = KEYS.map(k => `<button type="button">${k[0]}</button>`).join('');
+  $$('#cKeys button').forEach((b, i) => b.onclick = () => insertAtCursor(last, KEYS[i][0]));
+  const presets = [['Приклад 2.8', 'p -> q\nq -> r\np | s\ns -> q', 'r'], ['Modus ponens', 'p -> q\np', 'q'], ['Modus tollens', 'p -> q\n!q', '!p'], ['Підтвердження наслідку ✗', 'p -> q\nq', 'p'], ['Розбір випадків', 'p -> r\nq -> r\np | q', 'r'], ['Суперечливі засновки', 'p\n!p', 'q'], ['Силогізм', 'p -> q\nq -> r', 'p -> r']];
+  $('#cPresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#cPresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i]; P.value = p[1]; C.value = p[2]; upd(); });
+  function upd() {
+    let prem, conc;
+    try { prem = parseList(P.value); conc = Logic.parse(C.value); $('#cErr').textContent = ''; }
+    catch (e) { $('#cErr').textContent = errMsg(e); return; }
+    const vs = [...new Set(prem.concat([conc]).flatMap(f => Logic.vars(f)))].sort(Logic.natCmp);
+    if (vs.length > 8) { $('#cErr').textContent = 'Не більше 8 змінних'; return; }
+    let h = '<table class="tt"><thead><tr>' + vs.map(v => `<th>${tex(Logic.texVar(v))}</th>`).join('') + prem.map((p, i) => `<th class="${i ? '' : 'sep'}">${tex(Logic.toTeX(p))}</th>`).join('') + `<th class="sep">${tex(Logic.toTeX(conc))}</th></tr></thead><tbody>`;
+    let good = 0, bad = 0, sat = 0;
+    for (let r = 0; r < (1 << vs.length); r++) {
+      const e = Logic.envOf(vs, r), pv = prem.map(p => Logic.ev(p, e)), cv = Logic.ev(conc, e), all = pv.every(x => x);
+      if (all) { sat++; cv ? good++ : bad++; }
+      h += `<tr class="${all ? (cv ? 'hl' : 'bad') : ''}">` + vs.map(v => `<td>${e[v]}</td>`).join('') + pv.map((x, i) => `<td class="v${x} ${i ? '' : 'sep'}">${x}</td>`).join('') + `<td class="sep v${cv}">${cv}${all ? (cv ? ' ✓' : ' ✗') : ''}</td></tr>`;
+    }
+    $('#cTable').innerHTML = h + '</tbody></table>';
+    const g = '\\{' + prem.map(p => Logic.toTeX(p)).join(',\\ ') + '\\}';
+    $('#cVerdict').innerHTML = `<div class="mathout">${tex(prem.map(p => Logic.toTeX(p)).join(',\\ ') + (bad ? '\\ \\not\\models\\ ' : '\\ \\models\\ ') + Logic.toTeX(conc), true)}</div><div style="margin-top:10px">` +
+      (sat === 0 ? `<span class="badge n">Засновки суперечливі</span> <span class="hint">Жодна оцінка не виконує всі засновки, тому наслідок виконується формально: із суперечності випливає що завгодно.</span>`
+        : bad ? `<span class="badge f">✗ Міркування неправильне</span> <span class="hint">Знайдено ${bad} оцінк${bad === 1 ? 'у' : 'и'}, де всі засновки істинні, а висновок хибний (червоні рядки) — це контрприклади.</span>`
+          : `<span class="badge t">✓ Міркування правильне</span> <span class="hint">На всіх ${sat} оцінках, що виконують засновки (золоті рядки), висновок істинний.</span>`) + '</div>';
+  }
+  [P, C].forEach(x => x.addEventListener('input', debounce(upd, 300)));
+  $('#cToRes').onclick = () => { $('#rPrem').value = P.value; $('#rConc').value = C.value; runRes(); show('res', true); };
+  upd();
+}
+
+/* ---------- Метод резолюцій ---------- */
+const RS = { data: null, step: 0, timer: null };
+function runRes() {
+  clearInterval(RS.timer);
+  try { RS.data = analyse($('#rPrem').value, $('#rConc').value); $('#rErr').textContent = ''; }
+  catch (e) { $('#rErr').textContent = errMsg(e); return; }
+  const d = RS.data, n = d.clauses.length;
+  d.proof = d.res.empty >= 0 ? extractProof(d.res, n) : null;
+  RS.step = d.proof ? d.proof.derived.length : 0;
+  $('#rClauses').innerHTML = d.clauses.map((c, i) => `<div class="cl ${d.proof && !d.proof.need.has(i) ? 'unused' : ''}"><span class="no">(${i + 1})</span>${tex(clauseTeX(c.lits))}<small>${esc(c.src || '')}</small></div>`).join('') || '<span class="hint">Клауз немає (усі формули — тавтології).</span>';
+  renderSteps();
+  drawResTree();
+  window.dispatchEvent(new Event('res-updated'));
+}
+function renderSteps() {
+  const d = RS.data; if (!d) return;
+  const n = d.clauses.length;
+  if (!d.proof) {
+    $('#rSteps').innerHTML = '';
+    if (d.res.empty === -2) { $('#rVerdict').innerHTML = '<span class="badge n">Перевищено ліміт кроків</span>'; return; }
+    // контрприклад
+    const vs = d.vs; let cex = null;
+    for (let r = 0; r < (1 << vs.length) && !cex; r++) { const e = Logic.envOf(vs, r); if (d.prem.every(p => Logic.ev(p, e)) && (!d.conc || !Logic.ev(d.conc, e))) cex = e; }
+    $('#rVerdict').innerHTML = `<span class="badge f">Порожню клаузу вивести неможливо</span><p>Множину клауз насичено (${d.res.C.length} клауз), а \\(\\Box\\) не з’явилася — отже, за теоремою про повноту множина виконувана. ${d.conc ? 'Висновок <b>не випливає</b> із засновків.' : 'Засновки несуперечливі.'} ${cex ? 'Оцінка-свідок: ' + d.vs.map(v => `${v}=${cex[v]}`).join(', ') + '.' : ''}</p>`;
+    renderMath($('#rVerdict')); return;
+  }
+  const { num, derived } = d.proof;
+  $('#rSteps').innerHTML = derived.map((i, k) => { const c = d.res.C[i]; return `<div class="step ${k < RS.step ? 'shown' : ''} ${k === RS.step - 1 ? 'cur' : ''}"><span class="no">(${num.get(i)})</span>${tex(clauseTeX(c.lits))}<span class="just">${tex(`=\\mathrm{Res}_{${Logic.texVar(c.on)}}(${num.get(c.par[0])},\\,${num.get(c.par[1])})`)}</span></div>`; }).join('');
+  const finished = RS.step >= derived.length;
+  $('#rVerdict').innerHTML = finished ? `<span class="badge t">✓ Виведено порожню клаузу</span><p>Множина клауз невиконувана. ${d.conc ? 'Отже, висновок <b>логічно випливає</b> із засновків: припущення про його хибність привело до суперечності.' : 'Засновки суперечливі.'}</p>` : `<span class="hint">Крок ${RS.step} з ${derived.length}</span>`;
+  $$('#rTree .rn').forEach(g => g.style.opacity = (+g.dataset.k <= RS.step) ? 1 : .15);
+}
+function drawResTree() {
+  const d = RS.data; if (!d || !d.proof) { $('#rTree').innerHTML = '<p class="hint" style="padding:16px">Дерево з’явиться, коли буде знайдено спростування.</p>'; return; }
+  const { num, derived } = d.proof, C = d.res.C;
+  const stepOf = new Map(); derived.forEach((i, k) => stepOf.set(i, k + 1));
+  let leaf = 0; const nodes = [], edges = [];
+  function lay(i, depth) {
+    const c = C[i], nd = { i, depth };
+    if (c.par && depth < 12) { const a = lay(c.par[0], depth + 1), b = lay(c.par[1], depth + 1); nd.x = (a.x + b.x) / 2; edges.push([nd, a], [nd, b]); nd.on = c.on; }
+    else nd.x = leaf++;
+    nodes.push(nd); return nd;
+  }
+  const root = lay(d.res.empty, 0);
+  const maxD = Math.max(...nodes.map(n => n.depth));
+  const dx = 104, dy = 78, W = Math.max(leaf * dx, 300), H = (maxD + 1) * dy + 30;
+  const X = n => 52 + n.x * dx + (W - leaf * dx) / 2, Y = n => H - 40 - n.depth * dy;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="max-height:560px">`;
+  edges.forEach(([p, c]) => { s += `<g class="rn" data-k="${stepOf.get(p.i) || 0}"><line x1="${X(c)}" y1="${Y(c) + 15}" x2="${X(p)}" y2="${Y(p) - 15}" stroke="#ca9d48" stroke-width="2"/></g>`; });
+  nodes.forEach(n => {
+    const c = C[n.i], txt = clauseTxt(c.lits), w = Math.max(44, txt.length * 8.2 + 16), isRoot = n === root;
+    s += `<g class="rn" data-k="${stepOf.get(n.i) || 0}" style="transition:opacity .4s"><rect x="${X(n) - w / 2}" y="${Y(n) - 15}" width="${w}" height="30" rx="15" fill="${isRoot ? '#c0533f' : c.par ? '#f7edd9' : '#e7efed'}" stroke="${isRoot ? '#8f3526' : c.par ? '#ca9d48' : '#345a53'}" stroke-width="1.8"/><text x="${X(n)}" y="${Y(n) + 5}" text-anchor="middle" font-size="${isRoot ? 18 : 13}" font-weight="700" fill="${isRoot ? '#fff' : '#24403b'}">${esc(txt)}</text>` +
+      (n.on ? `<text x="${X(n) + w / 2 + 4}" y="${Y(n) - 18}" font-size="11" font-weight="800" fill="#a77d2e">${esc(n.on)}</text>` : '') + `</g>`;
+  });
+  $('#rTree').innerHTML = s + '</svg>';
+  renderSteps();
+}
+function initRes() {
+  const presets = [['Приклад 2.8', 'p -> q\nq -> r\np | s\ns -> q', 'r'], ['Modus ponens', 'p -> q\np', 'q'], ['Силогізм', 'p -> q\nq -> r', 'p -> r'], ['Пастка ✗', 'p | q\n!p | !q', ''], ['Неправильне міркування', 'p -> q\nq', 'p'], ['Розслідування', 'a | b | v\na -> b\nv -> a\n!(a & b)', 'b']];
+  $('#rPresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#rPresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i]; $('#rPrem').value = p[1]; $('#rConc').value = p[2]; runRes(); });
+  ['#rPrem', '#rConc'].forEach(id => $(id).addEventListener('input', debounce(runRes, 400)));
+  const total = () => RS.data && RS.data.proof ? RS.data.proof.derived.length : 0;
+  $('#rNext').onclick = () => { clearInterval(RS.timer); RS.step = Math.min(total(), RS.step + 1); renderSteps(); };
+  $('#rPrev').onclick = () => { clearInterval(RS.timer); RS.step = Math.max(0, RS.step - 1); renderSteps(); };
+  $('#rAll').onclick = () => { clearInterval(RS.timer); RS.step = total(); renderSteps(); };
+  $('#rPlay').onclick = () => { clearInterval(RS.timer); RS.step = 0; renderSteps(); RS.timer = setInterval(() => { RS.step++; renderSteps(); if (RS.step >= total()) clearInterval(RS.timer); }, 900); };
+  runRes();
+}
+
+/* ---------- Числення L ---------- */
+const META = new Set(['PHI', 'PSI', 'CHI']);
+const AX = [['A1', 'PHI -> (PSI -> PHI)'], ['A2', '(PHI -> (PSI -> CHI)) -> ((PHI -> PSI) -> (PHI -> CHI))'], ['A3', '(!PSI -> !PHI) -> ((!PSI -> PHI) -> PSI)']].map(([n, s]) => ({ n, ast: Logic.parse(s) }));
+function match(s, f, sub) {
+  if (s.t === 'var' && META.has(s.n)) { const k = Logic.show(f); if (sub[s.n] !== undefined) return Logic.show(sub[s.n]) === k; sub[s.n] = f; return true; }
+  if (s.t !== f.t) return false;
+  if (s.t === 'var') return s.n === f.n;
+  if (s.t === 'const') return s.v === f.v;
+  if (s.t === 'not') return match(s.a, f.a, sub);
+  return s.op === f.op && match(s.a, f.a, sub) && match(s.b, f.b, sub);
+}
+function axiomOf(f) { for (const A of AX) { const sub = {}; if (match(A.ast, f, sub)) { const o = {}; ['PHI', 'PSI', 'CHI'].forEach(k => { if (sub[k]) o[k] = sub[k]; }); return { n: A.n, sub: o }; } } return null; }
+const metaTeX = { PHI: '\\varphi', PSI: '\\psi', CHI: '\\chi' };
+function initCalc() {
+  function ax() {
+    try {
+      const f = Logic.parse($('#axIn').value); $('#axErr').textContent = '';
+      const r = axiomOf(f);
+      $('#axOut').innerHTML = `<div class="mathout">${tex(Logic.toTeX(f), true)}</div><div style="margin-top:10px">` + (r ? `<span class="badge t">✓ Екземпляр схеми (${r.n})</span> <span>з підстановкою ${Object.entries(r.sub).map(([k, v]) => tex(metaTeX[k] + ':=' + Logic.toTeX(v))).join(', ')}</span>` : `<span class="badge f">✗ Не є аксіомою числення L</span> <span class="hint">Формула не збігається за будовою з жодною зі схем (A1)–(A3). Нагадаємо: схеми записано лише через \\(\\lnot\\) і \\(\\to\\).</span>`) + '</div>';
+      renderMath($('#axOut'));
+    } catch (e) { $('#axErr').textContent = errMsg(e); }
+  }
+  $('#axIn').addEventListener('input', debounce(ax, 300)); ax();
+
+  function check() {
+    let hyps, lines;
+    const out = $('#pfOut');
+    try { hyps = parseList($('#pfHyp').value); } catch (e) { out.innerHTML = `<div class="err">Гіпотези: ${errMsg(e)}</div>`; return; }
+    const raw = $('#pfLines').value.split('\n').map(s => s.trim()).filter(Boolean);
+    if (!raw.length) { out.innerHTML = '<p class="hint">Запишіть вивід ліворуч.</p>'; return; }
+    const rows = []; let ok = true;
+    raw.forEach((s, k) => {
+      let f; try { f = Logic.parse(s); } catch (e) { rows.push({ s, err: errMsg(e) }); ok = false; return; }
+      const key = Logic.show(f); let just = null;
+      if (hyps.some(h => Logic.show(h) === key)) just = 'гіпотеза';
+      if (!just) { const a = axiomOf(f); if (a) just = `${a.n}: ` + Object.entries(a.sub).map(([m, v]) => `${metaTeX[m]}:=${Logic.toTeX(v)}`).join(',\\ '); if (a) just = tex(`(${a.n})`) + ' <span class="hint">' + tex(Object.entries(a.sub).map(([m, v]) => `${metaTeX[m]}:=${Logic.toTeX(v)}`).join(',\\ ')) + '</span>'; }
+      if (!just) {
+        for (let j = 0; j < k && !just; j++) { const g = rows[j].f; if (!g || g.t !== 'bin' || g.op !== 'imp' || Logic.show(g.b) !== key) continue; const ak = Logic.show(g.a); for (let i = 0; i < k; i++) if (rows[i].f && Logic.show(rows[i].f) === ak) { just = `MP (${i + 1}, ${j + 1})`; break; } }
+      }
+      if (!just) ok = false;
+      rows.push({ s, f, just });
+    });
+    const last = rows[rows.length - 1];
+    out.innerHTML = `<div class="tbl-wrap"><table class="tt pf"><tr><th>№</th><th>Формула</th><th>Обґрунтування</th></tr>${rows.map((r, k) => `<tr class="${r.just ? '' : 'bad'}"><td>${k + 1}</td><td>${r.f ? tex(Logic.toTeX(r.f)) : esc(r.s)}</td><td>${r.err ? `<span class="err">${esc(r.err)}</span>` : r.just ? r.just : '<b style="color:var(--false)">✗ не обґрунтовано</b>'}</td></tr>`).join('')}</table></div>` +
+      `<div style="margin-top:12px">${ok && last.f ? `<span class="badge t">✓ Вивід коректний</span><div class="mathout" style="margin-top:8px">${tex((hyps.length ? hyps.map(h => Logic.toTeX(h)).join(',\\ ') : '') + '\\ \\vdash\\ ' + Logic.toTeX(last.f), true)}</div>` : `<span class="badge f">✗ У виводі є необґрунтовані рядки</span> <span class="hint">Кожен рядок має бути аксіомою, гіпотезою або отриманим за MP з двох попередніх.</span>`}</div>`;
+  }
+  const presets = [
+    ['⊢ p → p', '', '(p -> ((p -> p) -> p)) -> ((p -> (p -> p)) -> (p -> p))\np -> ((p -> p) -> p)\n(p -> (p -> p)) -> (p -> p)\np -> (p -> p)\np -> p'],
+    ['Силогізм', 'p -> q\nq -> r', 'q -> r\n(q -> r) -> (p -> (q -> r))\np -> (q -> r)\n(p -> (q -> r)) -> ((p -> q) -> (p -> r))\n(p -> q) -> (p -> r)\np -> q\np -> r'],
+    ['p ⊢ q → p', 'p', 'p\np -> (q -> p)\nq -> p'],
+    ['Помилковий вивід ✗', 'p -> q\nq', 'p -> q\nq\np']];
+  $('#pfPresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#pfPresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i]; $('#pfHyp').value = p[1]; $('#pfLines').value = p[2]; check(); });
+  $('#idGen').onclick = () => {
+    try {
+      const f = Logic.parse($('#idIn').value), I = (a, b) => B_('imp', a, b), ff = I(f, f);
+      const L = [I(I(f, I(ff, f)), I(I(f, ff), ff)), I(f, I(ff, f)), I(I(f, ff), ff), I(f, ff), ff];
+      $('#pfHyp').value = ''; $('#pfLines').value = L.map(x => Logic.show(x)).join('\n'); check();
+    } catch (e) { alertBox(errMsg(e)); }
+  };
+  function alertBox(m) { $('#pfOut').innerHTML = `<div class="err">${esc(m)}</div>`; }
+  ['#pfHyp', '#pfLines'].forEach(id => $(id).addEventListener('input', debounce(check, 350)));
+  $('#pfHyp').value = presets[1][1]; $('#pfLines').value = presets[1][2]; check();
+}
+
+/* ---------- Прикладні задачі ---------- */
+function dpll(nv, clauses) {
+  let steps = 0; const val = new Array(nv + 1).fill(0);
+  function rec(cl) {
+    steps++; if (steps > 200000) return null;
+    // поширення одиничних клауз
+    let changed = true; const trail = [];
+    while (changed) {
+      changed = false;
+      for (const c of cl) {
+        let unassigned = 0, lastL = 0, sat = false;
+        for (const l of c) { const v = val[Math.abs(l)]; if (v === 0) { unassigned++; lastL = l; } else if ((v > 0) === (l > 0)) { sat = true; break; } }
+        if (sat) continue;
+        if (unassigned === 0) { trail.forEach(x => val[x] = 0); return false; }
+        if (unassigned === 1) { val[Math.abs(lastL)] = lastL > 0 ? 1 : -1; trail.push(Math.abs(lastL)); changed = true; }
+      }
+    }
+    let pick = 0; for (let i = 1; i <= nv; i++) if (!val[i]) { pick = i; break; }
+    if (!pick) return true;
+    for (const s of [1, -1]) { val[pick] = s; if (rec(cl)) return true; val[pick] = 0; }
+    trail.forEach(x => val[x] = 0); return false;
+  }
+  const r = rec(clauses);
+  return { sat: r, val, steps };
+}
+function initApps() {
+  const courses = ['Алгебра', 'Аналіз', 'Геометрія', 'Дискретна', 'Програм.', 'Фізика', 'Англійська'];
+  const graphs = {
+    'Сесія (7 іспитів)': { names: courses, E: [[0, 1], [0, 2], [1, 2], [1, 3], [3, 4], [4, 5], [2, 5], [0, 6], [3, 6], [5, 6], [2, 4]] },
+    'Цикл C₅': { names: ['A', 'B', 'C', 'D', 'E'], E: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]] },
+    'Повний K₄': { names: ['A', 'B', 'C', 'D'], E: [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] },
+    'Двочастковий': { names: ['A', 'B', 'C', 'X', 'Y', 'Z'], E: [[0, 3], [0, 4], [1, 4], [1, 5], [2, 3], [2, 5]] },
+  };
+  let G = JSON.parse(JSON.stringify(graphs['Сесія (7 іспитів)'])), k = 3, sel = -1;
+  const COL = ['#ca9d48', '#3f8f77', '#5b7ea6', '#b86b5a'];
+  $('#gK').innerHTML = [2, 3, 4].map(x => `<span class="chip ${x === k ? 'on' : ''}" data-k="${x}">${x}</span>`).join('');
+  $$('#gK .chip').forEach(c => c.onclick = () => { k = +c.dataset.k; $$('#gK .chip').forEach(x => x.classList.toggle('on', x === c)); solve(); });
+  $('#gPresets').innerHTML = Object.keys(graphs).map(n => `<span class="chip" data-g="${n}">${n}</span>`).join('');
+  $$('#gPresets .chip').forEach(c => c.onclick = () => { G = JSON.parse(JSON.stringify(graphs[c.dataset.g])); sel = -1; solve(); });
+  function solve() {
+    const n = G.names.length, id = (v, c) => v * k + c + 1, cl = [];
+    for (let v = 0; v < n; v++) { cl.push(Array.from({ length: k }, (_, c) => id(v, c))); for (let c = 0; c < k; c++) for (let d = c + 1; d < k; d++) cl.push([-id(v, c), -id(v, d)]); }
+    G.E.forEach(([a, b]) => { for (let c = 0; c < k; c++) cl.push([-id(a, c), -id(b, c)]); });
+    const r = dpll(n * k, cl);
+    $('#gVars').textContent = n * k; $('#gCl').textContent = cl.length; $('#gSteps').textContent = r.steps;
+    $('#gRes').innerHTML = r.sat ? '<span style="color:var(--true)">виконувана</span>' : '<span style="color:var(--false)">невиконувана</span>';
+    const color = Array.from({ length: n }, (_, v) => r.sat ? [...Array(k).keys()].find(c => r.val[id(v, c)] > 0) : -1);
+    // малюнок
+    const W = 420, H = 380, cx = W / 2, cy = H / 2, Rr = 136;
+    const P = G.names.map((_, i) => [cx + Rr * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / n), cy + Rr * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / n)]);
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    G.E.forEach(([a, b]) => s += `<line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="#8fa39e" stroke-width="2.5"/>`);
+    P.forEach((p, i) => s += `<g class="gv" data-v="${i}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="38" fill="${color[i] >= 0 ? COL[color[i]] : '#ddd6c8'}" stroke="${sel === i ? '#c0533f' : '#fff'}" stroke-width="${sel === i ? 5 : 3}"/><text x="${p[0]}" y="${p[1] + 4}" text-anchor="middle" font-size="${G.names[i].length > 3 ? 10 : 16}" font-weight="800" fill="#1a2f2b">${esc(G.names[i])}</text></g>`);
+    $('#gBox').innerHTML = s + '</svg>';
+    $$('#gBox .gv').forEach(g => g.onclick = () => {
+      const v = +g.dataset.v;
+      if (sel < 0) sel = v; else if (sel === v) sel = -1; else { const i = G.E.findIndex(([a, b]) => (a === sel && b === v) || (a === v && b === sel)); i >= 0 ? G.E.splice(i, 1) : G.E.push([sel, v]); sel = -1; }
+      solve();
+    });
+    $('#gSched').innerHTML = r.sat ? `<h4 style="margin-top:0">Розклад</h4>` + [...Array(k).keys()].map(c => `<div class="day"><span class="dot" style="background:${COL[c]}"></span><b>День ${c + 1}:</b> ${G.names.filter((_, v) => color[v] === c).join(', ') || '—'}</div>`).join('')
+      : `<div class="warn"><b>Розкладу на ${k} дн. не існує</b>DPLL перебрав усі варіанти: формула невиконувана, тобто граф не можна правильно розфарбувати в ${k} кольори. Додайте день або приберіть ребро.</div>`;
+    const sample = cl.slice(0, 3).concat(cl.slice(-2));
+    const nm = x => { const v = Math.floor((Math.abs(x) - 1) / k), c = (Math.abs(x) - 1) % k; return (x < 0 ? '¬' : '') + `p[${G.names[v]},${c + 1}]`; };
+    $('#gSample').innerHTML = sample.map(c => '(' + c.map(nm).join(' ∨ ') + ')').join('<br>') + '<br>…';
+  }
+  solve();
+  // розслідування
+  const prem = 'a | b | v\na -> b\nv -> a\n!(a & b)';
+  const names = { a: 'Аня', b: 'Богдан', v: 'Віра' };
+  $$('[data-sus]').forEach(b => b.onclick = () => {
+    const x = b.dataset.sus, d = analyse(prem, x), dn = analyse(prem, '!' + x);
+    const yes = d.res.empty >= 0, no = dn.res.empty >= 0;
+    $('#detOut').innerHTML = `<div class="${yes ? 'thm' : 'note'}"><b>${yes ? 'Так!' : 'Ні'}</b>${yes ? `З умов випливає, що ${names[x]} ${x === 'b' ? 'винен' : 'винна'}: метод резолюцій вивів порожню клаузу за ${d.proof ? '' : ''}${extractProof(d.res, d.clauses.length).derived.length} кроків.` : `Висновок «${names[x]} ${x === 'b' ? 'винен' : 'винна'}» не випливає. ${no ? `Більше того, випливає протилежне: ${tex('\\lnot ' + x)} — ${names[x]} ${x === 'b' ? 'не винен' : 'не винна'}.` : ''}`}</div><button class="btn ghost sm" id="detGo">Подивитися вивід у лабораторії →</button>`;
+    $('#detGo').onclick = () => { $('#rPrem').value = prem; $('#rConc').value = yes ? x : '!' + x; runRes(); show('res', true); };
+  });
+}
+
+/* ---------- Анімація зіткнень клауз ---------- */
+function initAnim() {
+  const cv = $('#aCv'); let ctx, W, H;
+  const resize = () => { const r = fitCanvas(cv, w => Math.min(560, Math.max(380, w * .6))); ctx = r.ctx; W = r.w; H = r.h; layout(); };
+  const presets = [['Приклад 2.8', 'p -> q\nq -> r\np | s\ns -> q', 'r'], ['Modus ponens', 'p -> q\np', 'q'], ['Розслідування', 'a | b | v\na -> b\nv -> a\n!(a & b)', 'b'], ['З лабораторії резолюцій', null, null]];
+  let cur = 0, S = null, t0 = 0;
+  $('#aPresets').innerHTML = presets.map((p, i) => `<span class="chip ${i === 0 ? 'on' : ''}" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#aPresets .chip').forEach(c => c.onclick = () => { cur = +c.dataset.i; $$('#aPresets .chip').forEach(x => x.classList.toggle('on', x === c)); load(); });
+  $('#aRestart').onclick = () => load();
+  function load() {
+    const p = presets[cur];
+    let d;
+    try { d = p[1] === null ? analyse($('#rPrem').value, $('#rConc').value) : analyse(p[1], p[2]); } catch (e) { S = null; $('#aInfo').textContent = errMsg(e); return; }
+    if (d.res.empty < 0) { S = null; $('#aInfo').textContent = 'Для цього прикладу порожню клаузу вивести неможливо — анімувати нічого.'; return; }
+    const pr = extractProof(d.res, d.clauses.length);
+    const items = [];
+    d.clauses.forEach((c, i) => items.push({ i, lits: c.lits, born: -1, used: pr.need.has(i) }));
+    pr.derived.forEach((i, k) => { const c = d.res.C[i]; items.push({ i, lits: c.lits, born: k, par: c.par, on: c.on }); });
+    S = { items, steps: pr.derived.length, byI: new Map(items.map(x => [x.i, x])) };
+    t0 = performance.now(); layout();
+    $('#aInfo').textContent = `Вихідних клауз: ${d.clauses.length} (остання з них — заперечення висновку). Кроків резолюції до порожньої клаузи: ${pr.derived.length}.`;
+  }
+  function layout() {
+    if (!S || !W) return;
+    const n = S.items.length - 1; // порожня клауза — у центрі
+    S.items.forEach((it, k) => {
+      if (!it.lits.length) { it.hx = W / 2; it.hy = H / 2; return; }
+      const a = -Math.PI / 2 + 2 * Math.PI * k / n;
+      it.hx = W / 2 + Math.cos(a) * W * .38; it.hy = H / 2 + Math.sin(a) * H * .36;
+      it.ph = Math.random() * 6;
+    });
+  }
+  const STEP = 2.6;
+  function bubble(it, x, y, alpha, scale, hl) {
+    const txt = it.lits.length ? it.lits : null;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.font = '700 15px Manrope, system-ui';
+    const parts = txt ? ['{', ...txt.flatMap((l, i) => i ? [', ', l] : [l]), '}'] : ['□'];
+    const w = parts.reduce((s, p) => s + ctx.measureText(p).width, 0);
+    const rad = Math.max(26, w / 2 + 16);
+    const g = ctx.createRadialGradient(-rad * .3, -rad * .4, 2, 0, 0, rad);
+    if (!txt) { g.addColorStop(0, '#ffd2c4'); g.addColorStop(1, '#c0533f'); }
+    else if (it.born >= 0) { g.addColorStop(0, '#fff3d6'); g.addColorStop(1, '#c99a45'); }
+    else { g.addColorStop(0, '#d9efe8'); g.addColorStop(1, '#3f6e66'); }
+    ctx.shadowColor = !txt ? '#ff8c6e' : it.born >= 0 ? '#f0c56d' : '#6fb5a3'; ctx.shadowBlur = 18;
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rad, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.stroke();
+    let cx = -w / 2; ctx.textBaseline = 'middle';
+    parts.forEach(p => { ctx.fillStyle = hl && (p === hl || p === comp(hl)) ? '#ff5a3c' : (!txt ? '#fff' : '#132722'); if (!txt) ctx.font = '800 26px Manrope, system-ui'; ctx.fillText(p, cx, 1); cx += ctx.measureText(p).width; });
+    ctx.restore();
+    return rad;
+  }
+  function frame(now) {
+    ctx.fillStyle = '#12211d'; ctx.fillRect(0, 0, W, H);
+    const bg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W * .6); bg.addColorStop(0, 'rgba(70,110,100,.35)'); bg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    if (!S) { requestAnimationFrame(frame); return; }
+    const T = Math.max(0, (now - t0) / 1000), k = Math.floor(T / STEP), ph = (T % STEP) / STEP;
+    const total = S.steps;
+    const stepNow = Math.min(k, total);
+    const act = stepNow < total ? S.items.find(it => it.born === stepNow) : null;
+    const pA = act ? S.byI.get(act.par[0]) : null, pB = act ? S.byI.get(act.par[1]) : null;
+    const ease = x => x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+    // зв’язки народжених
+    S.items.forEach(it => { if (it.born >= 0 && it.born < stepNow) [it.par[0], it.par[1]].forEach(pi => { const p = S.byI.get(pi); ctx.strokeStyle = 'rgba(202,157,72,.18)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(p.hx, p.hy); ctx.lineTo(it.hx, it.hy); ctx.stroke(); }); });
+    S.items.forEach(it => {
+      if (it.born >= 0 && it.born > stepNow) return;
+      if (it.born === stepNow && act) return;
+      const fx = Math.sin(now / 1300 + (it.ph || 0)) * 5, fy = Math.cos(now / 1100 + (it.ph || 0)) * 5;
+      let x = it.hx + fx, y = it.hy + fy, hl = null;
+      if (act && (it === pA || it === pB)) {
+        const side = it === pA ? -1 : 1, tx = W / 2 + side * Math.min(110, W * .14), ty = H / 2;
+        const m = ph < .45 ? ease(ph / .45) : ph < .7 ? 1 : 1 - ease((ph - .7) / .3);
+        x = x + (tx - x) * m; y = y + (ty - y) * m; if (ph > .3 && ph < .75) hl = act.on;
+      }
+      const dim = it.born < 0 && !it.used ? .35 : 1;
+      bubble(it, x, y, dim, 1, hl);
+    });
+    if (act) {
+      if (ph > .45 && ph < .75) { // іскри
+        const q = (ph - .45) / .3;
+        for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; ctx.fillStyle = `rgba(255,${180 + i * 3},120,${1 - q})`; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(a) * q * 70, H / 2 + Math.sin(a) * q * 70, 3, 0, 7); ctx.fill(); }
+      }
+      if (ph > .55) { const q = Math.min(1, (ph - .55) / .45), e = ease(q); const x = W / 2 + (act.hx - W / 2) * (act.lits.length ? e : 0), y = H / 2 + (act.hy - H / 2) * (act.lits.length ? e : 0); bubble(act, x, y, Math.min(1, q * 2), .4 + .6 * Math.min(1, q * 1.6), null); }
+      ctx.fillStyle = '#e8d5a6'; ctx.font = '700 14px Manrope, system-ui'; ctx.textAlign = 'left';
+      ctx.fillText(`Крок ${stepNow + 1} з ${total}: резолюція за літералом ${act.on}`, 16, H - 18);
+    } else {
+      // фінал
+      const q = T - total * STEP;
+      for (let r = 0; r < 3; r++) { const rr = ((q * 120 + r * 70) % 260); ctx.strokeStyle = `rgba(255,140,110,${Math.max(0, 1 - rr / 260)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W / 2, H / 2, rr + 30, 0, 7); ctx.stroke(); }
+      ctx.textAlign = 'center'; ctx.fillStyle = '#ffd9c9'; ctx.font = '800 20px Manrope, system-ui';
+      ctx.fillText('□ — суперечність! Висновок доведено.', W / 2, H - 26);
+      ctx.textAlign = 'left';
+      if (q > 6) { t0 = now; }
+    }
+    requestAnimationFrame(frame);
+  }
+  resize(); window.addEventListener('resize', resize); load(); requestAnimationFrame(frame);
+  App.onShow('anim', () => { resize(); load(); });
+}
+
+/* ---------- Тест ---------- */
+const QUIZ = [
+  { q: R`Що означає запис \(\Gamma\models\varphi\)?`, opts: [R`Кожна оцінка, що виконує всі формули з \(\Gamma\), виконує й \(\varphi\)`, R`\(\varphi\) виводиться з \(\Gamma\) за правилом MP`, R`Хоча б одна оцінка виконує \(\Gamma\) і \(\varphi\)`, R`\(\varphi\in\Gamma\)`], a: 0, e: R`Це означення семантичного наслідку: висновок істинний на всіх оцінках, де істинні засновки.` },
+  { q: R`Яке міркування є правильним?`, opts: [R`\(p\to q,\ \lnot q\ \models\ \lnot p\)`, R`\(p\to q,\ q\ \models\ p\)`, R`\(p\to q,\ \lnot p\ \models\ \lnot q\)`, R`\(p\lor q\ \models\ p\)`], a: 0, e: R`Це modus tollens. Інші — типові хибні схеми: «підтвердження наслідку» і «заперечення засновку».` },
+  { q: R`Якщо множина \(\Gamma\) невиконувана, то…`, opts: [R`\(\Gamma\models\varphi\) для будь-якої \(\varphi\)`, R`\(\Gamma\models\varphi\) лише для тавтологій \(\varphi\)`, R`жодна формула не є наслідком \(\Gamma\)`, R`\(\Gamma\) містить порожню клаузу`], a: 0, e: R`Умова означення виконується «порожньо»: оцінок, що виконують \(\Gamma\), немає. Із суперечності випливає що завгодно.` },
+  { q: R`Чому дорівнює \(\mathrm{Res}_q(\{\lnot q, r\},\ \{p, q\})\)?`, opts: [R`\(\{p, r\}\)`, R`\(\{p, q, r\}\)`, R`\(\Box\)`, R`\(\{\lnot q, p\}\)`], a: 0, e: R`Викреслюємо \(\lnot q\) з першої клаузи і \(q\) з другої, решту об’єднуємо.` },
+  { q: R`Що додають до засновків, перевіряючи \(\Gamma\models\varphi\) методом резолюцій?`, opts: [R`\(\lnot\varphi\)`, R`\(\varphi\)`, R`\(\varphi\to\Box\)`, R`нічого`], a: 0, e: R`За твердженням 2.3(в): \(\Gamma\models\varphi\) тоді й лише тоді, коли \(\Gamma\cup\{\lnot\varphi\}\) невиконувана.` },
+  { q: R`Множина клауз \(\{\{p,q\},\{\lnot p,\lnot q\}\}\)…`, opts: [R`виконувана (наприклад, \(p=1,q=0\))`, R`невиконувана: з неї виводиться \(\Box\)`, R`є тавтологією`, R`не є КНФ`], a: 0, e: R`Резольвенти за \(p\) і за \(q\) — тавтології \(\{q,\lnot q\}\), \(\{p,\lnot p\}\). «Скорочення за двома літералами одразу» некоректне.` },
+  { q: R`Скільки правил виведення в численні \(L\)?`, opts: [R`одне — modus ponens`, R`три — по одному на аксіому`, R`два — MP і теорема про дедукцію`, R`нескінченно багато`], a: 0, e: R`(A1)–(A3) — схеми аксіом; єдине правило — MP. Теорема про дедукцію — твердження про числення, а не правило.` },
+  { q: R`Яка формула є екземпляром схеми (A1) \(\varphi\to(\psi\to\varphi)\)?`, opts: [R`\(\lnot r\to((p\to q)\to\lnot r)\)`, R`\(p\to(p\to q)\)`, R`\((p\to q)\to p\)`, R`\(\lnot r\to(\lnot r\to q)\)`], a: 0, e: R`Підстановка \(\varphi:=\lnot r\), \(\psi:=p\to q\).` },
+  { q: R`Що стверджує теорема про коректність числення?`, opts: [R`Якщо \(\Gamma\vdash\varphi\), то \(\Gamma\models\varphi\)`, R`Якщо \(\Gamma\models\varphi\), то \(\Gamma\vdash\varphi\)`, R`Кожна формула виводиться`, R`\(\vdash\) і \(\models\) збігаються за означенням`], a: 0, e: R`Коректність: виводиться лише те, що випливає семантично. Обернене — теорема про повноту.` },
+  { q: R`Теорема компактності стверджує, що \(\Gamma\) виконувана тоді й лише тоді, коли…`, opts: [R`виконувана кожна скінченна підмножина \(\Gamma\)`, R`\(\Gamma\) скінченна`, R`\(\Gamma\) містить лише тавтології`, R`з \(\Gamma\) виводиться \(\Box\)`], a: 0, e: R`Нескінченний об’єкт існує, якщо його існування не суперечить жодній скінченній частині умов — як у теоремі де Брейна–Ердеша про розфарбування.` },
+  { q: R`Як за теоремою про дедукцію отримати \(\vdash p\to p\), знаючи, що \(\{p\}\vdash p\)?`, opts: [R`Перенести гіпотезу \(p\) у засновок імплікації`, R`Застосувати MP до \(p\) і \(p\)`, R`Це аксіома (A1)`, R`Ніяк — потрібна (A3)`], a: 0, e: R`\(\Gamma\cup\{\varphi\}\vdash\psi\) дає \(\Gamma\vdash\varphi\to\psi\); тут \(\Gamma=\varnothing\), \(\varphi=\psi=p\).` },
+  { q: R`На ідеях якого методу ґрунтуються сучасні SAT-розв’язувачі?`, opts: [R`резолюцій і DPLL`, R`повного перебору таблиці істинності`, R`теореми компактності`, R`аксіом (A1)–(A3)`], a: 0, e: R`Алгоритм Девіса–Патнема (1960) і його вдосконалення DPLL (1962) — основа більшості сучасних розв’язувачів.` },
+];
+
+whenReady(() => {
+  buildNav();
+  initTheory(); initCons(); initRes(); initCalc(); initApps(); initAnim();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>

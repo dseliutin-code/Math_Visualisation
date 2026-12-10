@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Логіка предикатів · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+.rgrid-wrap{overflow-x:auto}
+table.rgrid{border-collapse:separate;border-spacing:3px;margin:0 auto}
+table.rgrid th{font-size:.8rem;color:var(--muted);padding:2px 6px}
+table.rgrid td{width:30px;height:30px;border-radius:7px;background:#eee9de;cursor:pointer;transition:all .2s}
+table.rgrid td:hover{background:#e2d6bb}
+table.rgrid td.on{background:var(--gold);box-shadow:0 2px 8px rgba(202,157,72,.4)}
+.explain{display:flex;flex-direction:column;gap:8px}
+.exl{border-left:3px solid var(--gold);padding:6px 12px;background:#faf8f3;border-radius:0 10px 10px 0}
+.vchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.vc{font-size:.75rem;font-weight:800;padding:2px 7px;border-radius:7px;font-family:ui-monospace,monospace}
+.vc.t{background:var(--true-l);color:var(--true)} .vc.f{background:var(--false-l);color:var(--false)}
+table.ogrid{border-collapse:separate;border-spacing:4px;margin:0 auto}
+table.ogrid th{font-size:.85rem;color:var(--green-d);padding:4px 8px;font-weight:700}
+table.ogrid td{width:58px;height:44px;border-radius:10px;background:#eee9de;text-align:center;cursor:pointer;font-weight:800;color:#fff;font-size:1.1rem;transition:all .25s;border:3px solid transparent}
+table.ogrid td.on{background:var(--green-m)}
+table.ogrid td.m-w{border-color:var(--true);box-shadow:0 0 0 3px rgba(47,143,107,.25),0 0 18px rgba(47,143,107,.5);transform:scale(1.06)}
+table.ogrid td.m-c{border-color:var(--false);box-shadow:0 0 0 3px rgba(192,83,63,.2)}
+table.ogrid tr.sel th{color:var(--true)} table.ogrid tr.sel td{box-shadow:0 0 0 2px var(--true)}
+table.ogrid th.sel{color:var(--true);text-decoration:underline} table.ogrid td.csel{box-shadow:0 0 0 2px var(--true)}
+.ost{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);margin-bottom:8px;cursor:pointer;transition:all .2s}
+.ost .w{grid-column:1;font-size:.88rem;color:var(--muted)}
+.ost .badge{grid-row:1/3;grid-column:2}
+.ost.act{border-color:var(--gold);background:var(--gold-l);box-shadow:0 4px 14px rgba(202,157,72,.2)}
+.nrow{display:flex;gap:14px;align-items:flex-start;padding:10px 12px;border-radius:12px;margin-bottom:6px;background:#faf8f3;border:1px solid var(--line);animation:fadeIn .5s both}
+.nrow.orig{background:var(--green-l)} .nrow.final{background:var(--gold-l);border-color:var(--gold)}
+.nno{flex:0 0 92px;font-weight:800;color:var(--gold-d);font-size:.85rem;padding-top:3px}
+.nf{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.15rem;line-height:1.7;word-break:break-word}
+.nf .op{color:var(--green);font-weight:700;padding:0 2px}
+.nf .qq,.qq{color:var(--green-d);font-weight:800}
+.nf .hl{background:rgba(202,157,72,.32);border-radius:6px;padding:1px 3px;box-shadow:0 0 0 1px rgba(202,157,72,.5)}
+.nrule{font-size:.85rem;color:var(--muted);margin-top:2px}
+.moves li{margin:6px 0}
+.me{color:var(--true);font-weight:800} .opp{color:var(--false);font-weight:800}
+pre.sql{background:#1b2c28;color:#e9dcb9;border-radius:12px;padding:14px 16px;font-size:.85rem;overflow-x:auto;margin:12px 0}
+.arr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.arr span{min-width:44px;padding:6px 8px 4px;text-align:center;border-radius:10px;background:#eee9de;font-weight:800;color:var(--green-d);display:flex;flex-direction:column;line-height:1.1}
+.arr span small{font-size:.65rem;color:var(--muted);font-weight:600}
+.arr span.w{background:var(--true-l);box-shadow:0 0 0 2px var(--true)} .arr span.c{background:var(--false-l);box-shadow:0 0 0 2px var(--false)}
+.spec{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;background:#fffdf9}
+.spec-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Логіка предикатів</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">∀</div><h1>Логіка предикатів</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Предикати, квантори, моделі">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Логіка предикатів</h2>
+    <p>Майже всі математичні твердження мають вигляд «для кожного … існує … такий, що …». Логіка висловлень не бачить цієї будови. Логіка першого порядку дає точну мову для кванторів — і механічне правило будувати заперечення означень аналізу.</p></div>
+
+  <div class="card">
+    <h3>1. Предикати й квантори</h3>
+    <p>Міркування «Кожне натуральне число, більше за 1, має простий дільник. Число 91 більше за 1. Отже, 91 має простий дільник» правильне, але в логіці висловлень має схему \(A,B\), отже, \(C\) і правильним не є. Його правильність спирається на внутрішню будову тверджень. <b>Предикат</b> — вираз зі змінними, що стає висловленням після підстановки значень; \(n\)-місний предикат на множині \(M\) — це відображення \(P:M^n\to\{0,1\}\), або підмножина \(P\subseteq M^n\).</p>
+    <div class="grid2">
+      <div class="defn"><b>Квантор загальності</b>\(\forall x\,P(x)\) — «для кожного \(x\) виконується \(P(x)\)».</div>
+      <div class="defn"><b>Квантор існування</b>\(\exists x\,P(x)\) — «існує \(x\), для якого виконується \(P(x)\)».</div>
+    </div>
+    <p>Тепер міркування має схему \(\forall x\,(G(x)\to D(x)),\ G(91)\), отже, \(D(91)\) — і вона правильна за будь-якого змісту предикатів \(G\) і \(D\).</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>2. Мова першого порядку</h3>
+      <p><b>Сигнатура</b> \(\Sigma\) складається з констант, функціональних і предикатних символів зі вказаною арністю; наприклад, сигнатура впорядкованих кілець \(\{0,1,+,\cdot,-,\lt \}\). <b>Терми</b> будуються зі змінних і констант за допомогою функціональних символів; <b>атомарні формули</b> — це \(t_1=t_2\) і \(P(t_1,\dots,t_n)\); далі — зв’язки й квантори.</p>
+      <p>Входження змінної \(x\) у формулу <b>зв’язане</b>, якщо воно лежить в області дії квантора \(\forall x\) чи \(\exists x\), і <b>вільне</b> інакше. Формула без вільних змінних називається <b>реченням</b>. У формулі \(\forall x\,(P(x,y)\to\exists y\,Q(x,y))\land R(x)\) перше входження \(y\) вільне, друге — зв’язане, а \(x\) у \(R(x)\) — вільне.</p>
+    </div>
+    <div class="card">
+      <h3>3. Структури й моделі (Тарський)</h3>
+      <div class="defn"><b>Означення</b><i>Структура</i> \(\mathcal M=(M,\cdot^{\mathcal M})\) — непорожній носій \(M\) разом з інтерпретацією кожного символу сигнатури. Істинність визначається індукцією; ключові пункти:
+        \[\mathcal M\models\forall x\,\varphi[s]\iff\mathcal M\models\varphi[s[x\mapsto a]]\ \text{для кожного}\ a\in M,\]
+        \[\mathcal M\models\exists x\,\varphi[s]\iff\mathcal M\models\varphi[s[x\mapsto a]]\ \text{для деякого}\ a\in M.\]</div>
+      <p>Означення точно вказує, по якій множині пробігає змінна. Речення \(\forall x\,\exists y\,(x\lt y)\) істинне в \((\mathbb N,\lt )\), але хибне в \((\{1,2,3\},\lt )\); \(\forall x\,\exists y\,(y\cdot y=x)\) хибне в \(\mathbb R\), але істинне в \(\mathbb C\).</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>4. Рівносильності з кванторами</h3>
+    <div class="grid2">
+      <div>
+        <div class="thm"><b>Закони де Моргана для кванторів</b>\[\lnot\forall x\,\varphi\equiv\exists x\,\lnot\varphi,\qquad \lnot\exists x\,\varphi\equiv\forall x\,\lnot\varphi.\]</div>
+        <div class="thm"><b>Дистрибутивність</b>\[\forall x\,(\varphi\land\psi)\equiv\forall x\,\varphi\land\forall x\,\psi,\qquad \exists x\,(\varphi\lor\psi)\equiv\exists x\,\varphi\lor\exists x\,\psi.\]</div>
+        <p>Однойменні квантори переставляються: \(\forall x\,\forall y\,\varphi\equiv\forall y\,\forall x\,\varphi\).</p>
+      </div>
+      <div>
+        <div class="warn"><b>Не рівносильні!</b>\(\forall x\,(\varphi\lor\psi)\not\equiv\forall x\,\varphi\lor\forall x\,\psi\): у \(\mathbb Z\) кожне число парне або непарне, але не всі числа парні й не всі непарні.</div>
+        <div class="warn"><b>Порядок кванторів</b>\(\forall x\,\exists y\,(x\lt y)\) істинне в \(\mathbb N\) (для кожного числа є більше), а \(\exists y\,\forall x\,(x\lt y)\) хибне (найбільшого числа немає). Із \(\exists y\,\forall x\) випливає \(\forall x\,\exists y\), але не навпаки.</div>
+      </div>
+    </div>
+    <p>Кожна формула рівносильна формулі в <b>пренексній нормальній формі</b> \(Q_1x_1\dots Q_nx_n\,\varphi\), де \(\varphi\) не містить кванторів: зв’язані змінні перейменовують, а квантори виносять за правилами вигляду \(\forall x\,\varphi\to\psi\equiv\exists x\,(\varphi\to\psi)\), якщо \(x\) не вільна в \(\psi\).</p>
+  </div>
+
+  <div class="card">
+    <h3>5. Формалізація означень і механічне заперечення</h3>
+    <p>У практиці квантори обмежені: \(\forall x\in A\,\varphi:=\forall x\,(x\in A\to\varphi)\), \(\exists x\in A\,\varphi:=\exists x\,(x\in A\land\varphi)\). Загальність обмежується <i>імплікацією</i>, а існування — <i>кон’юнкцією</i>.</p>
+    <div class="thm"><b>Правило заперечення</b>Щоб заперечити твердження в пренексній формі з обмеженими кванторами, треба замінити кожен квантор на двоїстий, <b>не змінюючи обмежень</b>, і заперечити матрицю: \(\lnot\forall x\in A\,\varphi\equiv\exists x\in A\,\lnot\varphi\).</div>
+    <div class="grid2">
+      <div class="defn"><b>Границя послідовності</b>\[\forall\varepsilon\gt 0\ \exists N\in\mathbb N\ \forall n\in\mathbb N\ (n\ge N\to|a_n-a|\lt \varepsilon)\]</div>
+      <div class="warn"><b>Не є границею</b>\[\exists\varepsilon\gt 0\ \forall N\in\mathbb N\ \exists n\in\mathbb N\ (n\ge N\land|a_n-a|\ge\varepsilon)\]</div>
+    </div>
+    <p><b>Ігрова інтерпретація.</b> Твердження \(Q_1x_1\dots Q_nx_n\,\varphi\) — це гра двох гравців: квантор \(\exists\) — наш хід (ми обираємо значення), \(\forall\) — хід суперника. Твердження істинне, якщо в нас є виграшна стратегія. Щоб довести, що \(a_n=(-1)^n\) не прямує до 1: обираємо \(\varepsilon=1\); суперник дає довільне \(N\); ми відповідаємо непарним \(n=2N+1\ge N\), і \(|a_n-1|=2\ge1\).</p>
+  </div>
+
+  <div class="card">
+    <h3>6. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>Перестановка різнойменних кванторів</b>\(\forall x\,\exists y\) і \(\exists y\,\forall x\) — різні твердження.</div>
+      <div class="warn"><b>Заперечення обмеження</b>Заперечення \(\forall\varepsilon\gt 0\,\varphi\) — це \(\exists\varepsilon\gt 0\,\lnot\varphi\), а не \(\exists\varepsilon\le0\,\lnot\varphi\).</div>
+      <div class="warn"><b>Неправильне обмеження \(\exists\)</b>Запис \(\exists x\,(x\in A\to\varphi)\) майже завжди тривіально істинний: досить узяти \(x\notin A\).</div>
+      <div class="warn"><b>Захоплення змінної</b>Перед винесенням квантора зв’язані змінні треба перейменувати, щоб вони не збіглися з вільними.</div>
+    </div>
+    <p class="hint">Важливо: на відміну від логіки висловлень, загальнозначущість формули першого порядку не можна перевірити скінченним перебором — алгоритму не існує (теорема Черча, 1936). Проте в <i>скінченній</i> структурі істинність перевіряється перебором — саме це робить наступний розділ.</p>
+  </div>
+</section>
+
+<!-- ============ МОДЕЛЬ ============ -->
+<section class="page" id="model" data-ic="M" data-title="Скінченна модель" data-sub="Обчислення істинності формули">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Істинність формули в скінченній структурі</h2>
+    <p>Носій — \(\mathbb Z_n=\{0,1,\dots,n-1\}\) з додаванням і множенням за модулем \(n\). Введіть речення з кванторами — застосунок перевірить його перебором і пояснить відповідь: знайде свідка для \(\exists\) або контрприклад для \(\forall\).</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="slider" style="min-width:260px;flex:1"><span class="hint">Розмір носія \(n\)</span><input type="range" id="mN" min="2" max="12" value="6"><output id="mNo">6</output></div>
+    </div>
+    <div class="field"><label for="mIn">Формула</label><input id="mIn" class="mono" type="text" value="∀x ∃y (x + y = 0)" spellcheck="false"></div>
+    <div class="keypad" id="mKeys"></div>
+    <div class="err" id="mErr"></div>
+    <div class="hint">Символи: ∀ ∃ (або <span class="mono">forall</span>, <span class="mono">exists</span>), ¬ ∧ ∨ → ↔ (або <span class="mono">! &amp; | -&gt; &lt;-&gt;</span>); відношення <span class="mono">= ≠ &lt; ≤ &gt; ≥</span>; терми з <span class="mono">+</span> і <span class="mono">*</span> (за модулем n). Предикати: <b>E(x)</b> — x парне, <b>P(x)</b> — x просте, <b>D(x,y)</b> — x ділить y, <b>R(x,y)</b> — ваше відношення (матриця нижче).</div>
+    <h4>Приклади</h4>
+    <div class="chips" id="mPresets"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Результат</h3>
+      <div id="mFree"></div>
+      <div id="mOut"></div>
+    </div>
+    <div class="card">
+      <h3>Відношення \(R(x,y)\)</h3>
+      <p class="hint">Клацайте клітинки: рядок — \(x\), стовпчик — \(y\). Золота клітинка означає, що \(R(x,y)\) істинне.</p>
+      <div id="mR" class="rgrid-wrap"></div>
+      <div class="row" style="margin-top:10px"><button class="btn ghost sm" data-rp="lt">x &lt; y</button><button class="btn ghost sm" data-rp="eq">x = y</button><button class="btn ghost sm" data-rp="succ">y = x+1</button><button class="btn ghost sm" data-rp="rnd">випадково</button><button class="btn ghost sm" data-rp="clr">очистити</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ПОРЯДОК КВАНТОРІВ ============ -->
+<section class="page" id="order" data-ic="∀∃" data-title="Порядок кванторів" data-sub="∀∃ проти ∃∀">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Чому \(\forall x\,\exists y\) — не те саме, що \(\exists y\,\forall x\)</h2>
+    <p>Нехай \(R(x,y)\) означає «студент \(x\) знає мову програмування \(y\)». Клацайте клітинки таблиці, а потім наводьте курсор (або натискайте) на твердження праворуч — таблиця підсвітить свідків чи контрприклади.</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div id="oGrid"></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="oRnd">🎲 Випадково</button><button class="btn ghost sm" id="oDiag">Кожен — свою мову</button><button class="btn ghost sm" id="oCol">Python знають усі</button><button class="btn ghost sm" id="oClr">Очистити</button></div>
+    </div>
+    <div class="card">
+      <div id="oStmts"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="note"><b>Висновок</b>\(\exists y\,\forall x\,R(x,y)\) («одна мова для всіх») означає, що в таблиці є повністю заповнений <i>стовпчик</i>. А \(\forall x\,\exists y\,R(x,y)\) («кожен знає якусь мову») — лише що в кожному <i>рядку</i> є хоча б одна позначка, і для різних студентів мови можуть бути різними: \(y\) залежить від \(x\). Тому з \(\exists y\,\forall x\) завжди випливає \(\forall x\,\exists y\), а навпаки — ні. Спробуйте кнопку «Кожен — свою мову».</div>
+  </div>
+</section>
+
+<!-- ============ ЗАПЕРЕЧЕННЯ ============ -->
+<section class="page" id="neg" data-ic="¬∀" data-title="Конструктор заперечень" data-sub="Механічне правило крок за кроком">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Конструктор заперечень</h2>
+    <p>Введіть твердження з обмеженими кванторами (наприклад, означення з аналізу). Застосунок покроково внесе заперечення всередину: квантори зміняться на двоїсті, обмеження залишаться, атоми заперечаться.</p></div>
+  <div class="card">
+    <div class="field"><label for="nIn">Твердження</label><input id="nIn" class="mono" type="text" value="∀ε>0 ∃N∈ℕ ∀n∈ℕ (n≥N → |a_n − a|<ε)" spellcheck="false"></div>
+    <div class="keypad" id="nKeys"></div>
+    <div class="err" id="nErr"></div>
+    <div class="hint">Зв’язки: ¬ ∧ ∨ → ↔ (можна <span class="mono">-&gt;</span>, <span class="mono">&amp;</span>). Обмеження квантора пишіть одразу після змінної: <span class="mono">∀ε&gt;0</span>, <span class="mono">∃x∈A</span>. Символ <span class="mono">|</span> тут означає модуль, тому диз’юнкцію пишіть як ∨.</div>
+    <h4>Означення</h4>
+    <div class="chips" id="nPresets"></div>
+  </div>
+  <div class="card">
+    <h3>Покрокове заперечення</h3>
+    <div id="nSteps"></div>
+  </div>
+  <div class="card">
+    <h3>Ігрова інтерпретація заперечення</h3>
+    <div id="nGame"></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="SQL, специфікації програм">
+  <div class="page-head"><div class="kicker">Логіка в реальному світі</div><h2>Квантори в базах даних і програмах</h2>
+    <p>Запити до реляційних баз даних за своєю будовою є формулами першого порядку, а специфікації програм (передумови й післяумови) записуються мовою кванторів.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>SQL: «знайти студентів, які склали всі іспити»</h3>
+      <p>Таблиця \(\mathit{Passed}(s,e)\) зберігає факти «студент \(s\) склав іспит \(e\)». Мова SQL не має квантора \(\forall\), тому запит «склав <i>усі</i> іспити» записують через подвійне заперечення <span class="mono">NOT EXISTS … NOT EXISTS</span>, тобто через рівносильність \(\forall e\,\varphi\equiv\lnot\exists e\,\lnot\varphi\). Змінюйте таблицю й обирайте запит.</p></div></div>
+    <div class="grid2">
+      <div><div id="sqlGrid"></div></div>
+      <div>
+        <div class="chips" id="sqlQ"></div>
+        <div class="mathout" id="sqlF" style="margin-top:12px"></div>
+        <pre class="sql" id="sqlCode"></pre>
+        <div id="sqlRes"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">2</div><div><h3>Специфікація програми: перевірка властивостей масиву</h3>
+      <p>Програміст пише функцію сортування; її післяумова — формула «масив упорядкований»: \(\forall i\,(0\le i\lt n-1\to a_i\le a_{i+1})\). Тестування та формальна верифікація перевіряють саме такі формули. Введіть масив — застосунок перевірить кілька специфікацій і покаже свідків або контрприклади.</p></div></div>
+    <div class="field"><label for="arrIn">Масив (числа через кому або пробіл)</label><input id="arrIn" class="mono" type="text" value="3, 5, 5, 8, 2, 11" spellcheck="false"></div>
+    <div id="arrView" class="arr"></div>
+    <div id="arrSpecs"></div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">3</div><div><h3>Комп’ютерна перевірка доведень</h3>
+      <p>Системи Lean, Coq (Rocq), Isabelle перевіряють формальні виводи у логіках, багатших за логіку першого порядку. Наприклад, означення границі в бібліотеці Lean Mathlib має ту саму структуру кванторів \(\forall\varepsilon\gt 0\ \exists N\ \forall n\ge N\), що й формула (3.1). А те, що автоматичне доведення теорем у загальному випадку залишається евристичним, пояснює теорема Черча: алгоритму перевірки загальнозначущості формул першого порядку не існує.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Гра «ε – N»">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Гра «ε – N»: як працює означення границі</h2>
+    <p>Суперник (квантор \(\forall\varepsilon\)) звужує смугу \((a-\varepsilon,\,a+\varepsilon)\). Ми (квантор \(\exists N\)) відповідаємо номером \(N\), після якого всі члени послідовності лежать у смузі. Якщо послідовність прямує до \(a\), відповідь знаходиться за будь-якого \(\varepsilon\); якщо ні — суперник знаходить «погане» \(\varepsilon\).</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="flex:2;min-width:200px"><label for="eqF">Послідовність \(a_n\) (змінна n)</label><input id="eqF" class="mono" type="text" value="1 + (-1)^n / n" spellcheck="false"></div>
+      <div class="field" style="flex:1;min-width:120px"><label for="eqA">Кандидат у границю \(a\)</label><input id="eqA" class="mono" type="text" value="1"></div>
+      <button class="btn ghost sm" id="eqPause" style="align-self:flex-end;margin-bottom:12px">⏸ Пауза</button>
+    </div>
+    <div class="err" id="eqErr"></div>
+    <div class="chips" id="eqPresets" style="margin-bottom:14px"></div>
+    <canvas class="anim" id="eqCv"></canvas>
+    <div class="row" style="margin-top:12px;justify-content:space-between">
+      <div id="eqInfo" class="hint" style="flex:1;min-width:240px"></div>
+      <div class="slider" style="min-width:260px"><span class="hint">ε вручну</span><input type="range" id="eqEps" min="0" max="1000" value="0"><button class="btn ghost sm" id="eqAuto">Авто</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2>
+    <p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===================== Логіка предикатів ===================== */
+const R = String.raw;
+const errMsg = e => e && e.msg ? `${e.msg}${e.pos !== undefined ? ` (позиція ${e.pos + 1})` : ''}` : 'Помилка розбору';
+
+/* ---------- Рушій логіки першого порядку над Z_n ---------- */
+const FOL = (() => {
+  const MULTI = [['<->', 'iff'], ['<=', 'le'], ['>=', 'ge'], ['!=', 'ne'], ['->', 'imp'], ['&&', 'and'], ['||', 'or']];
+  const SINGLE = { '∀': 'all', '∃': 'ex', '¬': 'not', '!': 'not', '~': 'not', '∧': 'and', '&': 'and', '∨': 'or', '|': 'or', '→': 'imp', '⇒': 'imp', '↔': 'iff', '⇔': 'iff', '≤': 'le', '≥': 'ge', '≠': 'ne', '<': 'lt', '>': 'gt', '=': 'eq', '+': 'plus', '*': 'times', '·': 'times', '(': '(', ')': ')', ',': ',', '.': 'dot', ':': 'dot' };
+  const WORDS = { forall: 'all', exists: 'ex', not: 'not', and: 'and', or: 'or' };
+  function tokenize(s) {
+    const t = []; let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      const m = MULTI.find(([k]) => s.startsWith(k, i)); if (m) { t.push({ t: m[1], pos: i }); i += m[0].length; continue; }
+      if (SINGLE[c]) { t.push({ t: SINGLE[c], pos: i }); i++; continue; }
+      if (/\d/.test(c)) { let j = i; while (j < s.length && /\d/.test(s[j])) j++; t.push({ t: 'num', v: +s.slice(i, j), pos: i }); i = j; continue; }
+      if (/[A-Za-z]/.test(c)) { let j = i; while (j < s.length && /[A-Za-z0-9_']/.test(s[j])) j++; const w = s.slice(i, j); if (WORDS[w.toLowerCase()] && w.length > 2) t.push({ t: WORDS[w.toLowerCase()], pos: i }); else t.push({ t: 'id', v: w, pos: i }); i = j; continue; }
+      throw { msg: `Невідомий символ «${c}»`, pos: i };
+    }
+    return t;
+  }
+  const REL = { eq: '=', ne: '≠', lt: '<', le: '≤', gt: '>', ge: '≥' };
+  const PRED = { E: 1, P: 1, D: 2, R: 2 };
+  function parse(s) {
+    if (!s.trim()) throw { msg: 'Введіть формулу' };
+    const T = tokenize(s); let k = 0;
+    const peek = () => T[k], eat = ty => { if (T[k] && T[k].t === ty) return T[k++]; throw { msg: `Очікувався символ «${{ ')': ')', '(': '(', ',': ',' }[ty] || ty}»`, pos: T[k] ? T[k].pos : s.length }; };
+    function iff() { let a = imp(); while (peek() && peek().t === 'iff') { k++; a = { t: 'bin', op: 'iff', a, b: imp() }; } return a; }
+    function imp() { const a = or(); if (peek() && peek().t === 'imp') { k++; return { t: 'bin', op: 'imp', a, b: imp() }; } return a; }
+    function or() { let a = and(); while (peek() && peek().t === 'or') { k++; a = { t: 'bin', op: 'or', a, b: and() }; } return a; }
+    function and() { let a = unary(); while (peek() && peek().t === 'and') { k++; a = { t: 'bin', op: 'and', a, b: unary() }; } return a; }
+    function unary() {
+      const x = peek(); if (!x) throw { msg: 'Формула обірвалася', pos: s.length };
+      if (x.t === 'not') { k++; return { t: 'not', a: unary() }; }
+      if (x.t === 'all' || x.t === 'ex') { k++; const v = eat('id'); if (peek() && peek().t === 'dot') k++; return { t: 'q', q: x.t, v: v.v, a: unary() }; }
+      if (x.t === '(') { k++; const f = iff(); eat(')'); return f; }
+      return atom();
+    }
+    function atom() {
+      const x = peek();
+      if (x.t === 'id' && T[k + 1] && T[k + 1].t === '(' && /^[A-Z]$/.test(x.v)) {
+        if (!PRED[x.v]) throw { msg: `Невідомий предикат ${x.v} (доступні E, P, D, R)`, pos: x.pos };
+        k += 2; const args = [term()]; while (peek() && peek().t === ',') { k++; args.push(term()); } eat(')');
+        if (args.length !== PRED[x.v]) throw { msg: `Предикат ${x.v} має ${PRED[x.v]} аргумент(и)`, pos: x.pos };
+        return { t: 'pred', p: x.v, args };
+      }
+      const a = term(); const r = peek();
+      if (!r || !REL[r.t]) throw { msg: 'Очікувалося відношення (=, <, ≤, …)', pos: r ? r.pos : s.length };
+      k++; return { t: 'rel', r: r.t, a, b: term() };
+    }
+    function term() { let a = fac(); while (peek() && peek().t === 'plus') { k++; a = { t: 'op', op: '+', a, b: fac() }; } return a; }
+    function fac() { let a = prim(); while (peek() && peek().t === 'times') { k++; a = { t: 'op', op: '*', a, b: prim() }; } return a; }
+    function prim() { const x = peek(); if (!x) throw { msg: 'Бракує терму', pos: s.length }; if (x.t === 'num') { k++; return { t: 'num', v: x.v }; } if (x.t === 'id') { k++; return { t: 'var', v: x.v }; } throw { msg: 'Очікувався терм (змінна чи число)', pos: x.pos }; }
+    const f = iff(); if (k < T.length) throw { msg: 'Зайві символи наприкінці', pos: T[k].pos }; return f;
+  }
+  function free(f, bound = new Set(), out = new Set()) {
+    const tv = t => { if (t.t === 'var') { if (!bound.has(t.v)) out.add(t.v); } else if (t.t === 'op') { tv(t.a); tv(t.b); } };
+    if (f.t === 'q') { const b = new Set(bound); b.add(f.v); free(f.a, b, out); }
+    else if (f.t === 'not') free(f.a, bound, out);
+    else if (f.t === 'bin') { free(f.a, bound, out); free(f.b, bound, out); }
+    else if (f.t === 'rel') { tv(f.a); tv(f.b); } else if (f.t === 'pred') f.args.forEach(tv);
+    return [...out];
+  }
+  const isPrime = x => { if (x < 2) return false; for (let d = 2; d * d <= x; d++) if (x % d === 0) return false; return true; };
+  function term(t, env, M) { if (t.t === 'num') return t.v % M.n; if (t.t === 'var') return env[t.v]; const a = term(t.a, env, M), b = term(t.b, env, M); return t.op === '+' ? (a + b) % M.n : (a * b) % M.n; }
+  function ev(f, env, M) {
+    switch (f.t) {
+      case 'not': return !ev(f.a, env, M);
+      case 'bin': { const a = ev(f.a, env, M); if (f.op === 'and') return a && ev(f.b, env, M); if (f.op === 'or') return a || ev(f.b, env, M); const b = ev(f.b, env, M); return f.op === 'imp' ? (!a || b) : a === b; }
+      case 'q': { for (let x = 0; x < M.n; x++) { const r = ev(f.a, { ...env, [f.v]: x }, M); if (f.q === 'all' && !r) return false; if (f.q === 'ex' && r) return true; } return f.q === 'all'; }
+      case 'rel': { const a = term(f.a, env, M), b = term(f.b, env, M); return { eq: a === b, ne: a !== b, lt: a < b, le: a <= b, gt: a > b, ge: a >= b }[f.r]; }
+      case 'pred': { const v = f.args.map(t => term(t, env, M)); if (f.p === 'E') return v[0] % 2 === 0; if (f.p === 'P') return isPrime(v[0]); if (f.p === 'D') return v[0] === 0 ? v[1] === 0 : v[1] % v[0] === 0; return !!(M.R[v[0]] && M.R[v[0]][v[1]]); }
+    }
+  }
+  const RT = { eq: '=', ne: '\\ne', lt: '<', le: '\\le', gt: '>', ge: '\\ge' };
+  function tTeX(t) { if (t.t === 'num') return String(t.v); if (t.t === 'var') return t.v.replace(/^([A-Za-z]+)(\d+)$/, '$1_{$2}'); return tTeX(t.a) + (t.op === '+' ? '+' : '\\cdot ') + tTeX(t.b); }
+  const OPT = { and: '\\land', or: '\\lor', imp: '\\to', iff: '\\leftrightarrow' };
+  function toTeX(f) {
+    const wrap = g => (g.t === 'bin' ? '(' + toTeX(g) + ')' : toTeX(g));
+    switch (f.t) {
+      case 'not': return '\\lnot ' + wrap(f.a);
+      case 'q': return (f.q === 'all' ? '\\forall ' : '\\exists ') + f.v + '\\,' + (f.a.t === 'bin' || f.a.t === 'rel' ? '(' + toTeX(f.a) + ')' : toTeX(f.a));
+      case 'bin': { const side = (g, s) => g.t === 'bin' && (g.op !== f.op || f.op === 'imp') ? '(' + toTeX(g) + ')' : toTeX(g); return side(f.a) + ' ' + OPT[f.op] + ' ' + side(f.b); }
+      case 'rel': return tTeX(f.a) + ' ' + RT[f.r] + ' ' + tTeX(f.b);
+      case 'pred': return f.p + '(' + f.args.map(tTeX).join(',') + ')';
+    }
+  }
+  return { parse, free, ev, toTeX, isPrime };
+})();
+
+/* ---------- Лабораторія: скінченна модель ---------- */
+const M = { n: 6, R: [] };
+function initModel() {
+  const inp = $('#mIn');
+  keypad($('#mKeys'), inp, [['∀'], ['∃'], ['¬'], ['∧'], ['∨'], ['→'], ['↔'], ['='], ['≠'], ['<'], ['≤'], ['+'], ['*'], ['('], [')'], ['x'], ['y'], ['z'], ['E(', 'парне'], ['P(', 'просте'], ['D(', 'ділить'], ['R(', 'ваше відношення']]);
+  const presets = [['Обернений за додаванням', '∀x ∃y (x + y = 0)'], ['Немає найбільшого?', '∀x ∃y (x < y)'], ['Є найменший', '∃x ∀y (x ≤ y)'], ['ℤₙ — поле?', '∀x (x ≠ 0 → ∃y (x * y = 1))'], ['Є парне просте', '∃x (P(x) ∧ E(x))'], ['Квадратний корінь з кожного', '∀x ∃y (y * y = x)'], ['R: ∀x∃y', '∀x ∃y R(x, y)'], ['R: ∃y∀x', '∃y ∀x R(x, y)'], ['R транзитивне', '∀x ∀y ∀z (R(x,y) ∧ R(y,z) → R(x,z))'], ['Вільна змінна', '∃y (x + y = 1 ∧ y < x)']];
+  $('#mPresets').innerHTML = presets.map(p => `<span class="chip" data-f="${esc(p[1])}">${p[0]}</span>`).join('');
+  $$('#mPresets .chip').forEach(c => c.onclick = () => { inp.value = c.dataset.f; run(); });
+  const resetR = kind => { M.R = Array.from({ length: M.n }, (_, x) => Array.from({ length: M.n }, (_, y) => kind === 'lt' ? +(x < y) : kind === 'eq' ? +(x === y) : kind === 'succ' ? +(y === (x + 1) % M.n) : kind === 'rnd' ? +(Math.random() < .35) : 0)); };
+  resetR('succ');
+  $$('[data-rp]').forEach(b => b.onclick = () => { resetR(b.dataset.rp); drawR(); run(); });
+  $('#mN').oninput = () => { M.n = +$('#mN').value; $('#mNo').textContent = M.n; resetR('succ'); drawR(); run(); };
+  function drawR() {
+    let h = '<table class="rgrid"><tr><th>x\\y</th>' + [...Array(M.n).keys()].map(y => `<th>${y}</th>`).join('') + '</tr>';
+    for (let x = 0; x < M.n; x++) h += `<tr><th>${x}</th>` + [...Array(M.n).keys()].map(y => `<td class="${M.R[x][y] ? 'on' : ''}" data-x="${x}" data-y="${y}"></td>`).join('') + '</tr>';
+    $('#mR').innerHTML = h + '</table>';
+    $$('#mR td').forEach(td => td.onclick = () => { M.R[td.dataset.x][td.dataset.y] ^= 1; td.classList.toggle('on'); run(); });
+  }
+  drawR();
+  const freeVals = {};
+  function run() {
+    let f;
+    try { f = FOL.parse(inp.value); $('#mErr').textContent = ''; inp.classList.remove('bad'); }
+    catch (e) { $('#mErr').textContent = errMsg(e); inp.classList.add('bad'); return; }
+    const fv = FOL.free(f);
+    $('#mFree').innerHTML = fv.length ? `<div class="note"><b>Вільні змінні: ${fv.join(', ')}</b>Формула не є реченням — її істинність залежить від оцінки. Задайте значення: ${fv.map(v => `<label class="mono" style="margin-left:8px">${v} = <select data-fv="${v}">${[...Array(M.n).keys()].map(i => `<option ${freeVals[v] === i ? 'selected' : ''}>${i}</option>`).join('')}</select></label>`).join('')}</div>` : '';
+    fv.forEach(v => { if (freeVals[v] === undefined || freeVals[v] >= M.n) freeVals[v] = 0; });
+    $$('#mFree select').forEach(s => s.onchange = () => { freeVals[s.dataset.fv] = +s.value; run(); });
+    const env = {}; fv.forEach(v => env[v] = freeVals[v]);
+    const val = FOL.ev(f, env, M);
+    $('#mOut').innerHTML = `<div class="mathout">${tex(`\\mathbb Z_{${M.n}}\\ ${val ? '\\models' : '\\not\\models'}\\ ` + FOL.toTeX(f), true)}</div><div style="margin:10px 0">${val ? '<span class="badge t">✓ Істинна</span>' : '<span class="badge f">✗ Хибна</span>'}</div><div class="explain">${explain(f, env, 0)}</div>`;
+  }
+  function explain(f, env, depth) {
+    if (depth > 3) return '';
+    const envTxt = Object.keys(env).length ? ' при ' + Object.entries(env).map(([k, v]) => `${k} = ${v}`).join(', ') : '';
+    if (f.t === 'q') {
+      const vals = [...Array(M.n).keys()].map(a => FOL.ev(f.a, { ...env, [f.v]: a }, M));
+      const chips = `<div class="vchips">${vals.map((r, a) => `<span class="vc ${r ? 't' : 'f'}">${f.v}=${a}</span>`).join('')}</div>`;
+      const body = tex(FOL.toTeX(f.a));
+      let txt, pick = -1;
+      if (f.q === 'all') { pick = vals.indexOf(false); txt = pick < 0 ? `Для <b>кожного</b> ${f.v} ∈ ℤ<sub>${M.n}</sub>${envTxt} формула ${body} істинна — квантор ∀ виконано.` : `Контрприклад: <b>${f.v} = ${pick}</b>${envTxt} — для нього ${body} хибна, тому ∀ не виконується.`; }
+      else { pick = vals.indexOf(true); txt = pick >= 0 ? `Свідок: <b>${f.v} = ${pick}</b>${envTxt} — для нього ${body} істинна, тому ∃ виконано.` : `<b>Жодне</b> значення ${f.v}${envTxt} не робить ${body} істинною — квантор ∃ не виконується.`; }
+      let h = `<div class="exl" style="margin-left:${depth * 18}px"><div>${txt}</div>${chips}</div>`;
+      if (f.q === 'all' && pick < 0 && f.a.t === 'q' && f.a.q === 'ex') {
+        const wit = [...Array(M.n).keys()].map(a => { for (let b = 0; b < M.n; b++) if (FOL.ev(f.a.a, { ...env, [f.v]: a, [f.a.v]: b }, M)) return `${f.v}=${a} → ${f.a.v}=${b}`; return null; });
+        h += `<div class="exl" style="margin-left:${(depth + 1) * 18}px"><div>Свідки для ∃${f.a.v} (своє ${f.a.v} для кожного ${f.v}):</div><div class="vchips">${wit.map(w => `<span class="vc t">${w}</span>`).join('')}</div></div>`;
+      } else if (pick >= 0) h += explain(f.a, { ...env, [f.v]: pick }, depth + 1);
+      return h;
+    }
+    if (depth === 0) return '';
+    const v = FOL.ev(f, env, M);
+    return `<div class="exl" style="margin-left:${depth * 18}px"><div>${envTxt ? envTxt.slice(4).replace(/^/, 'Для ') + ': ' : ''}${tex(FOL.toTeX(f))} — <b style="color:${v ? 'var(--true)' : 'var(--false)'}">${v ? 'істинна' : 'хибна'}</b>.</div></div>`;
+  }
+  inp.addEventListener('input', debounce(run, 300)); run();
+}
+
+/* ---------- Лабораторія: порядок кванторів ---------- */
+function initOrder() {
+  const S = ['Оля', 'Петро', 'Іра', 'Максим'], L = ['Python', 'C++', 'Java', 'Haskell'];
+  let Rm = [[1, 0, 1, 0], [1, 1, 0, 0], [1, 0, 0, 1], [0, 0, 1, 0]];
+  let focus = null;
+  const st = [
+    { id: 'AxEy', f: R`\forall x\,\exists y\,R(x,y)`, w: 'Кожен студент знає хоча б одну мову' },
+    { id: 'EyAx', f: R`\exists y\,\forall x\,R(x,y)`, w: 'Є мова, яку знають усі студенти' },
+    { id: 'AyEx', f: R`\forall y\,\exists x\,R(x,y)`, w: 'Кожну мову знає хоча б хтось' },
+    { id: 'ExAy', f: R`\exists x\,\forall y\,R(x,y)`, w: 'Є студент, який знає всі мови' },
+    { id: 'AA', f: R`\forall x\,\forall y\,R(x,y)`, w: 'Усі знають усе' },
+    { id: 'EE', f: R`\exists x\,\exists y\,R(x,y)`, w: 'Хтось знає хоч щось' }];
+  const row = x => Rm[x], col = y => Rm.map(r => r[y]);
+  function evalS(id) {
+    const n = S.length, m = L.length, I = [...Array(n).keys()], J = [...Array(m).keys()];
+    const mark = Array.from({ length: n }, () => Array(m).fill(''));
+    let v;
+    switch (id) {
+      case 'AxEy': v = I.every(x => row(x).some(Boolean)); I.forEach(x => { const y = row(x).indexOf(1); if (y >= 0) mark[x][y] = 'w'; else J.forEach(j => mark[x][j] = 'c'); }); break;
+      case 'EyAx': { const y = J.find(y => col(y).every(Boolean)); v = y !== undefined; if (v) I.forEach(x => mark[x][y] = 'w'); else J.forEach(j => { const x = col(j).indexOf(0); mark[x][j] = 'c'; }); break; }
+      case 'AyEx': v = J.every(y => col(y).some(Boolean)); J.forEach(y => { const x = col(y).indexOf(1); if (x >= 0) mark[x][y] = 'w'; else I.forEach(i => mark[i][y] = 'c'); }); break;
+      case 'ExAy': { const x = I.find(x => row(x).every(Boolean)); v = x !== undefined; if (v) J.forEach(y => mark[x][y] = 'w'); else I.forEach(i => { const y = row(i).indexOf(0); mark[i][y] = 'c'; }); break; }
+      case 'AA': v = Rm.every(r => r.every(Boolean)); I.forEach(x => J.forEach(y => { if (!Rm[x][y] && !mark.flat().includes('c')) mark[x][y] = 'c'; })); break;
+      case 'EE': v = Rm.some(r => r.some(Boolean)); I.forEach(x => J.forEach(y => { if (Rm[x][y] && !mark.flat().includes('w')) mark[x][y] = 'w'; })); break;
+    }
+    return { v, mark };
+  }
+  function draw() {
+    const mk = focus ? evalS(focus).mark : null;
+    let h = '<table class="ogrid"><tr><th></th>' + L.map(l => `<th>${l}</th>`).join('') + '</tr>';
+    S.forEach((s, x) => { h += `<tr><th>${s}</th>` + L.map((_, y) => `<td class="${Rm[x][y] ? 'on' : ''} ${mk && mk[x][y] ? 'm-' + mk[x][y] : ''}" data-x="${x}" data-y="${y}">${Rm[x][y] ? '✓' : ''}</td>`).join('') + '</tr>'; });
+    $('#oGrid').innerHTML = h + '</table><p class="hint">Рядки — студенти \\(x\\), стовпчики — мови \\(y\\). Зелена рамка — свідки, червона — контрприклади для обраного твердження.</p>';
+    renderMath($('#oGrid'));
+    $$('#oGrid td').forEach(td => td.onclick = () => { Rm[td.dataset.x][td.dataset.y] ^= 1; draw(); });
+    $('#oStmts').innerHTML = st.map(s => { const v = evalS(s.id).v; return `<div class="ost ${focus === s.id ? 'act' : ''}" data-id="${s.id}"><div>${tex(s.f)}</div><div class="w">${s.w}</div><span class="badge ${v ? 't' : 'f'}">${v ? 'істинне' : 'хибне'}</span></div>`; }).join('');
+    $$('#oStmts .ost').forEach(d => { d.onmouseenter = () => { if (focus !== d.dataset.id) { focus = d.dataset.id; draw(); } }; d.onclick = () => { focus = d.dataset.id; draw(); }; });
+  }
+  $('#oRnd').onclick = () => { Rm = Rm.map(r => r.map(() => +(Math.random() < .45))); draw(); };
+  $('#oDiag').onclick = () => { Rm = Rm.map((r, x) => r.map((_, y) => +(x === y))); focus = 'AxEy'; draw(); };
+  $('#oCol').onclick = () => { Rm = Rm.map(r => r.map((_, y) => +(y === 0) | (Math.random() < .25 ? 1 : 0))); focus = 'EyAx'; draw(); };
+  $('#oClr').onclick = () => { Rm = Rm.map(r => r.map(() => 0)); draw(); };
+  focus = 'AxEy'; draw();
+}
+
+/* ---------- Лабораторія: заперечення ---------- */
+const NEG = (() => {
+  const RELS = ['≤', '≥', '≠', '∉', '∈', '⩽', '⩾', '<=', '>=', '!=', '<', '>', '='];
+  const FLIP = { '<': '≥', '>': '≤', '≤': '>', '≥': '<', '⩽': '>', '⩾': '<', '=': '≠', '≠': '=', '∈': '∉', '∉': '∈', '<=': '>', '>=': '<', '!=': '=' };
+  function parse(s) {
+    let i = 0;
+    const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+    const at = (...xs) => { ws(); return xs.find(x => s.startsWith(x, i)); };
+    function iff() { let a = imp(); let o; while ((o = at('↔', '<->'))) { i += o.length; a = { t: 'bin', op: 'iff', a, b: imp() }; } return a; }
+    function imp() { const a = or(); const o = at('→', '->', '⇒'); if (o) { i += o.length; return { t: 'bin', op: 'imp', a, b: imp() }; } return a; }
+    function or() { let a = and(); let o; while ((o = at('∨'))) { i += o.length; a = { t: 'bin', op: 'or', a, b: and() }; } return a; }
+    function and() { let a = un(); let o; while ((o = at('∧', '&'))) { i += o.length; a = { t: 'bin', op: 'and', a, b: un() }; } return a; }
+    function un() {
+      ws(); if (i >= s.length) throw { msg: 'Твердження обірвалося', pos: i };
+      const c = s[i];
+      if (c === '¬' || c === '!' || c === '~') { i++; return { t: 'not', a: un() }; }
+      if (c === '∀' || c === '∃') {
+        i++; ws(); let j = i; while (j < s.length && /[\p{L}\p{N}_']/u.test(s[j])) j++;
+        if (j === i) throw { msg: 'Після квантора має стояти змінна', pos: i };
+        const v = s.slice(i, j); i = j; let rest = '';
+        const r = RELS.find(x => s.startsWith(x, i));
+        if (r) { i += r.length; let k = i; while (k < s.length && !/[\s(∀∃,]/.test(s[k])) k++; rest = r + s.slice(i, k); i = k; }
+        ws(); if (s[i] === ',' || s[i] === ':') i++;
+        return { t: 'q', q: c, v, res: rest, a: un() };
+      }
+      if (c === '(') { i++; const f = iff(); ws(); if (s[i] !== ')') throw { msg: 'Бракує закривної дужки', pos: i }; i++; return f; }
+      // атом
+      let j = i, d = 0;
+      while (j < s.length) {
+        const ch = s[j];
+        if (ch === '(') d++;
+        else if (ch === ')') { if (d === 0) break; d--; }
+        else if (d === 0 && (ch === '∧' || ch === '∨' || ch === '→' || ch === '↔' || ch === '&' || ch === '⇒' || s.startsWith('->', j) || s.startsWith('<->', j))) break;
+        j++;
+      }
+      const txt = s.slice(i, j).trim(); if (!txt) throw { msg: 'Порожній атом', pos: i };
+      i = j; return { t: 'atom', s: txt };
+    }
+    const f = iff(); ws(); if (i < s.length) throw { msg: `Зайвий символ «${s[i]}»`, pos: i }; return f;
+  }
+  function flipAtom(txt) {
+    let d = 0;
+    for (let k = 0; k < txt.length; k++) {
+      const c = txt[k]; if (c === '(') d++; else if (c === ')') d--;
+      if (d) continue;
+      const r = RELS.find(x => txt.startsWith(x, k));
+      if (r) return txt.slice(0, k).trimEnd() + ' ' + FLIP[r] + ' ' + txt.slice(k + r.length).trimStart();
+    }
+    return null;
+  }
+  const OPS = { and: '∧', or: '∨', imp: '→', iff: '↔' };
+  const sub = x => esc(x).replace(/_\(([^)]*)\)/g, '<sub>$1</sub>').replace(/_([\p{L}\p{N}]+)/gu, '<sub>$1</sub>');
+  function html(f, top = true) {
+    const hl = x => f.hl ? `<span class="hl">${x}</span>` : x;
+    switch (f.t) {
+      case 'atom': return hl(sub(f.s));
+      case 'not': return hl('¬' + (f.a.t === 'atom' ? html(f.a, false) : '(' + html(f.a, false) + ')'));
+      case 'q': return hl(`<b class="qq">${f.q}${esc(f.v)}${esc(f.res)}</b> ` + (f.a.t === 'bin' ? '(' + html(f.a, false) + ')' : html(f.a, false)));
+      case 'bin': { const side = g => g.t === 'bin' && (g.op !== f.op || f.op === 'imp') ? '(' + html(g, false) + ')' : html(g, false); return hl(side(f.a) + ` <span class="op">${OPS[f.op]}</span> ` + side(f.b)); }
+    }
+  }
+  const clone = f => JSON.parse(JSON.stringify(f));
+  const strip = f => { delete f.hl; if (f.a) strip(f.a); if (f.b) strip(f.b); return f; };
+  function stepOnce(root) {
+    let rule = null;
+    function go(f) {
+      if (rule) return f;
+      if (f.t === 'not') {
+        const g = f.a;
+        if (g.t === 'q') { rule = `${g.q === '∀' ? '¬∀ ≡ ∃¬' : '¬∃ ≡ ∀¬'}: квантор змінено на двоїстий${g.res ? ', обмеження «' + g.res + '» не змінюється' : ''}`; return { t: 'q', q: g.q === '∀' ? '∃' : '∀', v: g.v, res: g.res, a: { t: 'not', a: g.a }, hl: 1 }; }
+        if (g.t === 'not') { rule = 'Подвійне заперечення: ¬¬α ≡ α'; const r = g.a; r.hl = 1; return r; }
+        if (g.t === 'bin') {
+          const A = g.a, B = g.b, N = x => ({ t: 'not', a: x });
+          if (g.op === 'and') { rule = 'Закон де Моргана: ¬(α ∧ β) ≡ ¬α ∨ ¬β'; return { t: 'bin', op: 'or', a: N(A), b: N(B), hl: 1 }; }
+          if (g.op === 'or') { rule = 'Закон де Моргана: ¬(α ∨ β) ≡ ¬α ∧ ¬β'; return { t: 'bin', op: 'and', a: N(A), b: N(B), hl: 1 }; }
+          if (g.op === 'imp') { rule = 'Заперечення імплікації: ¬(α → β) ≡ α ∧ ¬β'; return { t: 'bin', op: 'and', a: A, b: N(B), hl: 1 }; }
+          if (g.op === 'iff') { rule = 'Заперечення еквіваленції: ¬(α ↔ β) ≡ (α ∧ ¬β) ∨ (¬α ∧ β)'; return { t: 'bin', op: 'or', a: { t: 'bin', op: 'and', a: A, b: N(B) }, b: { t: 'bin', op: 'and', a: N(clone(A)), b: clone(B) }, hl: 1 }; }
+        }
+        if (g.t === 'atom') { const fl = flipAtom(g.s); if (fl) { rule = 'Заперечення атомарного твердження: відношення замінено на протилежне'; return { t: 'atom', s: fl, hl: 1 }; } return f; }
+      }
+      if (f.a) f.a = go(f.a); if (f.b) f.b = go(f.b);
+      return f;
+    }
+    const r = go(root); return { f: r, rule };
+  }
+  function steps(f) {
+    let cur = { t: 'not', a: clone(f) }; const out = [{ f: clone(cur), rule: 'Записуємо заперечення всього твердження' }];
+    for (let k = 0; k < 40; k++) { const r = stepOnce(strip(clone(cur))); if (!r.rule) break; out.push({ f: clone(r.f), rule: r.rule }); cur = r.f; }
+    return out;
+  }
+  return { parse, steps, html, strip, clone };
+})();
+function initNeg() {
+  const inp = $('#nIn');
+  keypad($('#nKeys'), inp, [['∀'], ['∃'], ['¬'], ['∧'], ['∨'], ['→'], ['↔'], ['∈'], ['ℕ'], ['ℝ'], ['ε'], ['δ'], ['≤'], ['≥'], ['≠'], ['|'], ['−']]);
+  const presets = [
+    ['Границя послідовності', '∀ε>0 ∃N∈ℕ ∀n∈ℕ (n≥N → |a_n − a|<ε)'],
+    ['Неперервність у точці', '∀ε>0 ∃δ>0 ∀x∈E (|x − x0|<δ → |f(x) − f(x0)|<ε)'],
+    ['Рівномірна неперервність', '∀ε>0 ∃δ>0 ∀x∈E ∀y∈E (|x − y|<δ → |f(x) − f(y)|<ε)'],
+    ['Обмеженість', '∃M>0 ∀n∈ℕ |a_n| ≤ M'],
+    ['Фундаментальність', '∀ε>0 ∃N∈ℕ ∀m∈ℕ ∀n∈ℕ (m≥N ∧ n≥N → |a_m − a_n|<ε)'],
+    ['Зростання', '∀n∈ℕ a_n ≤ a_(n+1)'],
+    ['Нескінченність простих', '∀n∈ℕ ∃p∈ℕ (p>n ∧ p∈Prime)'],
+  ];
+  $('#nPresets').innerHTML = presets.map(p => `<span class="chip" data-f="${esc(p[1])}">${p[0]}</span>`).join('');
+  $$('#nPresets .chip').forEach(c => c.onclick = () => { inp.value = c.dataset.f; run(); });
+  function run() {
+    let f;
+    try { f = NEG.parse(inp.value); $('#nErr').textContent = ''; inp.classList.remove('bad'); }
+    catch (e) { $('#nErr').textContent = errMsg(e); inp.classList.add('bad'); return; }
+    const S = NEG.steps(f);
+    $('#nSteps').innerHTML = `<div class="nrow orig"><span class="nno">Твердження</span><div class="nf">${NEG.html(f)}</div></div>` + S.map((s, k) => `<div class="nrow" style="animation-delay:${k * .12}s"><span class="nno">${k === 0 ? '¬' : 'Крок ' + k}</span><div><div class="nf">${NEG.html(s.f)}</div><div class="nrule">${s.rule}</div></div></div>`).join('') +
+      `<div class="nrow final"><span class="nno">Результат</span><div class="nf">${NEG.html(NEG.strip(NEG.clone(S[S.length - 1].f)))}</div></div>`;
+    // гра
+    const fin = NEG.strip(NEG.clone(S[S.length - 1].f)); const moves = [];
+    let g = fin; while (g.t === 'q') { moves.push(g); g = g.a; }
+    $('#nGame').innerHTML = moves.length ? `<p>Щоб довести заперечення, треба виграти гру з такою послідовністю ходів:</p><ol class="moves">${moves.map(m => `<li><b class="qq">${m.q}${esc(m.v)}${esc(m.res)}</b> — ${m.q === '∃' ? `<span class="me">наш хід:</span> ми обираємо ${esc(m.v)}${m.res ? ' (з умовою ' + esc(m.res) + ')' : ''}` : `<span class="opp">хід суперника:</span> він дає довільне ${esc(m.v)}${m.res ? ' (з умовою ' + esc(m.res) + ')' : ''}, і ми маємо відповісти на нього`}</li>`).join('')}<li>Наприкінці має виконуватися умова: <span class="nf">${NEG.html(g)}</span></li></ol><p class="hint">Значення, які обираємо ми, можуть залежати від усіх попередніх ходів суперника.</p>` : '<p class="hint">Твердження не починається з кванторів.</p>';
+  }
+  inp.addEventListener('input', debounce(run, 300)); run();
+}
+
+/* ---------- Прикладні задачі ---------- */
+function initApps() {
+  const St = ['Анна', 'Борис', 'Віка', 'Гліб', 'Дана'], Ex = ['Логіка', 'Аналіз', 'Алгебра', 'Програм.'];
+  let P = [[1, 1, 1, 1], [1, 0, 1, 1], [0, 0, 0, 0], [1, 1, 1, 0], [1, 1, 1, 1]];
+  let q = 'all';
+  const Q = {
+    all: { n: 'Склали всі іспити', f: R`\{s:\ \forall e\ \mathit{Passed}(s,e)\}`, sql: `SELECT s.name FROM Students s
+WHERE NOT EXISTS (
+  SELECT * FROM Exams e
+  WHERE NOT EXISTS (
+    SELECT * FROM Passed p
+    WHERE p.student = s.id AND p.exam = e.id));`, rows: () => St.map((_, i) => P[i].every(Boolean)) },
+    any: { n: 'Склали хоча б один', f: R`\{s:\ \exists e\ \mathit{Passed}(s,e)\}`, sql: `SELECT DISTINCT s.name FROM Students s
+JOIN Passed p ON p.student = s.id;`, rows: () => St.map((_, i) => P[i].some(Boolean)) },
+    none: { n: 'Не склали жодного', f: R`\{s:\ \lnot\exists e\ \mathit{Passed}(s,e)\}=\{s:\ \forall e\ \lnot\mathit{Passed}(s,e)\}`, sql: `SELECT s.name FROM Students s
+WHERE NOT EXISTS (
+  SELECT * FROM Passed p WHERE p.student = s.id);`, rows: () => St.map((_, i) => !P[i].some(Boolean)) },
+    exam: { n: 'Іспити, які склали всі', f: R`\{e:\ \forall s\ \mathit{Passed}(s,e)\}`, sql: `SELECT e.title FROM Exams e
+WHERE NOT EXISTS (
+  SELECT * FROM Students s
+  WHERE NOT EXISTS (
+    SELECT * FROM Passed p
+    WHERE p.student = s.id AND p.exam = e.id));`, cols: () => Ex.map((_, j) => P.every(r => r[j])) },
+  };
+  $('#sqlQ').innerHTML = Object.entries(Q).map(([k, v]) => `<span class="chip ${k === q ? 'on' : ''}" data-q="${k}">${v.n}</span>`).join('');
+  $$('#sqlQ .chip').forEach(c => c.onclick = () => { q = c.dataset.q; $$('#sqlQ .chip').forEach(x => x.classList.toggle('on', x === c)); draw(); });
+  function draw() {
+    const D = Q[q], rs = D.rows ? D.rows() : null, cs = D.cols ? D.cols() : null;
+    let h = '<table class="ogrid"><tr><th></th>' + Ex.map((e, j) => `<th class="${cs && cs[j] ? 'sel' : ''}">${e}</th>`).join('') + '</tr>';
+    St.forEach((s, i) => h += `<tr class="${rs && rs[i] ? 'sel' : ''}"><th>${s}</th>` + Ex.map((_, j) => `<td class="${P[i][j] ? 'on' : ''} ${cs && cs[j] ? 'csel' : ''}" data-i="${i}" data-j="${j}">${P[i][j] ? '✓' : ''}</td>`).join('') + '</tr>');
+    $('#sqlGrid').innerHTML = h + '</table><p class="hint">Клацайте клітинки, щоб змінити таблицю Passed.</p>';
+    $$('#sqlGrid td').forEach(td => td.onclick = () => { P[td.dataset.i][td.dataset.j] ^= 1; draw(); });
+    $('#sqlF').innerHTML = tex(D.f, true);
+    $('#sqlCode').textContent = D.sql;
+    const res = rs ? St.filter((_, i) => rs[i]) : Ex.filter((_, j) => cs[j]);
+    $('#sqlRes').innerHTML = `<b>Результат запиту:</b> ${res.length ? res.map(x => `<span class="badge t" style="margin:2px">${x}</span>`).join(' ') : '<span class="hint">порожня множина</span>'}`;
+  }
+  draw();
+
+  function specs() {
+    const a = $('#arrIn').value.split(/[\s,;]+/).filter(Boolean).map(Number);
+    if (!a.length || a.some(isNaN)) { $('#arrSpecs').innerHTML = '<div class="err">Введіть числа через кому</div>'; return; }
+    const n = a.length, I = [...a.keys()];
+    const cells = mark => `<div class="arr mini">${a.map((x, i) => `<span class="${mark[i] || ''}"><small>${i}</small>${x}</span>`).join('')}</div>`;
+    const S = [];
+    { const i = I.find(i => i < n - 1 && a[i] > a[i + 1]); const ok = i === undefined; const m = {}; if (!ok) { m[i] = 'c'; m[i + 1] = 'c'; } S.push(['Масив упорядкований', R`\forall i\,(0\le i<n-1\to a_i\le a_{i+1})`, ok, ok ? 'Для кожного i сусідні елементи йдуть за неспаданням.' : `Контрприклад: i = ${i}, бо a<sub>${i}</sub> = ${a[i]} > ${a[i + 1]} = a<sub>${i + 1}</sub>.`, m]); }
+    { let p = null; for (let i = 0; i < n && !p; i++) for (let j = i + 1; j < n; j++) if (a[i] === a[j]) { p = [i, j]; break; } const m = {}; if (p) { m[p[0]] = 'c'; m[p[1]] = 'c'; } S.push(['Усі елементи різні', R`\forall i\,\forall j\,(i\ne j\to a_i\ne a_j)`, !p, p ? `Контрприклад: i = ${p[0]}, j = ${p[1]} — однакові значення ${a[p[0]]}.` : 'Жодні два елементи не збігаються.', m]); }
+    { const mx = Math.max(...a), i = a.indexOf(mx), m = { [i]: 'w' }; S.push(['Існує максимальний елемент', R`\exists i\,\forall j\,(a_j\le a_i)`, true, `Свідок: i = ${i} (значення ${mx}). Зверніть увагу: і для скінченного масиву це твердження завжди істинне, а для нескінченної послідовності — ні.`, m]); }
+    { const i = a.findIndex(x => x % 2 === 0), m = {}; if (i >= 0) m[i] = 'w'; S.push(['Є парний елемент', R`\exists i\ \bigl(a_i\equiv 0\pmod 2\bigr)`, i >= 0, i >= 0 ? `Свідок: i = ${i}, a<sub>${i}</sub> = ${a[i]}.` : 'Жоден елемент не парний.', m]); }
+    { let p = null; for (let i = 0; i < n && !p; i++) for (let j = i + 1; j < n; j++) if (a[i] + a[j] === 10) { p = [i, j]; break; } const m = {}; if (p) { m[p[0]] = 'w'; m[p[1]] = 'w'; } S.push(['Є пара із сумою 10', R`\exists i\,\exists j\,(i<j\land a_i+a_j=10)`, !!p, p ? `Свідки: i = ${p[0]}, j = ${p[1]}: ${a[p[0]]} + ${a[p[1]]} = 10.` : 'Такої пари немає.', m]); }
+    $('#arrView').innerHTML = '';
+    $('#arrSpecs').innerHTML = S.map(([n_, f, ok, ex, m]) => `<div class="spec"><div class="spec-h"><b>${n_}</b><span class="badge ${ok ? 't' : 'f'}">${ok ? 'виконується' : 'порушено'}</span></div><div>${tex(f)}</div>${cells(m)}<div class="hint">${ex}</div></div>`).join('');
+  }
+  $('#arrIn').addEventListener('input', debounce(specs, 300)); specs();
+}
+
+/* ---------- Анімація: гра ε–N ---------- */
+function initEps() {
+  const cv = $('#eqCv'); let ctx, W, H;
+  const resize = () => { const r = fitCanvas(cv, w => Math.min(500, Math.max(340, w * .55))); ctx = r.ctx; W = r.w; H = r.h; };
+  resize(); window.addEventListener('resize', resize); App.onShow('anim', resize);
+  const NMAX = 90;
+  const presets = [['1 + (−1)ⁿ/n → 1', '1 + (-1)^n / n', '1'], ['1/n → 0', '1/n', '0'], ['sin n / √n → 0', 'sin(n)/sqrt(n)', '0'], ['(1+1/n)ⁿ → e', '(1+1/n)^n', '2.718281828'], ['(n+1)/(2n) → ½', '(n+1)/(2*n)', '0.5'], ['(−1)ⁿ ↛ 1', '(-1)^n', '1'], ['n/(n+1) ↛ 0.9', 'n/(n+1)', '0.9']];
+  $('#eqPresets').innerHTML = presets.map((p, i) => `<span class="chip ${i === 0 ? 'on' : ''}" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#eqPresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i]; $('#eqF').value = p[1]; $('#eqA').value = p[2]; $$('#eqPresets .chip').forEach(x => x.classList.toggle('on', x === c)); load(); });
+  let seq = null, a = 0, epsMax = 1, t = 0, paused = false, manual = false, Nshow = 1, last = performance.now();
+  function compile(src) {
+    const s = src.replace(/\^/g, '**').replace(/−/g, '-').replace(/π/g, 'PI');
+    if (/[^0-9n+\-*/().,\sA-Za-z]/.test(s)) throw { msg: 'Недопустимий символ у формулі' };
+    const ids = s.match(/[A-Za-z]+/g) || []; const ok = ['n', 'sin', 'cos', 'tan', 'sqrt', 'abs', 'log', 'exp', 'pow', 'PI', 'E', 'floor', 'atan'];
+    const bad = ids.find(x => !ok.includes(x)); if (bad) throw { msg: `Невідомий ідентифікатор «${bad}»` };
+    const f = new Function('n', 'const {sin,cos,tan,sqrt,abs,log,exp,pow,PI,E,floor,atan}=Math; return (' + s + ');');
+    const v = []; for (let n = 1; n <= NMAX; n++) { const x = f(n); if (!isFinite(x)) throw { msg: `a_${n} не визначене` }; v.push(x); } return v;
+  }
+  function load() {
+    try {
+      seq = compile($('#eqF').value); a = parseFloat($('#eqA').value.replace(',', '.')); if (isNaN(a)) throw { msg: 'Введіть число a' };
+      $('#eqErr').textContent = ''; const dev = Math.max(...seq.map(x => Math.abs(x - a))); epsMax = Math.max(dev * 1.05, .05); t = 0; Nshow = 1;
+    } catch (e) { seq = null; $('#eqErr').textContent = errMsg(e); }
+  }
+  ['#eqF', '#eqA'].forEach(id => $(id).addEventListener('input', debounce(load, 400)));
+  $('#eqPause').onclick = () => { paused = !paused; $('#eqPause').textContent = paused ? '▶ Далі' : '⏸ Пауза'; };
+  $('#eqEps').oninput = () => { manual = true; };
+  $('#eqAuto').onclick = () => { manual = false; t = 0; };
+  load();
+  function Nof(eps) { let N = NMAX + 1; for (let n = NMAX; n >= 1; n--) { if (Math.abs(seq[n - 1] - a) < eps) N = n; else break; } return N; }
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; if (!paused) t += dt;
+    ctx.fillStyle = '#12211d'; ctx.fillRect(0, 0, W, H);
+    if (!seq) { requestAnimationFrame(frame); return; }
+    const per = 9, phase = (t % per) / per;
+    const eps = manual ? epsMax * Math.pow(10, -2.5 * (+$('#eqEps').value) / 1000) : epsMax * Math.pow(10, -2.5 * Math.min(1, phase * 1.15));
+    if (!manual) $('#eqEps').value = Math.round(Math.min(1, phase * 1.15) * 1000);
+    const N = Nof(eps), found = N <= NMAX - 8;
+    Nshow += ((found ? N : NMAX + 2) - Nshow) * Math.min(1, dt * 6);
+    const L = 54, Rr = 18, T = 30, B = 40, span = epsMax * 1.15;
+    const X = n => L + (n - 1) / (NMAX - 1) * (W - L - Rr), Y = v => T + (1 - (v - (a - span)) / (2 * span)) * (H - T - B);
+    // осі
+    ctx.strokeStyle = 'rgba(200,220,210,.18)'; ctx.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) { const v = a - span + k * span / 2; ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - Rr, Y(v)); ctx.stroke(); ctx.fillStyle = 'rgba(220,230,220,.55)'; ctx.font = '11px Manrope, system-ui'; ctx.textAlign = 'right'; ctx.fillText(v.toFixed(3), L - 6, Y(v) + 4); }
+    ctx.textAlign = 'center'; [1, 10, 20, 30, 40, 50, 60, 70, 80, 90].forEach(n => { ctx.fillStyle = 'rgba(220,230,220,.55)'; ctx.fillText(n, X(n), H - B + 16); });
+    ctx.fillText('n', W - Rr, H - B + 30);
+    // смуга
+    const g = ctx.createLinearGradient(0, Y(a + eps), 0, Y(a - eps)); g.addColorStop(0, 'rgba(202,157,72,.10)'); g.addColorStop(.5, 'rgba(202,157,72,.28)'); g.addColorStop(1, 'rgba(202,157,72,.10)');
+    ctx.fillStyle = g; ctx.fillRect(L, Y(a + eps), W - L - Rr, Math.max(1.5, Y(a - eps) - Y(a + eps)));
+    ctx.strokeStyle = 'rgba(232,190,110,.8)'; ctx.setLineDash([5, 5]); [a + eps, a - eps].forEach(v => { ctx.beginPath(); ctx.moveTo(L, Y(v)); ctx.lineTo(W - Rr, Y(v)); ctx.stroke(); }); ctx.setLineDash([]);
+    ctx.strokeStyle = '#f0d9a0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(L, Y(a)); ctx.lineTo(W - Rr, Y(a)); ctx.stroke();
+    ctx.fillStyle = '#f0d9a0'; ctx.textAlign = 'left'; ctx.font = '700 12px Manrope, system-ui'; ctx.fillText('a', W - Rr - 10, Y(a) - 6);
+    // лінія N
+    if (Nshow <= NMAX) { const xN = X(Math.max(1, Nshow)); ctx.fillStyle = 'rgba(111,200,170,.08)'; ctx.fillRect(xN, T, W - Rr - xN, H - T - B); ctx.strokeStyle = '#7fd6b4'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xN, T - 6); ctx.lineTo(xN, H - B); ctx.stroke(); ctx.fillStyle = '#9ee6c8'; ctx.font = '800 13px Manrope, system-ui'; ctx.textAlign = 'center'; ctx.fillText('N = ' + Math.round(Nshow), xN, T - 10 + 4 < 14 ? 14 : T - 10); }
+    // точки
+    for (let n = 1; n <= NMAX; n++) {
+      const v = seq[n - 1], inside = Math.abs(v - a) < eps, x = X(n);
+      let y = Y(v), clip = false; if (y < T) { y = T; clip = true; } if (y > H - B) { y = H - B; clip = true; }
+      const tail = found && n >= N;
+      ctx.fillStyle = tail ? '#f3c96b' : inside ? '#8fc9b8' : '#ff7a5c';
+      if (!inside) { ctx.shadowColor = '#ff6a4a'; ctx.shadowBlur = 10; } else if (tail) { ctx.shadowColor = '#f3c96b'; ctx.shadowBlur = 8; }
+      ctx.beginPath(); ctx.arc(x, y, clip ? 2.5 : 3.6, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+    }
+    ctx.fillStyle = '#e8d5a6'; ctx.font = '700 14px Manrope, system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(`ε = ${eps < .001 ? eps.toExponential(2) : eps.toFixed(4)}`, L + 8, T + 16);
+    const bad = []; for (let n = Math.max(1, NMAX - 30); n <= NMAX; n++) if (Math.abs(seq[n - 1] - a) >= eps) bad.push(n);
+    $('#eqInfo').innerHTML = found ? `Суперник: ε = ${eps.toPrecision(3)}. Наша відповідь: <b>N = ${N}</b> — усі члени з номерами n ≥ ${N} (золоті) лежать у смузі (a − ε, a + ε).`
+      : `Для ε = ${eps.toPrecision(3)} на екрані не видно номера N, після якого всі члени в смузі${bad.length ? ` (поза смугою, наприклад, n = ${bad.slice(-3).join(', ')})` : ''}. ${bad.length > 5 ? 'Схоже, суперник знайшов «погане» ε: за будь-якого N є дальший член поза смугою — і послідовність не прямує до a (формула заперечення).' : 'Можливо, N просто більше за 80 — послідовність збігається повільно.'}`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Тест ---------- */
+const QUIZ = [
+  { q: R`Яке з речень істинне в \((\mathbb N,<)\), але хибне в \((\{1,2,3\},<)\)?`, opts: [R`\(\forall x\,\exists y\,(x<y)\)`, R`\(\exists x\,\forall y\,(x\le y)\)`, R`\(\exists x\,\exists y\,(x<y)\)`, R`\(\forall x\,(x\le x)\)`], a: 0, e: R`У \(\{1,2,3\}\) для \(x=3\) більшого елемента немає. Інші речення істинні в обох структурах.` },
+  { q: R`Заперечення \(\forall x\,\exists y\,P(x,y)\) — це…`, opts: [R`\(\exists x\,\forall y\,\lnot P(x,y)\)`, R`\(\forall x\,\exists y\,\lnot P(x,y)\)`, R`\(\exists x\,\exists y\,\lnot P(x,y)\)`, R`\(\lnot\exists x\,\forall y\,P(x,y)\)`], a: 0, e: R`Кожен квантор змінюється на двоїстий, а матриця заперечується.` },
+  { q: R`Яка рівносильність НЕ виконується?`, opts: [R`\(\forall x\,(\varphi\lor\psi)\equiv\forall x\,\varphi\lor\forall x\,\psi\)`, R`\(\forall x\,(\varphi\land\psi)\equiv\forall x\,\varphi\land\forall x\,\psi\)`, R`\(\exists x\,(\varphi\lor\psi)\equiv\exists x\,\varphi\lor\exists x\,\psi\)`, R`\(\lnot\exists x\,\varphi\equiv\forall x\,\lnot\varphi\)`], a: 0, e: R`У \(\mathbb Z\): кожне число парне або непарне, але не «всі парні або всі непарні».` },
+  { q: R`Як правильно записати «існує \(x\in A\), для якого \(\varphi\)»?`, opts: [R`\(\exists x\,(x\in A\land\varphi)\)`, R`\(\exists x\,(x\in A\to\varphi)\)`, R`\(\forall x\,(x\in A\land\varphi)\)`, R`\(\exists x\,(\varphi\to x\in A)\)`], a: 0, e: R`Існування обмежується кон’юнкцією. Запис з імплікацією тривіально істинний для будь-якого \(x\notin A\).` },
+  { q: R`Заперечення \(\forall\varepsilon>0\ \varphi\) — це…`, opts: [R`\(\exists\varepsilon>0\ \lnot\varphi\)`, R`\(\exists\varepsilon\le0\ \lnot\varphi\)`, R`\(\forall\varepsilon\le0\ \lnot\varphi\)`, R`\(\exists\varepsilon>0\ \varphi\)`], a: 0, e: R`Обмеження квантора не заперечується — змінюється лише сам квантор.` },
+  { q: R`Що означає \(\exists\varepsilon>0\ \forall N\in\mathbb N\ \exists n\ge N\ |a_n-a|\ge\varepsilon\)?`, opts: [R`\(a\) не є границею \((a_n)\)`, R`\(a\) є границею \((a_n)\)`, R`\((a_n)\) обмежена`, R`\((a_n)\) монотонна`], a: 0, e: R`Це заперечення означення границі: поза деяким \(\varepsilon\)-околом лежить нескінченно багато членів.` },
+  { q: R`У формулі \(\forall x\,(P(x,y)\to\exists y\,Q(x,y))\) змінна \(y\)…`, opts: [R`має і вільне, і зв’язане входження`, R`лише зв’язана`, R`лише вільна`, R`не входить`], a: 0, e: R`У \(P(x,y)\) вона вільна, а в \(Q(x,y)\) — зв’язана квантором \(\exists y\).` },
+  { q: R`З якого твердження завжди випливає інше?`, opts: [R`З \(\exists y\,\forall x\,R\) випливає \(\forall x\,\exists y\,R\)`, R`З \(\forall x\,\exists y\,R\) випливає \(\exists y\,\forall x\,R\)`, R`Вони рівносильні`, R`Жодне не випливає з іншого`], a: 0, e: R`Якщо одне \(y\) годиться для всіх \(x\), то для кожного \(x\) існує \(y\). Навпаки — ні: \(y\) може залежати від \(x\).` },
+  { q: R`Речення \(\forall x\,(x\ne0\to\exists y\,(x\cdot y=1))\) істинне в \(\mathbb Z_n\) тоді й лише тоді, коли…`, opts: [R`\(n\) просте`, R`\(n\) парне`, R`\(n>2\)`, R`завжди`], a: 0, e: R`Усі ненульові елементи оборотні рівно тоді, коли \(\mathbb Z_n\) — поле, тобто \(n\) просте. Перевірте в лабораторії «Скінченна модель».` },
+  { q: R`Як у SQL виражають квантор загальності «склав усі іспити»?`, opts: [R`через подвійне NOT EXISTS`, R`через JOIN`, R`через DISTINCT`, R`SQL має оператор FORALL`], a: 0, e: R`Використовують рівносильність \(\forall e\,\varphi\equiv\lnot\exists e\,\lnot\varphi\).` },
+  { q: R`Чи існує алгоритм, що визначає загальнозначущість довільної формули першого порядку?`, opts: [R`Ні (теорема Черча)`, R`Так, таблиця істинності`, R`Так, метод резолюцій завжди зупиняється`, R`Так, але лише для речень`], a: 0, e: R`Черч (1936) показав, що такого алгоритму немає. Проте існує повне числення (теорема Геделя про повноту, 1930).` },
+  { q: R`У «грі» для твердження \(\forall\varepsilon\,\exists\delta\ \dots\) хто обирає \(\delta\)?`, opts: [R`Ми (той, хто доводить)`, R`Суперник`, R`Обирається випадково`, R`\(\delta\) задано заздалегідь`], a: 0, e: R`Квантор \(\exists\) — наш хід; \(\delta\) може залежати від \(\varepsilon\), обраного суперником.` },
+];
+
+whenReady(() => {
+  buildNav();
+  initModel(); initOrder(); initNeg(); initApps(); initEps();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>
