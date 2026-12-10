@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Формула включень і виключень · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.terms{display:flex;flex-direction:column;gap:6px}
+.term{padding:6px 12px;border-radius:10px;cursor:default;transition:all .2s;border:1px solid var(--line)}
+.term.p{background:var(--true-l)} .term.m{background:var(--false-l)}
+.term:hover{transform:translateX(4px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+td.neg{color:var(--false);font-weight:800} td.pos{color:var(--true);font-weight:800}
+table.stir td.cur{background:var(--gold)!important;color:var(--green-dd);font-weight:800}
+table.stir td.rec{background:var(--true-l)!important;color:var(--true);font-weight:800}
+table.stir .bell{background:var(--gold-l);font-weight:800;color:var(--gold-d)}
+.parts{display:flex;flex-wrap:wrap;gap:8px;max-height:420px;overflow-y:auto}
+.part{display:flex;gap:4px;padding:5px;border-radius:10px;background:#faf8f3;border:1px solid var(--line);animation:popIn .35s both}
+.blk{padding:3px 8px;border-radius:7px;color:#fff;font-weight:800;font-size:.85rem;white-space:nowrap}
+.people{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:16px 0}
+.pers{display:flex;flex-direction:column;align-items:center;width:62px;animation:popIn .4s both}
+.pers .hat{width:44px;height:26px;border-radius:12px 12px 4px 4px;color:#fff;font-weight:800;display:grid;place-items:center;font-size:.85rem;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+.pers .face{font-size:1.9rem;line-height:1.1}
+.pers small{font-size:.72rem;color:var(--muted);font-weight:700}
+.pers.own .face{filter:drop-shadow(0 0 6px #c0533f)} .pers.own small{color:var(--false)}
+.pers.own .hat{outline:3px solid var(--false)}
+.pstat{width:100%;text-align:center;margin-top:6px}
+.hist{display:flex;gap:10px;align-items:flex-end;height:110px;padding:6px 0}
+.hist div{display:flex;flex-direction:column;align-items:center;gap:3px}
+.hist i{display:block;width:34px;background:linear-gradient(var(--gold),var(--gold-d));border-radius:6px 6px 0 0;transition:height .6s}
+.hist small{font-weight:800;color:var(--muted)}
+.egrid{display:flex;flex-wrap:wrap;gap:3px;margin-top:12px}
+.egrid span{width:34px;height:28px;display:grid;place-items:center;border-radius:6px;font-size:.75rem;font-weight:700;background:#eee9de;color:#9b9488}
+.egrid span.co{background:var(--green);color:#fff}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Формула включень і виключень</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">∪</div><h1>Формула включень і виключень</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Включення-виключення та його плоди">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Формула включень і виключень</h2>
+    <p>Як порахувати об’єкти, що не мають жодної з «поганих» властивостей, якщо властивості перетинаються? Відповідь — знакозмінна сума потужностей перетинів. З неї виростають сюр’єкції, числа Стірлінга й Белла, безлади, функція Ейлера і решето Ератосфена.</p></div>
+
+  <div class="card">
+    <h3>1. Дві та три множини</h3>
+    <div class="grid2">
+      <div>
+        <p>У сумі \(|A|+|B|\) елементи перетину пораховано двічі, тож \[|A\cup B|=|A|+|B|-|A\cap B|.\]Для трьох множин \[|A\cup B\cup C|=|A|+|B|+|C|-|A\cap B|-|A\cap C|-|B\cap C|+|A\cap B\cap C|.\]</p>
+        <p>Елемент, що належить рівно двом множинам, пораховано двічі й один раз віднято; елемент з усіх трьох — тричі додано, тричі віднято й знову додано один раз.</p>
+        <div class="thm"><b>Приклад 5.1</b>Чисел від 1 до 1000, що не діляться ні на 2, ні на 3, ні на 5: \[1000-(500+333+200-166-100-66+33)=1000-734=266.\]</div>
+      </div>
+      <div class="svgbox" id="thVenn"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Загальна формула</h3>
+    <div class="thm"><b>Теорема 5.2</b>Нехай \(A_1,\dots,A_n\subseteq X\), \(A_I=\bigcap_{i\in I}A_i\), \(A_\varnothing=X\). Тоді
+      \[\Bigl|X\setminus\bigcup_{i=1}^n A_i\Bigr|=\sum_{I\subseteq[n]}(-1)^{|I|}\,|A_I|,\qquad \Bigl|\bigcup_{i=1}^n A_i\Bigr|=\sum_{\varnothing\ne I\subseteq[n]}(-1)^{|I|+1}|A_I|.\]</div>
+    <p><b>Чому це правильно.</b> Елемент, що належить рівно \(m\ge1\) множинам, дає внесок \(\sum_{k=0}^{m}(-1)^k\binom mk=(1-1)^m=0\), а елемент, що не належить жодній, — рівно 1. Якщо \(|A_I|\) залежить лише від \(|I|=k\) (позначимо \(N_k\)), формула спрощується: \(\sum_{k=0}^n(-1)^k\binom nkN_k\).</p>
+    <div class="note"><b>Нерівності Бонферроні</b>Якщо обірвати суму на \(r\)-му члені, отримаємо оцінку зверху (при парному \(r\)) або знизу (при непарному). Найпростіший випадок — нерівність Буля \(|A_1\cup\dots\cup A_n|\le\sum|A_i|\).</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>3. Сюр’єкції, числа Стірлінга і Белла</h3>
+      <div class="thm"><b>Теорема 5.4</b>\[\mathrm{Surj}(k,n)=\sum_{j=0}^n(-1)^j\binom nj(n-j)^k.\]</div>
+      <p>«Погана» властивість \(A_i\): значення \(i\) не досягається; тоді \(|A_I|=(n-|I|)^k\).</p>
+      <div class="defn"><b>Означення</b><i>Число Стірлінга другого роду</i> \(S(k,n)\) — кількість розбиттів \(k\)-елементної множини на \(n\) непорожніх невпорядкованих блоків; <i>число Белла</i> \(B_k=\sum_nS(k,n)\) — кількість усіх розбиттів.</div>
+      <p>Сюр’єкція — це розбиття з пронумерованими блоками: \(\mathrm{Surj}(k,n)=n!\,S(k,n)\). Також \(S(k,n)=S(k-1,n-1)+n\,S(k-1,n)\), \(B_{k+1}=\sum_j\binom kjB_j\), а \(x^k=\sum_nS(k,n)\,(x)_n\).</p>
+    </div>
+    <div class="card">
+      <h3>4. Безлади</h3>
+      <p><b>Задача про капелюхи</b> (де Монмор, 1708): гардеробник повертає \(n\) капелюхів навмання. Яка ймовірність, що ніхто не отримає свого? Перестановки без нерухомих точок називають <i>безладами</i>.</p>
+      <div class="thm"><b>Теорема 5.10</b>\[D_n=n!\sum_{j=0}^n\frac{(-1)^j}{j!}=n!\Bigl(1-\frac1{1!}+\frac1{2!}-\dots+\frac{(-1)^n}{n!}\Bigr),\]тому \(D_n/n!\to e^{-1}\approx0{,}3679\); насправді \(D_n\) — найближче ціле до \(n!/e\).</div>
+      <p>Рекурентно: \(D_n=(n-1)(D_{n-1}+D_{n-2})\), \(D_0=1,\ D_1=0\).</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>5. Функція Ейлера</h3>
+      <div class="defn"><b>Означення</b>\(\varphi(n)\) — кількість чисел \(k\in[n]\), взаємно простих з \(n\).</div>
+      <div class="thm"><b>Теорема 5.13</b>Якщо \(n=p_1^{a_1}\cdots p_r^{a_r}\), то \[\varphi(n)=n\prod_{i=1}^r\Bigl(1-\frac1{p_i}\Bigr).\]</div>
+      <p>Наслідки: \(\varphi(p^a)=p^a-p^{a-1}\); \(\varphi(mn)=\varphi(m)\varphi(n)\) при \(\gcd(m,n)=1\); \(\varphi(pq)=(p-1)(q-1)\) — ключ до RSA. Тотожність Гаусса: \(\sum_{d\mid n}\varphi(d)=n\).</p>
+    </div>
+    <div class="card">
+      <h3>6. Решето і задачі з обмеженнями</h3>
+      <p><b>Формула Лежандра.</b> Числа з \([n]\), що не діляться на жодне просте \(p\le\sqrt n\), — це 1 і прості з \((\sqrt n,n]\): \[\pi(n)-\pi(\sqrt n)+1=\sum_{I}(-1)^{|I|}\Bigl\lfloor\frac n{d_I}\Bigr\rfloor.\] Для \(n=100\): \(100-117+45-6+0=22\), тому \(\pi(100)=25\).</p>
+      <p><b>Обмеження зверху.</b> Розв’язки \(x_1+x_2+x_3=10\) з \(0\le x_i\le4\): усіх невід’ємних \(\binom{12}2=66\); «погана» властивість \(x_i\ge5\): \(66-3\binom72+3\binom22=66-63+3=6\).</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>7. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>Нечіткі «погані» властивості</b>Перед застосуванням формули сформулюйте властивості так, щоб їхні перетини легко рахувалися.</div>
+      <div class="warn"><b>Забутий доданок \(I=\varnothing\)</b>У формулі для «жодної властивості» перший доданок — це \(|X|\).</div>
+      <div class="warn"><b>Знаки й хибна симетрія</b>Знак визначається \(|I|\). Спрощена формула з \(N_k\) застосовна, лише коли \(|A_I|\) справді залежить тільки від \(|I|\) — у прикладі з 2, 3, 5 це не так.</div>
+      <div class="warn"><b>\(S(k,n)\) і \(\mathrm{Surj}(k,n)\); \(\varphi(n)\) і прості</b>\(\mathrm{Surj}=n!\,S\). А \(\varphi(n)\) рахує числа, взаємно прості з \(n\), а не прості числа, менші за \(n\).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ВЕНН ============ -->
+<section class="page" id="venn" data-ic="∪" data-title="Діаграма Венна" data-sub="Подільність і включення-виключення">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Включення-виключення на діаграмі Венна</h2>
+    <p>Множини — числа з \(\{1,\dots,N\}\), кратні заданим дільникам. Застосунок порахує кожну ділянку діаграми й покаже, як знакозмінна сума «виправляє» повторний підрахунок. Наведіть курсор на доданок формули, щоб підсвітити відповідну множину.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="flex:1;min-width:120px"><label for="vN">N</label><input id="vN" type="number" value="1000" min="1" max="1000000"></div>
+      <div class="field" style="flex:1;min-width:90px"><label for="va">Дільник a</label><input id="va" type="number" value="2" min="1"></div>
+      <div class="field" style="flex:1;min-width:90px"><label for="vb">Дільник b</label><input id="vb" type="number" value="3" min="1"></div>
+      <div class="field" style="flex:1;min-width:90px"><label for="vc">Дільник c (порожньо — дві множини)</label><input id="vc" type="number" value="5" min="1"></div>
+    </div>
+    <div class="chips" id="vPresets"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="vSvg"></div><p class="hint">Число в кожній ділянці — скільки елементів належить саме цим множинам і не належить іншим.</p></div>
+    <div class="card">
+      <h3>Підрахунок</h3>
+      <div id="vTerms" class="terms"></div>
+      <div id="vRes" class="mathout" style="margin-top:12px"></div>
+      <h4>Чому кожен елемент пораховано один раз</h4>
+      <div class="tbl-wrap"><table class="tt" id="vCheck"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ СЮР'ЄКЦІЇ ============ -->
+<section class="page" id="surj" data-ic="S" data-title="Сюр’єкції і розбиття" data-sub="Стірлінг, Белл">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Сюр’єкції, числа Стірлінга і Белла</h2>
+    <p>Скількома способами розкласти \(k\) різних предметів у \(n\) коробок так, щоб жодна не була порожньою? Якщо коробки пронумеровані — це сюр’єкції, якщо однакові — розбиття множини.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="slider" style="flex:1;min-width:220px"><span class="hint" style="min-width:120px">Предметів \(k\)</span><input type="range" id="sk" min="1" max="10" value="5"><output id="sko">5</output></div>
+      <div class="slider" style="flex:1;min-width:220px"><span class="hint" style="min-width:120px">Коробок \(n\)</span><input type="range" id="sn" min="1" max="8" value="3"><output id="sno">3</output></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Включення-виключення</h3>
+      <div class="tbl-wrap"><table class="tt" id="sTerms"></table></div>
+      <div id="sRes" class="mathout" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h3>Трикутник чисел Стірлінга \(S(k,n)\)</h3>
+      <div class="tbl-wrap"><table class="tt stir" id="sTri"></table></div>
+      <p class="hint">Золота клітинка — обрані \(k,n\); зелені — доданки рекурентності \(S(k,n)=S(k-1,n-1)+n\,S(k-1,n)\). Останній стовпчик — числа Белла.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3 id="sPartH">Усі розбиття</h3>
+    <div id="sParts" class="parts"></div>
+  </div>
+</section>
+
+<!-- ============ БЕЗЛАДИ ============ -->
+<section class="page" id="derange" data-ic="≠" data-title="Безлади" data-sub="Задача про капелюхи">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Задача про капелюхи</h2>
+    <p>Перемішайте капелюхи й подивіться, хто отримав свій. Потім запустіть тисячі експериментів — частка безладів наблизиться до \(1/e\).</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="slider"><span class="hint" style="min-width:110px">Відвідувачів \(n\)</span><input type="range" id="dn" min="2" max="12" value="7"><output id="dno">7</output></div>
+      <div id="dPeople" class="people"></div>
+      <div class="row"><button class="btn gold" id="dShuf">🎩 Перемішати</button><button class="btn ghost" id="dSim">▶ 10 000 експериментів</button></div>
+      <div id="dSimOut" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div id="dFormula" class="mathout"></div>
+      <div class="tbl-wrap" style="margin-top:12px;max-height:360px"><table class="tt" id="dTable"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЕЙЛЕР ============ -->
+<section class="page" id="euler" data-ic="φ" data-title="Функція Ейлера й обмеження" data-sub="φ(n), задачі з обмеженнями">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Функція Ейлера і задачі з обмеженнями</h2>
+    <p>Обидві задачі розв’язує одна формула: «погані» властивості — подільність на просте \(p_i\) або перевищення верхньої межі \(x_i\ge c+1\).</p></div>
+  <div class="card">
+    <h3>\(\varphi(n)\) крок за кроком</h3>
+    <div class="field" style="max-width:260px"><label for="eN">n</label><input id="eN" type="number" value="60" min="1" max="100000"></div>
+    <div id="eForm" class="mathout"></div>
+    <div id="eGrid" class="egrid"></div>
+    <div id="eGauss" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
+    <h3>\(x_1+\dots+x_m=k\), \(0\le x_i\le c\)</h3>
+    <div class="row">
+      <div class="field" style="flex:1"><label>m (змінних)</label><input id="cm" type="number" value="3" min="1" max="8"></div>
+      <div class="field" style="flex:1"><label>k (сума)</label><input id="ck" type="number" value="10" min="0" max="40"></div>
+      <div class="field" style="flex:1"><label>c (верхня межа)</label><input id="cc" type="number" value="4" min="0" max="20"></div>
+    </div>
+    <div id="cOut"></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="Таємний Санта, сервери, паролі">
+  <div class="page-head"><div class="kicker">Включення-виключення в реальному світі</div><h2>Де рахують «жодної поганої властивості»</h2>
+    <p>Будь-яке «хоча б один…» або «жоден не…» — сигнал для формули включень і виключень.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Пароль, що відповідає вимогам сайту</h3>
+      <p>Сайт вимагає, щоб пароль містив хоча б одну малу літеру, одну велику і одну цифру. Скільки таких паролів довжини \(L\)? «Погані» властивості: «немає малих», «немає великих», «немає цифр». Тоді \(|A_I|=(n-\sum_{c\in I}n_c)^L\).</p></div></div>
+    <div class="grid2">
+      <div>
+        <div class="chips" id="pwCls"></div>
+        <div class="slider" style="margin-top:12px"><span class="hint" style="min-width:90px">Довжина \(L\)</span><input type="range" id="pwL" min="3" max="16" value="8"><output id="pwLo">8</output></div>
+      </div>
+      <div id="pwOut"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="app-hero"><div class="num">2</div><div><h3>Таємний Санта</h3>
+        <p>Учасники тягнуть імена з капелюха. Жеребкування вдале, якщо ніхто не витягнув себе — це безлад. Ймовірність успіху з першої спроби ≈ \(1/e\approx37\%\), незалежно від кількості учасників! Застосунок одразу будує випадковий безлад.</p></div></div>
+      <div class="field"><label for="ssNames">Учасники (через кому)</label><input id="ssNames" type="text" value="Оля, Петро, Іра, Максим, Дана, Гліб, Віка"></div>
+      <button class="btn gold sm" id="ssGo">🎁 Розіграти</button>
+      <div class="svgbox" id="ssSvg" style="margin-top:10px"></div>
+      <div id="ssOut" class="hint" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <div class="app-hero"><div class="num">3</div><div><h3>Балансування навантаження</h3>
+        <p>Балансувальник розсилає \(k\) запитів на \(n\) серверів випадково. Яка ймовірність, що жоден сервер не простоює? Сприятливі розподіли — сюр’єкції: \(P=\mathrm{Surj}(k,n)/n^k\).</p></div></div>
+      <div class="slider"><span class="hint" style="min-width:90px">Серверів \(n\)</span><input type="range" id="lbN" min="2" max="12" value="5"><output id="lbNo">5</output></div>
+      <div class="svgbox" id="lbSvg" style="margin-top:10px"></div>
+      <div id="lbOut" class="hint" style="margin-top:6px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Решето Ератосфена">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Решето Ератосфена</h2>
+    <p>Для кожного простого \(p\le\sqrt N\) викреслюємо його кратні, починаючи з \(p^2\). Кожен колір — своє просте. Те, що залишилося, — прості числа. За формулою включень і виключень саме так рахується \(\pi(N)\) (формула Лежандра).</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="slider" style="flex:1;min-width:220px"><span class="hint">N</span><input type="range" id="svN" min="30" max="400" step="10" value="200"><output id="svNo">200</output></div>
+      <div class="slider" style="flex:1;min-width:200px"><span class="hint">Швидкість</span><input type="range" id="svS" min="1" max="10" value="4"></div>
+      <button class="btn gold sm" id="svGo">↻ Спочатку</button>
+    </div>
+    <canvas class="anim" id="svCv" style="margin-top:14px"></canvas>
+    <div id="svInfo" class="hint" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2><p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===== комбінаторні утиліти (BigInt) ===== */
+const R = String.raw;
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const falling = (n, k) => { if (k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+const binom = (n, k) => (k < 0 || n < 0 || k > n) ? 0n : falling(n, k) / fact(k);
+const fmt = b => { const s = String(b); const neg = s[0] === '-'; const t = neg ? s.slice(1) : s; const r = t.length > 4 ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : t; return neg ? '−' + r : r; };
+const fmtTeX = b => fmt(b).replace(/ /g, '\\,').replace('−', '-');
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || d).join('');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+function factorize(n) { const f = []; for (let p = 2; p * p <= n; p++) { if (n % p === 0) { let a = 0; while (n % p === 0) { n /= p; a++; } f.push([p, a]); } } if (n > 1) f.push([n, 1]); return f; }
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const PAL = ['#ca9d48', '#3f8f77', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5', '#a39a3c', '#d08a3c'];
+
+/* ===================== Формула включень і виключень ===================== */
+
+/* ---------- діаграма Венна (спільний малюнок) ---------- */
+function vennSVG(counts, labels, three, outside, hl = []) {
+  const W = 480, H = 380;
+  const C = three ? [[180, 150], [300, 150], [240, 250]] : [[185, 190], [295, 190]];
+  const r = three ? 105 : 120;
+  const col = ['#345a53', '#ca9d48', '#5b7ea6'];
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="18" fill="none" stroke="#d4cec2" stroke-dasharray="6 5"/>`;
+  C.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col[i]}" fill-opacity="${hl.length ? (hl.includes(i) ? .38 : .06) : .16}" stroke="${col[i]}" stroke-width="${hl.includes(i) ? 4 : 2.5}" style="transition:all .3s"/>`);
+  const lp = three ? { 1: [130, 120], 2: [350, 120], 4: [240, 310], 3: [240, 112], 5: [180, 222], 6: [300, 222], 7: [240, 180] } : { 1: [130, 190], 2: [350, 190], 3: [240, 190] };
+  Object.entries(lp).forEach(([m, [x, y]]) => s += `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="19" font-weight="800" fill="#1a2f2b">${counts[m] ?? ''}</text>`);
+  const tl = three ? [[95, 52], [385, 52], [240, 372]] : [[110, 60], [370, 60]];
+  labels.forEach((l, i) => s += `<text x="${tl[i][0]}" y="${tl[i][1]}" text-anchor="middle" font-size="15" font-weight="800" fill="${col[i]}">${l}</text>`);
+  if (outside !== undefined) s += `<text x="${W - 22}" y="${H - 22}" text-anchor="end" font-size="14" font-weight="800" fill="#a77d2e">поза множинами: ${outside}</text>`;
+  return s + '</svg>';
+}
+
+/* ---------- теорія ---------- */
+function initTheory() {
+  $('#thVenn').innerHTML = vennSVG({ 1: '+1', 2: '+1', 4: '+1', 3: '+1', 5: '+1', 6: '+1', 7: '+1' }, ['A', 'B', 'C'], true);
+}
+
+/* ---------- лабораторія Венна ---------- */
+function initVenn() {
+  const presets = [['Приклад 5.1: 2, 3, 5', 1000, 2, 3, 5], ['2 і 3 до 100', 100, 2, 3, ''], ['4, 6, 9 (неспільні дільники)', 500, 4, 6, 9], ['3, 5, 7 до 1000', 1000, 3, 5, 7]];
+  $('#vPresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#vPresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i];['vN', 'va', 'vb', 'vc'].forEach((id, j) => $('#' + id).value = p[j + 1]); upd(); });
+  let state = null;
+  function upd() {
+    const N = Math.min(1e6, Math.max(1, +$('#vN').value | 0));
+    const d = ['va', 'vb', 'vc'].map(id => $('#' + id).value.trim()).filter(Boolean).map(Number).filter(x => x >= 1);
+    if (d.length < 2) { $('#vRes').innerHTML = '<span class="err">Потрібно хоча б два дільники</span>'; return; }
+    const three = d.length >= 3, D = d.slice(0, 3), n = D.length;
+    const reg = {}; let out = 0;
+    for (let x = 1; x <= N; x++) { let m = 0; D.forEach((q, i) => { if (x % q === 0) m |= 1 << i; }); if (m) reg[m] = (reg[m] || 0) + 1; else out++; }
+    const names = ['A', 'B', 'C'];
+    const terms = [];
+    for (let I = 1; I < (1 << n); I++) { const idx = [...Array(n).keys()].filter(i => I >> i & 1); const L = idx.reduce((a, i) => lcm(a, D[i]), 1); terms.push({ I, idx, sign: idx.length % 2 ? 1 : -1, v: Math.floor(N / L), L }); }
+    terms.sort((a, b) => a.idx.length - b.idx.length || a.I - b.I);
+    const uni = terms.reduce((s, t) => s + t.sign * t.v, 0);
+    state = { reg, names, three, out, D, N };
+    drawV([]);
+    $('#vTerms').innerHTML = terms.map(t => `<span class="term ${t.sign > 0 ? 'p' : 'm'}" data-idx="${t.idx.join(',')}">${t.sign > 0 ? '+' : '−'} ${tex('|' + t.idx.map(i => names[i]).join('\\cap ') + '|')} = ⌊${N}/${t.L}⌋ = <b>${t.v}</b></span>`).join('');
+    $$('#vTerms .term').forEach(e => { e.onmouseenter = () => drawV(e.dataset.idx.split(',').map(Number)); e.onmouseleave = () => drawV([]); });
+    $('#vRes').innerHTML = tex(`|${names.slice(0, n).join('\\cup ')}|=${terms.map((t, i) => (i ? (t.sign > 0 ? '+' : '-') : '') + t.v).join('')}=${uni}`, true) +
+      tex(`\\#\\{x\\le ${N}:\\ x \\text{ не ділиться на } ${D.join(',\\ ')}\\}=${N}-${uni}=${N - uni}`, true);
+    let h = '<tr><th>Елемент належить</th><th>Внесок у суму</th><th>Разом</th></tr>';
+    for (let j = 1; j <= n; j++) { const parts = []; for (let i = 1; i <= j; i++) parts.push((i % 2 ? '+' : '-') + binom(j, i)); h += `<tr><td>рівно ${j} множин${j === 1 ? 'і' : 'ам'}</td><td>${tex(parts.join('').replace(/^\+/, ''))}</td><td><b>1</b></td></tr>`; }
+    $('#vCheck').innerHTML = h;
+  }
+  function drawV(hl) { const s = state; if (!s) return; $('#vSvg').innerHTML = vennSVG(s.reg, s.D.map((q, i) => `${s.names[i]}: кратні ${q}`), s.three, s.out, hl); }
+  ['vN', 'va', 'vb', 'vc'].forEach(id => $('#' + id).addEventListener('input', debounce(upd, 300)));
+  upd();
+}
+
+/* ---------- сюр'єкції ---------- */
+function stirlingTable(K, Nn) { const S = Array.from({ length: K + 1 }, () => Array(Nn + 1).fill(0n)); S[0][0] = 1n; for (let k = 1; k <= K; k++) for (let n = 1; n <= Nn; n++) S[k][n] = S[k - 1][n - 1] + BigInt(n) * S[k - 1][n]; return S; }
+function initSurj() {
+  const S = stirlingTable(10, 10);
+  function upd() {
+    const k = +$('#sk').value, n = +$('#sn').value; $('#sko').textContent = k; $('#sno').textContent = n;
+    let h = `<tr><th>${tex('j')}</th><th>${tex('(-1)^j\\binom nj')}</th><th>${tex('(n-j)^k')}</th><th>доданок</th></tr>`, sum = 0n;
+    for (let j = 0; j <= n; j++) { const c = (j % 2 ? -1n : 1n) * binom(n, j), p = BigInt(n - j) ** BigInt(k); sum += c * p; h += `<tr><td>${j}</td><td>${fmt(c)}</td><td>${fmt(p)}</td><td class="${c < 0 ? 'neg' : 'pos'}">${fmt(c * p)}</td></tr>`; }
+    $('#sTerms').innerHTML = h;
+    $('#sRes').innerHTML = tex(`\\mathrm{Surj}(${k},${n})=${fmtTeX(sum)},\\qquad S(${k},${n})=\\frac{${fmtTeX(sum)}}{${n}!}=${fmtTeX(S[k][n])}`, true);
+    let t = '<tr><th>k \\ n</th>' + [...Array(9).keys()].map(j => `<th>${j}</th>`).join('') + `<th class="bell">${tex('B_k')}</th></tr>`;
+    for (let kk = 0; kk <= 10; kk++) { let B = 0n; for (let j = 0; j <= kk && j <= 10; j++) B += S[kk][j]; t += `<tr><th>${kk}</th>` + [...Array(9).keys()].map(j => { const c = kk === k && j === n ? 'cur' : (kk === k - 1 && (j === n || j === n - 1)) ? 'rec' : ''; return `<td class="${c}">${j <= kk ? fmt(S[kk][j]) : ''}</td>`; }).join('') + `<td class="bell">${fmt(B)}</td></tr>`; }
+    $('#sTri').innerHTML = t;
+    // розбиття
+    const total = S[k][n];
+    $('#sPartH').textContent = `Усі розбиття множини {1,…,${k}} на ${n} блок${n === 1 ? '' : n < 5 ? 'и' : 'ів'}: ${fmt(total)}${total > 120n ? ' (показано перші 120)' : ''}`;
+    const out = [], a = Array(k).fill(0);
+    (function go(i, mx) { if (out.length >= 120) return; if (i === k) { if (mx + 1 === n) out.push(a.slice()); return; } if (mx + 1 + (k - i) < n) return; for (let b = 0; b <= Math.min(mx + 1, n - 1); b++) { a[i] = b; go(i + 1, Math.max(mx, b)); } })(0, -1);
+    $('#sParts').innerHTML = out.map((g, idx) => `<div class="part" style="animation-delay:${Math.min(idx, 60) * 15}ms">${[...Array(n).keys()].map(b => `<span class="blk" style="background:${PAL[b % PAL.length]}">${g.map((x, i) => x === b ? i + 1 : null).filter(x => x).join(' ')}</span>`).join('')}</div>`).join('') || '<span class="hint">Розбиттів немає: блоків більше, ніж елементів.</span>';
+  }
+  ['#sk', '#sn'].forEach(id => $(id).oninput = upd); upd();
+}
+
+/* ---------- безлади ---------- */
+function initDerange() {
+  const D = [1n, 0n]; for (let n = 2; n <= 20; n++) D[n] = BigInt(n - 1) * (D[n - 1] + D[n - 2]);
+  const names = ['Оля', 'Петро', 'Іра', 'Макс', 'Дана', 'Гліб', 'Віка', 'Тарас', 'Ніна', 'Юрко', 'Зоя', 'Лев'];
+  let perm = [];
+  const shuffle = n => { const p = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[p[i], p[j]] = [p[j], p[i]]; } return p; };
+  function draw() {
+    const n = perm.length, fixed = perm.filter((v, i) => v === i).length;
+    $('#dPeople').innerHTML = perm.map((h, i) => `<div class="pers ${h === i ? 'own' : ''}" style="animation-delay:${i * 60}ms"><div class="hat" style="background:${PAL[h % PAL.length]}">${names[h][0]}</div><div class="face">🙂</div><small>${names[i]}</small></div>`).join('') +
+      `<div class="pstat">${fixed === 0 ? '<span class="badge t">Безлад: ніхто не отримав свого капелюха</span>' : `<span class="badge f">Свій капелюх отримали: ${fixed}</span>`}</div>`;
+  }
+  function upd() {
+    const n = +$('#dn').value; $('#dno').textContent = n; perm = shuffle(n); draw();
+    const terms = [...Array(n + 1).keys()].map(j => `${j % 2 ? '-' : '+'}\\frac{1}{${j}!}`).join('').replace(/^\+/, '');
+    $('#dFormula').innerHTML = tex(`D_{${n}}=${n}!\\left(${n <= 7 ? terms : '1-\\frac1{1!}+\\dots' + (n % 2 ? '-' : '+') + '\\frac1{' + n + '!}'}\\right)=${fmtTeX(D[n])}`, true) + tex(`\\frac{D_{${n}}}{${n}!}=${(Number(D[n]) / Number(fact(n))).toFixed(8)}\\qquad \\frac1e=${(1 / Math.E).toFixed(8)}`, true);
+    let h = `<tr><th>${tex('n')}</th><th>${tex('D_n')}</th><th>${tex('n!')}</th><th>${tex('D_n/n!')}</th></tr>`;
+    for (let k = 0; k <= 12; k++) h += `<tr class="${k === n ? 'hl' : ''}"><td>${k}</td><td>${fmt(D[k])}</td><td>${fmt(fact(k))}</td><td>${(Number(D[k]) / Number(fact(k))).toFixed(6)}</td></tr>`;
+    $('#dTable').innerHTML = h; $('#dSimOut').innerHTML = '';
+  }
+  $('#dn').oninput = upd; $('#dShuf').onclick = () => { perm = shuffle(+$('#dn').value); draw(); };
+  $('#dSim').onclick = () => {
+    const n = +$('#dn').value, T = 10000; let ok = 0; const hist = Array(n + 1).fill(0);
+    for (let t = 0; t < T; t++) { const p = shuffle(n); const f = p.filter((v, i) => v === i).length; hist[f]++; if (!f) ok++; }
+    const mx = Math.max(...hist);
+    $('#dSimOut').innerHTML = `<p>Частка безладів: <b>${(ok / T).toFixed(4)}</b> (теорія: ${(Number(D[n]) / Number(fact(n))).toFixed(4)}).</p><div class="hist">${hist.slice(0, Math.min(n + 1, 7)).map((c, f) => `<div><i style="height:${c / mx * 90}px"></i><small>${f}</small></div>`).join('')}</div><p class="hint">Розподіл кількості нерухомих точок (0, 1, 2, …) у 10 000 експериментах — він близький до розподілу Пуассона з параметром 1.</p>`;
+  };
+  upd();
+}
+
+/* ---------- Ейлер і обмеження ---------- */
+function initEuler() {
+  function upd() {
+    const n = Math.max(1, Math.min(100000, +$('#eN').value | 0)), f = factorize(n), ps = f.map(x => x[0]);
+    let phi = n; ps.forEach(p => phi = phi / p * (p - 1));
+    const fac = f.map(([p, a]) => a > 1 ? `${p}^{${a}}` : p).join('\\cdot ') || '1';
+    let pie = '';
+    if (ps.length && ps.length <= 4) {
+      const parts = []; for (let k = 1; k <= ps.length; k++) { const vals = []; for (let I = 1; I < (1 << ps.length); I++) { const idx = ps.filter((_, i) => I >> i & 1); if (idx.length === k) vals.push(n / idx.reduce((a, b) => a * b, 1)); } parts.push((k % 2 ? '-' : '+') + '(' + vals.join('+') + ')'); }
+      pie = `\\varphi(${n})=${n}${parts.join('')}=${phi}`;
+    }
+    $('#eForm').innerHTML = tex(`${n}=${fac},\\qquad \\varphi(${n})=${n}${ps.map(p => `\\left(1-\\frac1{${p}}\\right)`).join('')}=${phi}`, true) + (pie ? tex(pie, true) + '<p class="hint" style="text-align:center">Друга формула — включення-виключення: «погана» властивість — ділитися на просте ' + ps.join(', ') + '.</p>' : '');
+    $('#eGrid').innerHTML = n <= 400 ? [...Array(n).keys()].map(i => { const k = i + 1, ok = gcd(k, n) === 1; return `<span class="${ok ? 'co' : ''}" title="gcd(${k}, ${n}) = ${gcd(k, n)}">${k}</span>`; }).join('') : '<p class="hint">Сітка показується для n ≤ 400.</p>';
+    const divs = []; for (let d = 1; d <= n; d++) if (n % d === 0) divs.push(d);
+    if (divs.length <= 24) { const ph = d => { let r = d; factorize(d).forEach(([p]) => r = r / p * (p - 1)); return r; }; $('#eGauss').innerHTML = `<b>Тотожність Гаусса:</b> ${tex(`\\sum_{d\\mid ${n}}\\varphi(d)=${divs.map(ph).join('+')}=${n}`)}`; } else $('#eGauss').innerHTML = '';
+  }
+  $('#eN').addEventListener('input', debounce(upd, 250)); upd();
+  function cons() {
+    const m = Math.max(1, Math.min(8, +$('#cm').value | 0)), k = Math.max(0, Math.min(40, +$('#ck').value | 0)), c = Math.max(0, Math.min(20, +$('#cc').value | 0));
+    let total = 0n; const rows = [];
+    for (let j = 0; j <= m; j++) { const r = k - j * (c + 1); if (r < 0) break; const t = binom(m, j) * binom(r + m - 1, m - 1); total += (j % 2 ? -1n : 1n) * t; rows.push(`${j % 2 ? '-' : (j ? '+' : '')}\\binom{${m}}{${j}}\\binom{${r + m - 1}}{${m - 1}}`); }
+    let brute = null; if (Math.pow(c + 1, m) <= 2e6) { brute = 0; const go = (i, s) => { if (i === m) { if (s === k) brute++; return; } for (let v = 0; v <= c && s + v <= k; v++) go(i + 1, s + v); }; go(0, 0); }
+    $('#cOut').innerHTML = `<div class="mathout">${tex(`\\#=\\sum_{j\\ge0}(-1)^j\\binom{${m}}{j}\\binom{${k}-${c + 1}j+${m - 1}}{${m - 1}}=${rows.join('')}=${fmtTeX(total)}`, true)}</div><p class="hint">«Погана» властивість \\(A_i\\): \\(x_i\\ge ${c + 1}\\). Заміна \\(x_i'=x_i-${c + 1}\\) зводить перетини до «зірочок і перегородок».${brute !== null ? ` Перевірка повним перебором: <b>${brute}</b> ✓` : ''}</p>`;
+    renderMath($('#cOut'));
+  }
+  ['#cm', '#ck', '#cc'].forEach(id => $(id).addEventListener('input', debounce(cons, 250))); cons();
+}
+
+/* ---------- прикладні ---------- */
+function initApps() {
+  const CL = [['малі a–z', 26], ['великі A–Z', 26], ['цифри 0–9', 10], ['символи', 32]], on = [true, true, true, false];
+  $('#pwCls').innerHTML = CL.map((c, i) => `<span class="chip ${on[i] ? 'on' : ''}" data-i="${i}">${c[0]} (${c[1]})</span>`).join('');
+  $$('#pwCls .chip').forEach(c => c.onclick = () => { on[c.dataset.i] = !on[c.dataset.i]; c.classList.toggle('on'); pw(); });
+  $('#pwL').oninput = pw;
+  function pw() {
+    const L = +$('#pwL').value; $('#pwLo').textContent = L;
+    const cls = CL.filter((_, i) => on[i]); if (!cls.length) { $('#pwOut').innerHTML = '<p class="hint">Оберіть класи символів.</p>'; return; }
+    const n = cls.reduce((s, c) => s + c[1], 0); let good = 0n; const parts = [];
+    for (let I = 0; I < (1 << cls.length); I++) { const idx = cls.filter((_, i) => I >> i & 1); const rest = n - idx.reduce((s, c) => s + c[1], 0); const t = BigInt(rest) ** BigInt(L); const sg = idx.length % 2 ? -1n : 1n; good += sg * t; parts.push(`${sg < 0 ? '-' : (I ? '+' : '')}${rest}^{${L}}`); }
+    const all = BigInt(n) ** BigInt(L), frac = Number(good * 10000n / all) / 100;
+    $('#pwOut').innerHTML = `<div class="mathout">${tex(parts.join(''), true)}</div><div class="grid2" style="gap:10px;margin-top:10px"><div class="stat"><div class="k">Усіх паролів</div><div class="v" style="font-size:.95rem">${fmt(all)}</div></div><div class="stat"><div class="k">Відповідають вимогам</div><div class="v" style="font-size:.95rem">${fmt(good)}</div></div></div><p class="hint">Частка: ${frac}% — вимоги «відсіюють» ${(100 - frac).toFixed(2)}% усіх рядків. Знаки чергуються за кількістю «заборонених» класів.</p>`;
+  }
+  pw();
+  function ss() {
+    const names = $('#ssNames').value.split(',').map(s => s.trim()).filter(Boolean); const n = names.length;
+    if (n < 2) { $('#ssOut').textContent = 'Потрібно хоча б двоє учасників'; return; }
+    let p, tries = 0; do { p = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[p[i], p[j]] = [p[j], p[i]]; } tries++; } while (p.some((v, i) => v === i));
+    const W = 420, H = 320, cx = W / 2, cy = H / 2, Rr = 120, P = names.map((_, i) => [cx + Rr * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / n), cy + Rr * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / n)]);
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><marker id="sa" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#ca9d48"/></marker></defs>`;
+    p.forEach((t, i) => { const [x1, y1] = P[i], [x2, y2] = P[t], dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L; s += `<path d="M${x1 + ux * 26},${y1 + uy * 26} Q${cx + (x1 + x2 - 2 * cx) * .25 - uy * 20},${cy + (y1 + y2 - 2 * cy) * .25 + ux * 20} ${x2 - ux * 30},${y2 - uy * 30}" fill="none" stroke="#ca9d48" stroke-width="2" marker-end="url(#sa)" style="animation:fadeIn .4s ${i * .12}s both"/>`; });
+    P.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="24" fill="#345a53"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${esc(names[i].slice(0, 6))}</text>`);
+    $('#ssSvg').innerHTML = s + '</svg>';
+    $('#ssOut').innerHTML = `Знадобилося спроб жеребкування: <b>${tries}</b>. Ймовірність успіху однієї спроби: D<sub>${n}</sub>/${n}! ≈ ${(n <= 20 ? (() => { let d0 = 1, d1 = 0; for (let k = 2; k <= n; k++) [d0, d1] = [d1, (k - 1) * (d0 + d1)]; let f = 1; for (let k = 2; k <= n; k++) f *= k; return n === 1 ? 0 : d1 / f; })() : 1 / Math.E).toFixed(4)}; у середньому потрібно ≈ e ≈ 2,72 спроби.`;
+  }
+  $('#ssGo').onclick = ss; ss();
+  function lb() {
+    const n = +$('#lbN').value; $('#lbNo').textContent = n;
+    const S = stirlingTable(Math.max(80, 7 * n), n), kmax = 7 * n, pts = [];
+    for (let k = n; k <= kmax; k++) { const surj = fact(n) * S[k][n]; pts.push([k, Number(surj * 10000n / (BigInt(n) ** BigInt(k))) / 10000]); }
+    const W = 420, H = 210, L = 36, B = 26, X = k => L + (k - n) / (kmax - n) * (W - L - 10), Y = p => 10 + (1 - p) * (H - 10 - B);
+    const k50 = pts.find(p => p[1] >= .5), k95 = pts.find(p => p[1] >= .95);
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    [0, .5, 1].forEach(p => s += `<line x1="${L}" x2="${W - 10}" y1="${Y(p)}" y2="${Y(p)}" stroke="${p === .5 ? '#ca9d48' : '#ddd6c8'}" stroke-dasharray="${p === .5 ? '4 4' : ''}"/><text x="${L - 4}" y="${Y(p) + 4}" text-anchor="end" font-size="10" fill="#5f6d6a">${p * 100}%</text>`);
+    s += `<polyline fill="none" stroke="#345a53" stroke-width="2.5" points="${pts.map(([k, p]) => X(k) + ',' + Y(p)).join(' ')}"/>`;
+    if (k50) s += `<circle cx="${X(k50[0])}" cy="${Y(k50[1])}" r="5" fill="#c0533f"/>`;
+    [n, Math.round((n + kmax) / 2), kmax].forEach((k, i) => s += `<text x="${X(k)}" y="${H - 8}" text-anchor="${['start', 'middle', 'end'][i]}" font-size="10" fill="#5f6d6a">k=${k}</text>`);
+    $('#lbSvg').innerHTML = s + '</svg>';
+    $('#lbOut').innerHTML = `Щоб з імовірністю ≥ 50% жоден з ${n} серверів не простоював, потрібно k ≥ <b>${k50 ? k50[0] : '—'}</b> запитів; для 95% — k ≥ <b>${k95 ? k95[0] : '> ' + kmax}</b>. Для k = n ймовірність лише n!/nⁿ = ${(Number(fact(n)) / Math.pow(n, n)).toFixed(4)}.`;
+  }
+  $('#lbN').oninput = lb; lb();
+}
+
+/* ---------- анімація: решето ---------- */
+function initSieve() {
+  const cv = $('#svCv'); let ctx, W, H, N, cols, cell, ev, t, last = performance.now(), cross, firstBy, cur;
+  function setup() {
+    N = +$('#svN').value; $('#svNo').textContent = N;
+    W = cv.clientWidth || 900; cols = Math.max(10, Math.min(20, Math.floor(W / 44))); cell = W / cols;
+    const rows = Math.ceil(N / cols); const r = fitCanvas(cv, rows * cell + 50); ctx = r.ctx; W = r.w; H = r.h;
+    ev = []; for (let p = 2; p * p <= N; p++) if (isPrime(p)) { ev.push({ p, m: null }); for (let m = p * p; m <= N; m += p) ev.push({ p, m }); }
+    t = 0; cross = new Map(); firstBy = new Map(); cur = null;
+  }
+  $('#svN').oninput = setup; $('#svGo').onclick = setup; window.addEventListener('resize', setup); App.onShow('anim', setup);
+  setup();
+  const primesSmall = []; for (let p = 2; p < 30; p++) if (isPrime(p)) primesSmall.push(p);
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    const sp = +$('#svS').value; t += dt * sp * 6;
+    const k = Math.min(ev.length, Math.floor(t));
+    for (let i = cross.size + [...firstBy.keys()].length * 0; i < k; i++) { }
+    // застосувати події до k
+    while ((cur === null ? 0 : cur + 1) < k) { cur = cur === null ? 0 : cur + 1; const e = ev[cur]; if (e.m !== null && !cross.has(e.m)) cross.set(e.m, { p: e.p, at: now }); }
+    const active = ev[Math.max(0, k - 1)];
+    ctx.fillStyle = '#12211d'; ctx.fillRect(0, 0, W, H);
+    const done = k >= ev.length;
+    let pcount = 0;
+    for (let x = 1; x <= N; x++) {
+      const i = x - 1, cx = (i % cols) * cell, cy = Math.floor(i / cols) * cell + 6;
+      const c = cross.get(x), isP = isPrime(x), proc = active && x === active.p && !done;
+      const age = c ? Math.min(1, (now - c.at) / 300) : 0;
+      let fill = 'rgba(255,255,255,.04)', txt = '#cfe3dc';
+      if (x === 1) { fill = 'rgba(255,255,255,.02)'; txt = '#56706a'; }
+      if (c) { const col = PAL[primesSmall.indexOf(c.p) % PAL.length]; fill = col + '33'; txt = col; }
+      if (isP && (done || (active && x <= active.p) || x * x > N && done)) { pcount++; }
+      const showP = isP && (done || (active && x <= active.p));
+      if (showP) { fill = 'rgba(243,201,107,.22)'; txt = '#ffe2a0'; }
+      if (proc) { ctx.shadowColor = '#f3c96b'; ctx.shadowBlur = 20; fill = '#ca9d48'; txt = '#1a2f2b'; }
+      ctx.fillStyle = fill; const pad = 3 + (c ? (1 - age) * 6 : 0);
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx + pad, cy + pad, cell - 2 * pad, cell - 2 * pad, 8) : ctx.rect(cx + pad, cy + pad, cell - 2 * pad, cell - 2 * pad); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = txt; ctx.font = `${showP || proc ? 800 : 600} ${Math.max(10, cell * .32)}px Manrope, system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(x, cx + cell / 2, cy + cell / 2 + 1);
+      if (c) { ctx.strokeStyle = PAL[primesSmall.indexOf(c.p) % PAL.length]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + cell * .22, cy + cell * .78); ctx.lineTo(cx + cell * .22 + cell * .56 * age, cy + cell * .78 - cell * .56 * age); ctx.stroke(); }
+    }
+    const pi = [...Array(N).keys()].filter(i => isPrime(i + 1)).length;
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.font = '700 14px Manrope, system-ui'; ctx.fillStyle = '#e8d5a6';
+    ctx.fillText(done ? `Готово: π(${N}) = ${pi} простих чисел` : `Просте p = ${active ? active.p : 2}: викреслюємо кратні, починаючи з p² = ${active ? active.p * active.p : 4}`, 10, H - 14);
+    $('#svInfo').innerHTML = done ? `Залишилося ${pi} простих чисел. Достатньо було «просіяти» лише прості p ≤ √${N} ≈ ${Math.sqrt(N).toFixed(1)}: кожне складене m ≤ ${N} має простий дільник p ≤ √m.` : 'Кожне складене число викреслюється вперше своїм найменшим простим дільником (його колір).';
+    if (done && t > ev.length + 40) setup();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- тест ---------- */
+const QUIZ = [
+  { q: R`\(|A\cup B\cup C|\) дорівнює…`, opts: [R`\(\sum|A|-\sum|A\cap B|+|A\cap B\cap C|\)`, R`\(|A|+|B|+|C|\)`, R`\(\sum|A|-|A\cap B\cap C|\)`, R`\(\sum|A|+\sum|A\cap B|-|A\cap B\cap C|\)`], a: 0, e: R`Знаки чергуються за кількістю множин у перетині.` },
+  { q: R`Скільки чисел від 1 до 100 не діляться ні на 2, ні на 3?`, opts: [R`\(33\)`, R`\(34\)`, R`\(50\)`, R`\(17\)`], a: 0, e: R`\(100-(50+33-16)=33\).` },
+  { q: R`Чому дорівнює \(\sum_{k=0}^{m}(-1)^k\binom mk\) при \(m\ge1\)?`, opts: [R`\(0\)`, R`\(1\)`, R`\(2^m\)`, R`\((-1)^m\)`], a: 0, e: R`Це \((1-1)^m=0\) — саме тому кожен елемент, що має хоча б одну властивість, у формулі «зникає».` },
+  { q: R`Кількість сюр’єкцій \([4]\to[2]\) дорівнює…`, opts: [R`\(14\)`, R`\(16\)`, R`\(8\)`, R`\(12\)`], a: 0, e: R`\(2^4-2\cdot1^4+0=14\): усі відображення, крім двох сталих.` },
+  { q: R`Як пов’язані \(\mathrm{Surj}(k,n)\) і \(S(k,n)\)?`, opts: [R`\(\mathrm{Surj}(k,n)=n!\,S(k,n)\)`, R`\(\mathrm{Surj}(k,n)=k!\,S(k,n)\)`, R`\(\mathrm{Surj}(k,n)=S(k,n)\)`, R`\(S(k,n)=n!\,\mathrm{Surj}(k,n)\)`], a: 0, e: R`Сюр’єкція — розбиття на \(n\) блоків, які ще й пронумеровано (\(n!\) способів).` },
+  { q: R`Чому дорівнює число Белла \(B_3\)?`, opts: [R`\(5\)`, R`\(3\)`, R`\(6\)`, R`\(4\)`], a: 0, e: R`\(S(3,1)+S(3,2)+S(3,3)=1+3+1=5\).` },
+  { q: R`Скільки безладів у множині з 4 елементів?`, opts: [R`\(9\)`, R`\(8\)`, R`\(11\)`, R`\(6\)`], a: 0, e: R`\(D_4=24\left(1-1+\frac12-\frac16+\frac1{24}\right)=9\).` },
+  { q: R`До чого прямує \(D_n/n!\)?`, opts: [R`\(1/e\)`, R`\(0\)`, R`\(1/2\)`, R`\(1\)`], a: 0, e: R`Це частинні суми ряду для \(e^{-1}\approx0{,}3679\).` },
+  { q: R`Чому дорівнює \(\varphi(36)\)?`, opts: [R`\(12\)`, R`\(18\)`, R`\(24\)`, R`\(11\)`], a: 0, e: R`\(36\left(1-\frac12\right)\left(1-\frac13\right)=12\).` },
+  { q: R`Для різних простих \(p,q\) значення \(\varphi(pq)\) дорівнює…`, opts: [R`\((p-1)(q-1)\)`, R`\(pq-1\)`, R`\(p+q-1\)`, R`\(pq-p-q\)`], a: 0, e: R`\(pq\left(1-\frac1p\right)\left(1-\frac1q\right)=(p-1)(q-1)\) — ключова рівність для RSA.` },
+  { q: R`Що рахує \(\varphi(n)\)?`, opts: [R`числа з \([n]\), взаємно прості з \(n\)`, R`прості числа, менші за \(n\)`, R`дільники \(n\)`, R`прості дільники \(n\)`], a: 0, e: R`Типова помилка — плутати \(\varphi(n)\) з кількістю простих чисел.` },
+  { q: R`Скільки розв’язків має \(x_1+x_2=5\) з \(0\le x_i\le3\)?`, opts: [R`\(2\)`, R`\(6\)`, R`\(4\)`, R`\(3\)`], a: 0, e: R`\(\binom61-2\binom21=6-4=2\): це \((2,3)\) і \((3,2)\).` },
+];
+
+whenReady(() => {
+  buildNav();
+  initTheory(); initVenn(); initSurj(); initDerange(); initEuler(); initApps(); initSieve();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>

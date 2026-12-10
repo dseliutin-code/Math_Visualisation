@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Асимптотика та екстремальна комбінаторика · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{fill-opacity:.1}50%{fill-opacity:.3}}
+.pulse{animation:pulse 1.2s infinite}
+ul.tight{margin:6px 0;padding-left:20px} ul.tight li{margin:3px 0}
+.chains{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.chains span{border-left:5px solid;padding:4px 10px;background:#faf8f3;border-radius:0 8px 8px 0;font-weight:700;font-size:.92rem}
+table.esg{border-collapse:separate;border-spacing:3px;margin:0 auto}
+table.esg th{font-size:.78rem;color:var(--muted);padding:2px 6px}
+table.esg td{min-width:38px;height:32px;text-align:center;border-radius:7px;background:#f1ede4;font-weight:800;font-size:.85rem;color:var(--green-d)}
+table.esg td.out{background:repeating-linear-gradient(45deg,#f8e1dc 0 6px,#fbefec 6px 12px)}
+table.esg td.has{background:var(--green);color:#fff} table.esg td.out.has{background:var(--false);color:#fff}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Асимптотика та екстремальна комбінаторика</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">∼</div><h1>Асимптотика та екстремальна комбінаторика</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Оцінки, порядки, Рамсей">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Асимптотика та елементи екстремальної комбінаторики</h2>
+    <p>Точні відповіді в комбінаториці часто громіздкі, тому важливо вміти їх оцінювати. А екстремальна комбінаторика питає: якою найбільшою чи найменшою може бути структура з заданими властивостями — і де неминуче виникає порядок.</p></div>
+
+  <div class="card">
+    <h3>1. Асимптотичні позначення</h3>
+    <div class="grid2">
+      <div>
+        <ul class="tight">
+          <li>\(f=O(g)\): \(|f(n)|\le Cg(n)\) для \(n\ge n_0\);</li>
+          <li>\(f=\Omega(g)\): \(f(n)\ge cg(n)\), \(c\gt 0\);</li>
+          <li>\(f=\Theta(g)\): одночасно \(O(g)\) і \(\Omega(g)\);</li>
+          <li>\(f=o(g)\): \(f(n)/g(n)\to0\);</li>
+          <li>\(f\sim g\): \(f(n)/g(n)\to1\).</li>
+        </ul>
+        <p>Наприклад, \(n^2+100n=\Theta(n^2)\) і \(n^2+100n\sim n^2\); \(\ln n=o(n^\varepsilon)\); \(F_n\sim\varphi^n/\sqrt5\). Запис \(f=O(g)\) означає належність класу.</p>
+      </div>
+      <div class="svgbox" id="thGrowth"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>2. Оцінки факторіала</h3>
+      <div class="thm"><b>Теорема 7.1</b>\[e\left(\frac ne\right)^n\le n!\le en\left(\frac ne\right)^n.\]Доведення: \(\ln n!=\sum\ln k\) порівнюють з інтегралами \(\int\ln x\,dx\).</div>
+      <div class="thm"><b>Формула Стірлінга</b>\[n!\sim\sqrt{2\pi n}\left(\frac ne\right)^n.\]Відносна похибка близько \(\frac1{12n}\): вже для \(n=10\) — менше 1%.</div>
+    </div>
+    <div class="card">
+      <h3>3. Оцінки біноміальних коефіцієнтів</h3>
+      <div class="thm"><b>Твердження 7.3–7.5</b>\[\left(\frac nk\right)^k\le\binom nk\le\left(\frac{en}k\right)^k,\qquad \binom{2n}n\sim\frac{4^n}{\sqrt{\pi n}},\]\[\sum_{k\le\alpha n}\binom nk\le2^{H(\alpha)n},\quad H(\alpha)=-\alpha\log_2\alpha-(1-\alpha)\log_2(1-\alpha),\ \ 0\lt \alpha\le\tfrac12.\]</div>
+      <p>Ентропійна оцінка каже, що «розріджених» двійкових слів (з часткою одиниць \(\le\alpha\)) експоненційно мало — на цьому ґрунтується стиснення даних.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>4. Частково впорядковані множини</h3>
+    <div class="grid2">
+      <div>
+        <div class="defn"><b>Означення</b>Ч.в.м. — пара \((P,\le)\), де \(\le\) рефлексивне, антисиметричне й транзитивне. <i>Ланцюг</i> — множина попарно порівнянних елементів, <i>антиланцюг</i> — попарно непорівнянних. <i>Висота</i> — найбільша потужність ланцюга, <i>ширина</i> — антиланцюга.</div>
+        <div class="thm"><b>Теорема Мірського (1971)</b>Висота скінченної ч.в.м. дорівнює найменшій кількості антиланцюгів, на які її можна розбити.</div>
+        <div class="thm"><b>Теорема Ділворта (1950)</b>Ширина скінченної ч.в.м. дорівнює найменшій кількості ланцюгів, на які її можна розбити.</div>
+      </div>
+      <div>
+        <p>Приклад: у \(([10],\mid)\) антиланцюг \(\{6,7,8,9,10\}\) має потужність 5, а розбиття на 5 ланцюгів дають «непарні частини»: \(\{1,2,4,8\},\{3,6\},\{5,10\},\{7\},\{9\}\). Ланцюг \(1\mid2\mid4\mid8\) має довжину 4 — і рівнів (антиланцюгів) теж 4.</p>
+        <div class="thm"><b>Теорема Шпернера (1928)</b>Ширина булевої решітки \(B_n=(2^{[n]},\subseteq)\) дорівнює \(\binom{n}{\lfloor n/2\rfloor}\). Доведення — нерівність LYM: \(\sum_{A\in\mathcal F}\binom n{|A|}^{-1}\le1\) для антиланцюга \(\mathcal F\).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>5. Лема Ердеша–Секереша</h3>
+      <div class="thm"><b>Теорема (1935)</b>Кожна послідовність з \(rs+1\) попарно різних чисел містить зростаючу підпослідовність довжини \(r+1\) або спадну довжини \(s+1\).</div>
+      <p>Кожному члену \(a_k\) зіставимо пару \((i_k,d_k)\) — довжини найдовших зростаючої і спадної підпослідовностей, що закінчуються в \(a_k\). Пари попарно різні: якщо \(j\lt k\) і \(a_j\lt a_k\), то \(i_k\gt i_j\); якщо \(a_j\gt a_k\), то \(d_k\gt d_j\). Якби \(i_k\le r\) і \(d_k\le s\), пар було б не більше \(rs\) — принцип Діріхле.</p>
+    </div>
+    <div class="card">
+      <h3>6. Теорема Рамсея</h3>
+      <div class="thm"><b>Твердження 7.14</b>За будь-якого фарбування ребер \(K_6\) у два кольори існує одноколірний трикутник. Для \(K_5\) це не так.</div>
+      <p>Вершина \(v\) у \(K_6\) має 5 ребер, тож за Діріхле принаймні 3 одного кольору (скажімо, червоні) — до \(x,y,z\). Якщо хоч одне ребро між ними червоне — червоний трикутник; інакше \(xyz\) синій.</p>
+      <div class="thm"><b>Оцінки</b>\(R(s,t)\le\binom{s+t-2}{s-1}\), отже \(R(k,k)\lt 4^k\); Ердеш (1947, імовірнісний метод): \(R(k,k)\gt 2^{k/2}\).</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>7. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>\(\sim\) і \(\Theta\)</b>\(2n^2=\Theta(n^2)\), але \(2n^2\not\sim n^2\).</div>
+      <div class="warn"><b>«Скорочення» в показнику</b>З \(f\sim g\) не випливає \(e^f\sim e^g\): \(n+1\sim n\), але \(e^{n+1}\not\sim e^n\).</div>
+      <div class="warn"><b>Мірський чи Ділворт</b>Мірський: найдовший ланцюг = найменша кількість антиланцюгів. Ділворт: найбільший антиланцюг = найменша кількість ланцюгів.</div>
+      <div class="warn"><b>Імовірнісний метод</b>Доведення Ердеша не будує фарбування: воно лише показує, що «поганих» фарбувань менше, ніж усіх.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЗРОСТАННЯ ============ -->
+<section class="page" id="growth" data-ic="O" data-title="Порядки зростання" data-sub="Гонка функцій, Стірлінг">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Порядки зростання і формула Стірлінга</h2>
+    <p>Порівняйте, як зростають типові функції, і переконайтеся, наскільки точна формула Стірлінга та оцінки біноміальних коефіцієнтів.</p></div>
+  <div class="card">
+    <h3>Гонка функцій (логарифмічна шкала)</h3>
+    <div class="slider" style="max-width:520px"><span class="hint" style="min-width:40px">n</span><input type="range" id="grN" min="2" max="60" value="20"><output id="grNo">20</output></div>
+    <div class="grid2" style="margin-top:12px"><div class="svgbox" id="grSvg"></div><div class="tbl-wrap"><table class="tt" id="grTbl"></table></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Наскільки точна формула Стірлінга</h3>
+      <div class="slider"><span class="hint" style="min-width:40px">n</span><input type="range" id="stN" min="1" max="100" value="10"><output id="stNo">10</output></div>
+      <div id="stOut" class="mathout" style="margin-top:10px"></div>
+      <div class="svgbox" id="stSvg" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h3>Оцінки \(\binom nk\)</h3>
+      <div class="slider"><span class="hint" style="min-width:40px">n</span><input type="range" id="bnN" min="2" max="200" value="40"><output id="bnNo">40</output></div>
+      <div class="slider" style="margin-top:8px"><span class="hint" style="min-width:40px">k</span><input type="range" id="bnK" min="1" max="40" value="10"><output id="bnKo">10</output></div>
+      <div id="bnOut" class="mathout" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Ч.В.М. ============ -->
+<section class="page" id="poset" data-ic="≼" data-title="Часткові порядки" data-sub="Діаграма Гассе, Ділворт, Мірський">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Діаграма Гассе: ланцюги й антиланцюги</h2>
+    <p>Оберіть частково впорядковану множину. Застосунок намалює діаграму Гассе, знайде висоту й ширину і покаже обидва мінімаксні розбиття: на антиланцюги (Мірський) і на ланцюги (Ділворт).</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="chips" id="poType"></div>
+      <div class="field" style="min-width:140px"><label for="poN" id="poNL">Параметр</label><input id="poN" type="number" value="72"></div>
+    </div>
+    <div class="chips" id="poMode" style="margin-top:6px"><span class="chip on" data-m="chains">Ланцюги (Ділворт)</span><span class="chip" data-m="levels">Антиланцюги (Мірський)</span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="poSvg"></div></div>
+    <div class="card"><div id="poInfo"></div></div>
+  </div>
+</section>
+
+<!-- ============ ЕРДЕШ-СЕКЕРЕШ ============ -->
+<section class="page" id="es" data-ic="↗↘" data-title="Ердеш–Секереш" data-sub="Монотонні підпослідовності">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Лема Ердеша–Секереша</h2>
+    <p>Введіть послідовність різних чисел або згенеруйте випадкову довжини \(rs+1\). Застосунок знайде найдовші зростаючу та спадну підпослідовності й покаже пари \((i_k,d_k)\), на яких тримається доведення.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="flex:1;min-width:260px"><label for="esIn">Послідовність</label><input id="esIn" class="mono" type="text" value="7, 2, 9, 4, 1, 8, 5, 3, 6, 10"></div>
+      <div class="field" style="width:80px"><label>r</label><input id="esR" type="number" value="3" min="1" max="8"></div>
+      <div class="field" style="width:80px"><label>s</label><input id="esS" type="number" value="3" min="1" max="8"></div>
+      <button class="btn gold sm" id="esRnd" style="align-self:flex-end;margin-bottom:12px">🎲 rs+1 випадкових</button>
+    </div>
+    <div class="err" id="esErr"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="esSvg"></div><div id="esRes" style="margin-top:10px"></div></div>
+    <div class="card"><h3>Пари \((i_k,d_k)\) — «кролики» в клітках \(r\times s\)</h3><div id="esGrid"></div></div>
+  </div>
+</section>
+
+<!-- ============ РАМСЕЙ ============ -->
+<section class="page" id="ramsey" data-ic="R" data-title="Теорема Рамсея" data-sub="Одноколірні трикутники">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Спробуйте уникнути одноколірного трикутника</h2>
+    <p>Клацайте на ребра, щоб перефарбовувати їх (червоний ↔ синій). Для \(K_5\) можна обійтися без одноколірних трикутників, а для \(K_6\) — ні, як би ви не старалися.</p></div>
+  <div class="card">
+    <div class="row"><span class="hint">Вершин:</span><div class="chips" id="raN"></div><button class="btn ghost sm" id="raRnd">🎲 Випадково</button><button class="btn ghost sm" id="raPent">П’ятикутник і пентаграма</button><button class="btn ghost sm" id="raRed">Усе червоне</button></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="raSvg"></div></div>
+    <div class="card"><div id="raInfo"></div></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="Алгоритми, планування, стиснення">
+  <div class="page-head"><div class="kicker">Асимптотика й порядки в реальному світі</div><h2>Де працюють оцінки й часткові порядки</h2>
+    <p>Асимптотика вирішує, чи завершиться програма до кінця семестру; частковий порядок описує залежності між задачами; ентропійна оцінка визначає межу стиснення.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Чи встигне програма?</h3>
+      <p>Нехай комп’ютер виконує \(10^9\) операцій за секунду. Скільки працюватиме алгоритм зі складністю \(f(n)\)? Саме асимптотика, а не стала, визначає, чи задача розв’язна на практиці.</p></div></div>
+    <div class="row"><div class="field" style="flex:1"><label>Розмір входу n</label><input type="number" id="cxN" value="50"></div><div class="slider" style="flex:2;min-width:220px"><span class="hint">Операцій/с</span><input type="range" id="cxS" min="6" max="15" value="9"><output id="cxSo">10⁹</output></div></div>
+    <div class="tbl-wrap"><table class="tt" id="cxTbl"></table></div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">2</div><div><h3>Планування робіт із залежностями</h3>
+      <p>Задачі проєкту частково впорядковані: «\(x\preceq y\)», якщо \(x\) має завершитися раніше за \(y\). За теоремою Мірського найменша кількість етапів (у кожному етапі задачі незалежні й виконуються паралельно) дорівнює висоті — найдовшому ланцюгу залежностей. За теоремою Ділворта найменша кількість виконавців, кожен з яких веде свою послідовність залежних задач, дорівнює ширині.</p></div></div>
+    <div class="grid2"><div class="svgbox" id="pjSvg"></div><div id="pjInfo"></div></div>
+  </div>
+  <div class="card">
+    <div class="app-hero"><div class="num">3</div><div><h3>Межа стиснення розріджених даних</h3>
+      <p>Файл з \(n\) бітів, серед яких частка одиниць не більша за \(\alpha\). Скільки бітів потрібно, щоб закодувати будь-який такий файл? Досить \(\lceil\log_2\sum_{k\le\alpha n}\binom nk\rceil\le\lceil H(\alpha)n\rceil\) бітів — ентропійна оцінка.</p></div></div>
+    <div class="row"><div class="slider" style="flex:1;min-width:220px"><span class="hint">n</span><input type="range" id="enN" min="10" max="2000" step="10" value="1000"><output id="enNo">1000</output></div><div class="slider" style="flex:1;min-width:220px"><span class="hint">α</span><input type="range" id="enA" min="0.01" max="0.5" step="0.01" value="0.1"><output id="enAo">0.10</output></div></div>
+    <div id="enOut" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Калейдоскоп Рамсея">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Калейдоскоп Рамсея: повний безлад неможливий</h2>
+    <p>Щосекунди ребра повного графа отримують нове випадкове фарбування у два кольори. Одноколірні трикутники спалахують. Для \(K_5\) інколи вдається обійтися без них, а для \(K_6\) лічильник «без трикутника» назавжди залишиться нулем — це і є \(R(3,3)=6\).</p></div>
+  <div class="card">
+    <div class="row"><span class="hint">Вершин:</span><div class="chips" id="kaN"></div><div class="slider" style="flex:1;min-width:200px"><span class="hint">Швидкість</span><input type="range" id="kaS" min="1" max="10" value="3"></div><button class="btn ghost sm" id="kaReset">↻ Скинути лічильники</button></div>
+    <canvas class="anim" id="kaCv" style="margin-top:14px"></canvas>
+    <div id="kaInfo" class="hint" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2><p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===== комбінаторні утиліти (BigInt) ===== */
+const R = String.raw;
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const falling = (n, k) => { if (k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+const binom = (n, k) => (k < 0 || n < 0 || k > n) ? 0n : falling(n, k) / fact(k);
+const fmt = b => { const s = String(b); const neg = s[0] === '-'; const t = neg ? s.slice(1) : s; const r = t.length > 4 ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : t; return neg ? '−' + r : r; };
+const fmtTeX = b => fmt(b).replace(/ /g, '\\,').replace('−', '-');
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || d).join('');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+function factorize(n) { const f = []; for (let p = 2; p * p <= n; p++) { if (n % p === 0) { let a = 0; while (n % p === 0) { n /= p; a++; } f.push([p, a]); } } if (n > 1) f.push([n, 1]); return f; }
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const PAL = ['#ca9d48', '#3f8f77', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5', '#a39a3c', '#d08a3c'];
+
+/* ===================== Асимптотика та екстремальна комбінаторика ===================== */
+const log10Big = b => { const s = b.toString(); return s.length - 1 + Math.log10(+('0.' + s.slice(0, 15)) * 10); };
+const bigShort = b => { const s = b.toString(); return s.length <= 15 ? fmt(b) : `≈ ${s[0]},${s.slice(1, 3)}·10${sup(s.length - 1)}`; };
+const FUN = [
+  { n: 'log₂ n', t: R`\log_2 n`, f: n => Math.log2(n), c: '#6aa35a' },
+  { n: '√n', t: R`\sqrt n`, f: n => Math.sqrt(n), c: '#4aa3b5' },
+  { n: 'n', t: 'n', f: n => n, c: '#5b7ea6' },
+  { n: 'n log₂ n', t: R`n\log_2 n`, f: n => n * Math.log2(n), c: '#8a6fb0' },
+  { n: 'n²', t: 'n^2', f: n => n * n, c: '#345a53' },
+  { n: 'n³', t: 'n^3', f: n => n ** 3, c: '#a39a3c' },
+  { n: '2ⁿ', t: '2^n', f: n => 2 ** n, c: '#ca9d48', big: n => 2n ** BigInt(n) },
+  { n: 'n!', t: 'n!', f: n => Number(fact(n)), c: '#c0533f', big: n => fact(n) }];
+const lg = (F, n) => F.big ? log10Big(F.big(n)) : Math.log10(Math.max(F.f(n), 1e-9));
+
+/* ---------- теорія ---------- */
+function initTheory() { $('#thGrowth').innerHTML = growthSVG(30, 30, 280); }
+function growthSVG(N, mark, H = 300) {
+  const W = 460, L = 40, B = 26, top = 12, maxY = Math.max(...FUN.map(F => lg(F, N))), Y = v => top + (1 - Math.min(v, maxY) / maxY) * (H - top - B), X = n => L + (n - 1) / (N - 1) * (W - L - 70);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let p = 0; p <= maxY; p += Math.max(1, Math.round(maxY / 5))) s += `<line x1="${L}" x2="${W - 70}" y1="${Y(p)}" y2="${Y(p)}" stroke="#e6e0d3"/><text x="${L - 5}" y="${Y(p) + 4}" text-anchor="end" font-size="10" fill="#5f6d6a">10${sup(p)}</text>`;
+  FUN.forEach(F => { const pts = []; for (let n = 1; n <= N; n++) pts.push(`${X(n)},${Y(Math.max(0, lg(F, n)))}`); s += `<polyline points="${pts.join(' ')}" fill="none" stroke="${F.c}" stroke-width="2.4"/><text x="${W - 66}" y="${Y(Math.max(0, lg(F, N))) + 4}" font-size="11" font-weight="800" fill="${F.c}">${F.n}</text>`; });
+  if (mark) s += `<line x1="${X(mark)}" x2="${X(mark)}" y1="${top}" y2="${H - B}" stroke="#c0533f" stroke-dasharray="4 4"/>`;
+  s += `<text x="${(L + W - 70) / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5f6d6a">n від 1 до ${N}, вертикальна шкала логарифмічна</text>`;
+  return s + '</svg>';
+}
+
+/* ---------- порядки зростання ---------- */
+function initGrowth() {
+  function gr() {
+    const n = +$('#grN').value; $('#grNo').textContent = n;
+    $('#grSvg').innerHTML = growthSVG(60, n);
+    $('#grTbl').innerHTML = `<tr><th>f(n)</th><th>значення при n = ${n}</th></tr>` + FUN.map(F => `<tr><td>${tex(F.t)}</td><td>${F.big ? bigShort(F.big(n)) : (F.f(n) < 100 ? F.f(n).toFixed(2).replace(/\.00$/, '') : Math.round(F.f(n)).toLocaleString('uk-UA'))}</td></tr>`).join('');
+  }
+  $('#grN').oninput = gr; gr();
+  function st() {
+    const n = +$('#stN').value; $('#stNo').textContent = n;
+    const lf = log10Big(fact(n)), ls = 0.5 * Math.log10(2 * Math.PI * n) + n * Math.log10(n / Math.E), ratio = Math.pow(10, lf - ls);
+    $('#stOut').innerHTML = tex(`${n}!=${n <= 20 ? fmtTeX(fact(n)) : '10^{' + lf.toFixed(3) + '}'},\\qquad \\sqrt{2\\pi\\cdot ${n}}\\left(\\frac{${n}}{e}\\right)^{${n}}\\approx ${n <= 20 ? fmtTeX(BigInt(Math.round(Math.pow(10, ls)))) : '10^{' + ls.toFixed(3) + '}'}`, true) + tex(`\\frac{n!}{\\sqrt{2\\pi n}(n/e)^n}=${ratio.toFixed(6)}\\approx 1+\\frac1{12n}=${(1 + 1 / (12 * n)).toFixed(6)}`, true);
+    const W = 420, H = 170, L = 40; let pts = []; for (let k = 1; k <= 100; k++) { const r = Math.pow(10, log10Big(fact(k)) - (0.5 * Math.log10(2 * Math.PI * k) + k * Math.log10(k / Math.E))) - 1; pts.push([k, r * 100]); }
+    const mx = pts[0][1], X = k => L + (k - 1) / 99 * (W - L - 10), Y = v => 10 + (1 - v / mx) * (H - 34);
+    $('#stSvg').innerHTML = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><polyline points="${pts.map(([k, v]) => X(k) + ',' + Y(v)).join(' ')}" fill="none" stroke="#345a53" stroke-width="2.5"/><circle cx="${X(n)}" cy="${Y(pts[n - 1][1])}" r="5" fill="#c0533f"/><text x="${L - 4}" y="${Y(mx) + 4}" text-anchor="end" font-size="10" fill="#5f6d6a">${mx.toFixed(1)}%</text><text x="${L - 4}" y="${Y(0) + 4}" text-anchor="end" font-size="10" fill="#5f6d6a">0%</text><text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#5f6d6a">відносна похибка формули Стірлінга, n = 1…100</text></svg>`;
+  }
+  $('#stN').oninput = st; st();
+  function bn() {
+    const n = +$('#bnN').value; $('#bnK').max = n; const k = Math.min(+$('#bnK').value, n); $('#bnNo').textContent = n; $('#bnKo').textContent = k;
+    const c = binom(n, k), lc = log10Big(c), lo = k * Math.log10(n / k), hi = k * Math.log10(Math.E * n / k);
+    const show = v => v < 15 ? Math.round(Math.pow(10, v)).toLocaleString('uk-UA').replace(/\s/g, '\\,') : `10^{${v.toFixed(2)}}`;
+    let h = tex(`\\left(\\frac{${n}}{${k}}\\right)^{${k}}\\approx ${show(lo)}\\ \\le\\ \\binom{${n}}{${k}}=${lc < 15 ? fmtTeX(c) : '10^{' + lc.toFixed(2) + '}'}\\ \\le\\ \\left(\\frac{e\\cdot${n}}{${k}}\\right)^{${k}}\\approx ${show(hi)}`, true);
+    if (n % 2 === 0) { const m = n / 2, cc = binom(n, m), ap = n * Math.log10(2) - 0.5 * Math.log10(Math.PI * m); h += tex(`\\binom{${n}}{${m}}\\Big/\\frac{4^{${m}}}{\\sqrt{\\pi\\cdot ${m}}}=${Math.pow(10, log10Big(cc) - ap).toFixed(5)}`, true); }
+    $('#bnOut').innerHTML = h;
+  }
+  ['#bnN', '#bnK'].forEach(id => $(id).oninput = bn); bn();
+}
+
+/* ---------- рушій ч.в.м. ---------- */
+function posetAnalyse(els, lt) {
+  const n = els.length, L = [...Array(n).keys()];
+  const cover = []; L.forEach(a => L.forEach(b => { if (lt(a, b) && !L.some(c => lt(a, c) && lt(c, b))) cover.push([a, b]); }));
+  const lev = Array(n).fill(0), pred = Array(n).fill(-1);
+  const order = L.slice().sort((a, b) => L.filter(c => lt(c, a)).length - L.filter(c => lt(c, b)).length);
+  order.forEach(b => { lev[b] = 1; L.forEach(a => { if (lt(a, b) && lev[a] + 1 > lev[b]) { lev[b] = lev[a] + 1; pred[b] = a; } }); });
+  const height = Math.max(...lev); let top = lev.indexOf(height); const longest = []; while (top >= 0) { longest.unshift(top); top = pred[top]; }
+  // паросполучення
+  const mR = Array(n).fill(-1), mL = Array(n).fill(-1);
+  const tryK = (a, seen) => { for (let b = 0; b < n; b++) if (lt(a, b) && !seen[b]) { seen[b] = 1; if (mR[b] < 0 || tryK(mR[b], seen)) { mR[b] = a; mL[a] = b; return true; } } return false; };
+  L.forEach(a => tryK(a, []));
+  const chains = []; L.filter(b => mR[b] < 0).forEach(s => { const ch = [s]; let x = s; while (mL[x] >= 0) { x = mL[x]; ch.push(x); } chains.push(ch); });
+  // Кеніг: Z — досяжні з вільних лівих
+  const ZL = Array(n).fill(false), ZR = Array(n).fill(false), q = L.filter(a => mL[a] < 0); q.forEach(a => ZL[a] = true);
+  while (q.length) { const a = q.shift(); for (let b = 0; b < n; b++) if (lt(a, b) && !ZR[b] && mL[a] !== b) { ZR[b] = true; const a2 = mR[b]; if (a2 >= 0 && !ZL[a2]) { ZL[a2] = true; q.push(a2); } } }
+  const anti = L.filter(x => ZL[x] && !ZR[x]);
+  return { cover, lev, height, longest, chains, anti, width: chains.length };
+}
+function hasseSVG(els, A, mode, labels, opts = {}) {
+  const n = els.length, H0 = A.height, W = opts.W || 440, H = Math.max(240, H0 * 70 + 40);
+  const byLev = {}; els.forEach((_, i) => (byLev[A.lev[i]] = byLev[A.lev[i]] || []).push(i));
+  const pos = []; Object.entries(byLev).forEach(([l, arr]) => arr.forEach((i, j) => pos[i] = [W * (j + 1) / (arr.length + 1), H - 30 - (l - 1) * ((H - 60) / Math.max(1, H0 - 1))]));
+  const chainOf = []; A.chains.forEach((c, ci) => c.forEach(x => chainOf[x] = ci));
+  const inLong = new Set(A.longest), antiS = new Set(A.anti);
+  const chainEdge = (a, b) => mode === 'chains' && chainOf[a] === chainOf[b] && (A.chains[chainOf[a]].indexOf(b) === A.chains[chainOf[a]].indexOf(a) + 1);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (mode === 'levels') Object.keys(byLev).forEach(l => { const y = H - 30 - (l - 1) * ((H - 60) / Math.max(1, H0 - 1)); s += `<rect x="6" y="${y - 22}" width="${W - 12}" height="44" rx="22" fill="${PAL[(l - 1) % PAL.length]}" fill-opacity=".1"/><text x="14" y="${y + 4}" font-size="10" font-weight="800" fill="${PAL[(l - 1) % PAL.length]}">A${l}</text>`; });
+  A.cover.forEach(([a, b]) => { const hl = mode === 'levels' ? (inLong.has(a) && inLong.has(b) && A.longest.indexOf(b) === A.longest.indexOf(a) + 1) : false; s += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="${hl ? '#ca9d48' : '#c9c2b4'}" stroke-width="${hl ? 4 : 1.6}"/>`; });
+  if (mode === 'chains') A.chains.forEach((c, ci) => { for (let i = 0; i + 1 < c.length; i++) { const a = c[i], b = c[i + 1]; s += `<line x1="${pos[a][0]}" y1="${pos[a][1]}" x2="${pos[b][0]}" y2="${pos[b][1]}" stroke="${PAL[ci % PAL.length]}" stroke-width="4" stroke-linecap="round"/>`; } });
+  els.forEach((e, i) => { const col = mode === 'chains' ? PAL[chainOf[i] % PAL.length] : PAL[(A.lev[i] - 1) % PAL.length]; const lab = labels(e); const r = Math.max(17, lab.length * 4 + 9);
+    s += `<g style="animation:popIn .4s ${A.lev[i] * .08}s both;transform-box:fill-box;transform-origin:center">${mode === 'chains' && antiS.has(i) ? `<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${r + 5}" fill="none" stroke="#ca9d48" stroke-width="3" stroke-dasharray="4 3"/>` : ''}<circle cx="${pos[i][0]}" cy="${pos[i][1]}" r="${r}" fill="${col}" stroke="#fff" stroke-width="2"/><text x="${pos[i][0]}" y="${pos[i][1] + 4}" text-anchor="middle" font-size="${lab.length > 4 ? 9.5 : 12}" font-weight="800" fill="#fff">${esc(lab)}</text></g>`; });
+  return s + '</svg>';
+}
+function initPoset() {
+  const types = [['div', 'Дільники числа N', 'N', 72], ['range', '({1,…,n}, ділить)', 'n', 12], ['bool', 'Булева решітка Bₙ', 'n', 4]];
+  let type = 'div', mode = 'chains';
+  $('#poType').innerHTML = types.map(t => `<span class="chip ${t[0] === type ? 'on' : ''}" data-t="${t[0]}">${t[1]}</span>`).join('');
+  $$('#poType .chip').forEach(c => c.onclick = () => { type = c.dataset.t; const t = types.find(x => x[0] === type); $('#poNL').textContent = t[2]; $('#poN').value = t[3]; $$('#poType .chip').forEach(x => x.classList.toggle('on', x === c)); upd(); });
+  $$('#poMode .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; $$('#poMode .chip').forEach(x => x.classList.toggle('on', x === c)); upd(); });
+  $('#poNL').textContent = 'N';
+  function upd() {
+    let v = +$('#poN').value | 0, els, lt, lab;
+    if (type === 'div') { v = Math.max(1, Math.min(2520, v)); els = []; for (let d = 1; d <= v; d++) if (v % d === 0) els.push(d); if (els.length > 40) { $('#poInfo').innerHTML = '<p class="err">Забагато дільників для наочності (до 40)</p>'; return; } lt = (a, b) => els[a] !== els[b] && els[b] % els[a] === 0; lab = String; }
+    else if (type === 'range') { v = Math.max(1, Math.min(30, v)); els = [...Array(v).keys()].map(i => i + 1); lt = (a, b) => a !== b && els[b] % els[a] === 0; lab = String; }
+    else { v = Math.max(1, Math.min(4, v)); els = [...Array(1 << v).keys()]; lt = (a, b) => a !== b && (els[a] & els[b]) === els[a]; lab = m => { const s = [...Array(v).keys()].filter(i => m >> i & 1).map(i => i + 1); return s.length ? '{' + s.join('') + '}' : '∅'; }; }
+    const A = posetAnalyse(els, lt);
+    $('#poSvg').innerHTML = hasseSVG(els, A, mode, type === 'bool' ? lab : String);
+    const L = x => type === 'bool' ? lab(els[x]) : els[x];
+    $('#poInfo').innerHTML = `<div class="grid2" style="gap:10px"><div class="stat"><div class="k">Елементів</div><div class="v">${els.length}</div></div><div class="stat"><div class="k">Висота / ширина</div><div class="v">${A.height} / ${A.width}</div></div></div>` +
+      (mode === 'chains' ? `<h4>Ділворт: ширина = ${A.width}</h4><p>Найбільший антиланцюг (золоті пунктирні кільця): <b>{${A.anti.map(L).join(', ')}}</b> — жодні два його елементи непорівнянні.</p><p>Розбиття на ${A.chains.length} ланцюг${A.chains.length === 1 ? '' : A.chains.length < 5 ? 'и' : 'ів'} (кольорові лінії):</p><div class="chains">${A.chains.map((c, i) => `<span style="border-color:${PAL[i % PAL.length]}">${c.map(L).join(' ≺ ')}</span>`).join('')}</div><p class="hint">Кожен ланцюг перетинає антиланцюг не більше ніж в одному елементі, тому ланцюгів не менше за ${A.width} — і цього досягнуто. Ланцюги знайдено через найбільше паросполучення.</p>`
+        : `<h4>Мірський: висота = ${A.height}</h4><p>Найдовший ланцюг (золоті ребра): <b>${A.longest.map(L).join(' ≺ ')}</b>.</p><p>Розбиття на ${A.height} антиланцюг${A.height === 1 ? '' : A.height < 5 ? 'и' : 'ів'} за «рівнями» (довжина найдовшого ланцюга, що закінчується в елементі):</p><div class="chains">${[...Array(A.height).keys()].map(l => `<span style="border-color:${PAL[l % PAL.length]}">A${l + 1}: ${els.map((_, i) => i).filter(i => A.lev[i] === l + 1).map(L).join(', ')}</span>`).join('')}</div>`) +
+      (type === 'bool' ? `<div class="thm"><b>Шпернер</b>Ширина \\(B_{${v}}\\) дорівнює \\(\\binom{${v}}{${Math.floor(v / 2)}}=${binom(v, Math.floor(v / 2))}\\) — це середній рівень решітки.</div>` : '');
+    renderMath($('#poInfo'));
+  }
+  $('#poN').addEventListener('input', debounce(upd, 300)); upd();
+}
+
+/* ---------- Ердеш–Секереш ---------- */
+function initES() {
+  function rnd() { const r = +$('#esR').value, s = +$('#esS').value, n = r * s + 1, a = [...Array(n).keys()].map(i => i + 1); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } $('#esIn').value = a.join(', '); upd(); }
+  function upd() {
+    const a = $('#esIn').value.split(/[,\s]+/).filter(Boolean).map(Number), n = a.length;
+    if (a.some(isNaN) || new Set(a).size !== n || n < 2) { $('#esErr').textContent = 'Потрібно хоча б 2 попарно різні числа'; return; }
+    if (n > 60) { $('#esErr').textContent = 'Не більше 60 чисел'; return; }
+    $('#esErr').textContent = '';
+    const I = Array(n).fill(1), D = Array(n).fill(1), pI = Array(n).fill(-1), pD = Array(n).fill(-1);
+    for (let k = 0; k < n; k++) for (let j = 0; j < k; j++) { if (a[j] < a[k] && I[j] + 1 > I[k]) { I[k] = I[j] + 1; pI[k] = j; } if (a[j] > a[k] && D[j] + 1 > D[k]) { D[k] = D[j] + 1; pD[k] = j; } }
+    const rec = (arr, p) => { let k = arr.indexOf(Math.max(...arr)); const out = []; while (k >= 0) { out.unshift(k); k = p[k]; } return out; };
+    const inc = rec(I, pI), dec = rec(D, pD), r = +$('#esR').value, s = +$('#esS').value;
+    const W = 460, H = 240, mn = Math.min(...a), mx = Math.max(...a), X = k => 30 + k * (W - 50) / Math.max(1, n - 1), Y = v => 20 + (1 - (v - mn) / ((mx - mn) || 1)) * (H - 50);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    svg += `<polyline points="${inc.map(k => X(k) + ',' + Y(a[k])).join(' ')}" fill="none" stroke="#2f8f6b" stroke-width="3.5" stroke-linejoin="round" style="stroke-dasharray:1500;stroke-dashoffset:1500;animation:draw 1.4s forwards"/>`;
+    svg += `<polyline points="${dec.map(k => X(k) + ',' + Y(a[k])).join(' ')}" fill="none" stroke="#c0533f" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="7 5"/>`;
+    a.forEach((v, k) => svg += `<circle cx="${X(k)}" cy="${Y(v)}" r="${n > 30 ? 4 : 6}" fill="${inc.includes(k) ? '#2f8f6b' : dec.includes(k) ? '#c0533f' : '#9aa8a4'}"/>${n <= 25 ? `<text x="${X(k)}" y="${Y(v) - 10}" text-anchor="middle" font-size="11" font-weight="700" fill="#24403b">${v}</text>` : ''}`);
+    $('#esSvg').innerHTML = svg + '</svg>';
+    $('#esRes').innerHTML = `<p><span class="badge t">зростаюча довжини ${inc.length}</span>: ${inc.map(k => a[k]).join(' < ')}</p><p><span class="badge f">спадна довжини ${dec.length}</span>: ${dec.map(k => a[k]).join(' > ')}</p><p class="hint">Чисел ${n}${n >= r * s + 1 ? ` ≥ rs + 1 = ${r * s + 1}` : ` < rs + 1 = ${r * s + 1}`}: ${n >= r * s + 1 ? `лема гарантує зростаючу довжини ${r + 1} або спадну довжини ${s + 1} — ${inc.length > r || dec.length > s ? 'і справді ✓' : '?'}` : 'гарантії немає'}.</p>`;
+    const mi = Math.max(r, ...I), md = Math.max(s, ...D); let g = '<table class="esg"><tr><th>d \\ i</th>' + [...Array(mi).keys()].map(i => `<th>${i + 1}</th>`).join('') + '</tr>';
+    for (let d = md; d >= 1; d--) { g += `<tr><th>${d}</th>`; for (let i = 1; i <= mi; i++) { const who = a.filter((_, k) => I[k] === i && D[k] === d); g += `<td class="${i > r || d > s ? 'out' : ''} ${who.length ? 'has' : ''}">${who.join(',')}</td>`; } g += '</tr>'; }
+    $('#esGrid').innerHTML = g + '</table><p class="hint">Число стоїть у клітинці \\((i_k,d_k)\\). Усі пари різні, тому в кожній клітинці не більше одного числа. Внутрішній прямокутник \\(r\\times s\\) містить лише \\(rs\\) клітинок, тож при \\(rs+1\\) числах хоча б одне вийде в заштриховану зону — це й означає монотонну підпослідовність потрібної довжини.</p>';
+    renderMath($('#esGrid'));
+  }
+  $('#esIn').addEventListener('input', debounce(upd, 300)); ['#esR', '#esS'].forEach(id => $(id).addEventListener('input', debounce(upd, 300))); $('#esRnd').onclick = rnd; upd();
+}
+
+/* ---------- Рамсей ---------- */
+function ramseyTriangles(n, col) { const out = []; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) { const x = col[a][b]; if (x === col[a][c] && x === col[b][c]) out.push([a, b, c, x]); } return out; }
+function initRamsey() {
+  let n = 5, col = [];
+  const randomize = () => { col = Array.from({ length: n }, () => Array(n).fill(0)); for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) col[a][b] = col[b][a] = Math.random() < .5 ? 0 : 1; };
+  $('#raN').innerHTML = [4, 5, 6, 7].map(k => `<span class="chip ${k === n ? 'on' : ''}" data-k="${k}">K${'₀₁₂₃₄₅₆₇'[k]}</span>`).join('');
+  $$('#raN .chip').forEach(c => c.onclick = () => { n = +c.dataset.k; $$('#raN .chip').forEach(x => x.classList.toggle('on', x === c)); randomize(); draw(); });
+  $('#raRnd').onclick = () => { randomize(); draw(); };
+  $('#raRed').onclick = () => { col = Array.from({ length: n }, () => Array(n).fill(0)); draw(); };
+  $('#raPent').onclick = () => { n = 5; $$('#raN .chip').forEach(x => x.classList.toggle('on', x.dataset.k === '5')); col = Array.from({ length: 5 }, (_, a) => Array.from({ length: 5 }, (_, b) => ((b - a + 5) % 5 === 1 || (a - b + 5) % 5 === 1) ? 0 : 1)); draw(); };
+  function draw() {
+    const W = 420, H = 400, cx = W / 2, cy = H / 2, Rr = 150, P = [...Array(n).keys()].map(i => [cx + Rr * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / n), cy + Rr * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / n)]);
+    const tri = ramseyTriangles(n, col);
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    tri.forEach(([a, b, c, x]) => s += `<polygon points="${[a, b, c].map(i => P[i].join(',')).join(' ')}" fill="${x ? '#5b7ea6' : '#c0533f'}" fill-opacity=".14" class="pulse"/>`);
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const inTri = tri.some(t => t.slice(0, 3).includes(a) && t.slice(0, 3).includes(b)); s += `<g class="re" data-a="${a}" data-b="${b}" style="cursor:pointer"><line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="transparent" stroke-width="16"/><line x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${col[a][b] ? '#5b7ea6' : '#c0533f'}" stroke-width="${inTri ? 5 : 3}" stroke-opacity="${inTri ? 1 : .75}"/></g>`; }
+    P.forEach((p, i) => s += `<circle cx="${p[0]}" cy="${p[1]}" r="15" fill="#345a53" stroke="#fff" stroke-width="3"/><text x="${p[0]}" y="${p[1] + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${i + 1}</text>`);
+    $('#raSvg').innerHTML = s + '</svg>';
+    $$('#raSvg .re').forEach(g => g.onclick = () => { const a = +g.dataset.a, b = +g.dataset.b; col[a][b] = col[b][a] = 1 - col[a][b]; draw(); });
+    const red = [...Array(n).keys()].filter(j => j && !col[0][j]).length, blue = n - 1 - red;
+    $('#raInfo').innerHTML = (tri.length ? `<span class="badge f">Одноколірних трикутників: ${tri.length}</span><div class="chips" style="margin-top:8px">${tri.slice(0, 12).map(([a, b, c, x]) => `<span class="chip" style="border-color:${x ? '#5b7ea6' : '#c0533f'}">${a + 1}–${b + 1}–${c + 1} ${x ? 'сині' : 'червоні'}</span>`).join('')}</div>` : `<span class="badge t">Жодного одноколірного трикутника!</span>`) +
+      `<h4>Чому для \\(n\\ge6\\) не вдасться</h4><p>Вершина 1 має ${n - 1} ребер: червоних ${red}, синіх ${blue}. ${n >= 6 ? `Серед ${n - 1} ≥ 5 ребер принаймні 3 одного кольору (принцип Діріхле). Якщо їхні кінці з’єднані хоча б одним ребром того самого кольору — трикутник; інакше ці три кінці утворюють трикутник іншого кольору.` : `При n = 5 у вершини лише 4 ребра — можна розділити їх 2 + 2, і аргумент не спрацьовує. Пентаграма-приклад показує, що \\(R(3,3)>5\\).`}</p><p class="hint">Отже, \\(R(3,3)=6\\): на будь-якій вечірці з шести людей знайдуться троє попарно знайомих або троє попарно незнайомих.</p>`;
+    renderMath($('#raInfo'));
+  }
+  randomize(); draw();
+}
+
+/* ---------- прикладні ---------- */
+function initApps() {
+  const human = s => { if (!isFinite(s)) return '∞'; if (s < 1e-6) return (s * 1e9).toFixed(1) + ' нс'; if (s < 1e-3) return (s * 1e6).toFixed(1) + ' мкс'; if (s < 1) return (s * 1e3).toFixed(1) + ' мс'; if (s < 60) return s.toFixed(1) + ' с'; if (s < 3600) return (s / 60).toFixed(1) + ' хв'; if (s < 86400) return (s / 3600).toFixed(1) + ' год'; if (s < 3.156e7) return (s / 86400).toFixed(1) + ' діб'; const y = s / 3.156e7; return y < 1e6 ? Math.round(y).toLocaleString('uk-UA') + ' років' : y.toExponential(1).replace('e+', '·10^') + ' років'; };
+  function cx() {
+    const n = Math.max(1, Math.min(1e7, +$('#cxN').value || 1)), e = +$('#cxS').value; $('#cxSo').textContent = '10' + sup(e);
+    $('#cxTbl').innerHTML = `<tr><th>Складність</th><th>Операцій</th><th>Час</th><th></th></tr>` + FUN.map(F => { const l = F.big && n <= 3000 ? log10Big(F.big(n)) : F.n === '2ⁿ' ? n * Math.log10(2) : F.n === 'n!' ? (0.5 * Math.log10(2 * Math.PI * n) + n * Math.log10(n / Math.E)) : Math.log10(Math.max(1, F.f(n))); const sec = Math.pow(10, l - e); const ok = sec < 60, mid = sec < 3.156e7; return `<tr><td>${tex(F.t)}</td><td>${l < 12 ? Math.round(Math.pow(10, l)).toLocaleString('uk-UA') : '≈10' + sup(Math.floor(l))}</td><td>${human(sec)}</td><td><span class="badge ${ok ? 't' : mid ? 'n' : 'f'}">${ok ? 'миттєво' : mid ? 'довго' : 'нереально'}</span></td></tr>`; }).join('');
+  }
+  ['#cxN', '#cxS'].forEach(id => $(id).addEventListener('input', debounce(cx, 200))); cx();
+  // проєкт
+  const T = ['Фундамент', 'Стіни', 'Дах', 'Вікна', 'Електрика', 'Сантехніка', 'Штукатурка', 'Підлога', 'Фарбування', 'Меблі'];
+  const dep = [[0, 1], [1, 2], [1, 3], [1, 4], [1, 5], [4, 6], [5, 6], [3, 6], [2, 6], [6, 7], [6, 8], [7, 9], [8, 9]];
+  const reach = T.map(() => Array(T.length).fill(false)); dep.forEach(([a, b]) => reach[a][b] = true);
+  for (let k = 0; k < T.length; k++) for (let i = 0; i < T.length; i++) for (let j = 0; j < T.length; j++) if (reach[i][k] && reach[k][j]) reach[i][j] = true;
+  const A = posetAnalyse(T, (a, b) => reach[a][b]);
+  $('#pjSvg').innerHTML = hasseSVG(T, A, 'levels', s => s.length > 6 ? s.slice(0, 5) + '.' : s);
+  $('#pjInfo').innerHTML = `<h4 style="margin-top:0">Етапи (антиланцюги, Мірський): ${A.height}</h4><ol>${[...Array(A.height).keys()].map(l => `<li>${T.filter((_, i) => A.lev[i] === l + 1).join(', ')}</li>`).join('')}</ol><p>Менше етапів неможливо: найдовший ланцюг залежностей «${A.longest.map(i => T[i]).join(' → ')}» має ${A.height} задач.</p><h4>Бригади (ланцюги, Ділворт): ${A.width}</h4><ol>${A.chains.map(c => `<li>${c.map(i => T[i]).join(' → ')}</li>`).join('')}</ol><p class="hint">У найбільшому етапі ${A.width} незалежних задач (${A.anti.map(i => T[i]).join(', ')}), тож менше ${A.width} бригад не впораються, якщо кожна веде лише свою послідовність.</p>`;
+  function en() {
+    const n = +$('#enN').value, al = +$('#enA').value; $('#enNo').textContent = n; $('#enAo').textContent = al.toFixed(2);
+    let s = 0n, c = 1n; const K = Math.floor(al * n); for (let k = 0; k <= K; k++) { s += c; c = c * BigInt(n - k) / BigInt(k + 1); }
+    const bits = s.toString(2).length - (s & (s - 1n) ? 0 : 1), H = -al * Math.log2(al) - (1 - al) * Math.log2(1 - al);
+    $('#enOut').innerHTML = `<div class="grid3" style="gap:10px"><div class="stat"><div class="k">Без стиснення</div><div class="v">${n} біт</div></div><div class="stat"><div class="k">Точно потрібно</div><div class="v">${bits} біт</div></div><div class="stat"><div class="k">Ентропійна межа H(α)·n</div><div class="v">${Math.ceil(H * n)} біт</div></div></div><p class="hint">H(${al.toFixed(2)}) = ${H.toFixed(4)}: файл з часткою одиниць ≤ ${al.toFixed(2)} можна закодувати у ${(bits / n * 100).toFixed(1)}% початкового обсягу. Саме цю межу наближають архіватори для розріджених даних.</p>`;
+  }
+  ['#enN', '#enA'].forEach(id => $(id).oninput = en); en();
+}
+
+/* ---------- анімація: калейдоскоп Рамсея ---------- */
+function initKaleido() {
+  const cv = $('#kaCv'); let ctx, W, H, n = 6, col = null, prev = null, tri = [], t = 0, last = performance.now(), stats = {};
+  const resize = () => { const r = fitCanvas(cv, w => Math.min(500, Math.max(360, w * .55))); ctx = r.ctx; W = r.w; H = r.h; };
+  resize(); window.addEventListener('resize', resize); App.onShow('anim', resize);
+  $('#kaN').innerHTML = [4, 5, 6, 7].map(k => `<span class="chip ${k === n ? 'on' : ''}" data-k="${k}">K${'₀₁₂₃₄₅₆₇'[k]}</span>`).join('');
+  $$('#kaN .chip').forEach(c => c.onclick = () => { n = +c.dataset.k; $$('#kaN .chip').forEach(x => x.classList.toggle('on', x === c)); col = null; });
+  $('#kaReset').onclick = () => { stats = {}; };
+  const gen = () => { const c = Array.from({ length: n }, () => Array(n).fill(0)); for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) c[a][b] = c[b][a] = Math.random() < .5 ? 0 : 1; return c; };
+  function next() { prev = col; col = gen(); tri = ramseyTriangles(n, col); const s = stats[n] = stats[n] || { tot: 0, free: 0 }; s.tot++; if (!tri.length) s.free++; t = 0; }
+  function frame(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now; const sp = +$('#kaS').value;
+    if (!col || col.length !== n) next(); t += dt * sp * .5; if (t >= 1) next();
+    ctx.fillStyle = '#12211d'; ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, Rr = Math.min(W, H) * .38, rot = now / 9000;
+    const P = [...Array(n).keys()].map(i => [cx + Rr * Math.cos(rot - Math.PI / 2 + 2 * Math.PI * i / n), cy + Rr * Math.sin(rot - Math.PI / 2 + 2 * Math.PI * i / n)]);
+    const fade = Math.min(1, t * 5), pulse = .5 + .5 * Math.sin(now / 160);
+    tri.forEach(([a, b, c, x]) => { ctx.fillStyle = x ? `rgba(92,184,255,${.12 + .2 * pulse * fade})` : `rgba(255,106,92,${.12 + .2 * pulse * fade})`; ctx.beginPath(); ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); ctx.lineTo(...P[c]); ctx.closePath(); ctx.fill(); });
+    for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) {
+      const x = col[a][b], inT = tri.some(tt => tt.slice(0, 3).includes(a) && tt.slice(0, 3).includes(b));
+      ctx.strokeStyle = x ? '#5cb8ff' : '#ff6a5c'; ctx.globalAlpha = (inT ? 1 : .45) * fade + (1 - fade) * .15; ctx.lineWidth = inT ? 4 : 2; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = inT ? 18 * pulse : 4;
+      ctx.beginPath(); ctx.moveTo(...P[a]); ctx.lineTo(...P[b]); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    P.forEach(p => { ctx.fillStyle = '#e8d5a6'; ctx.beginPath(); ctx.arc(p[0], p[1], 8, 0, 7); ctx.fill(); });
+    const s = stats[n] || { tot: 0, free: 0 };
+    ctx.fillStyle = '#e8d5a6'; ctx.font = '700 14px Manrope, system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(`K${n}: фарбувань ${s.tot}, без одноколірного трикутника — ${s.free}`, 14, 24);
+    ctx.fillStyle = tri.length ? '#ffd0c8' : '#9ee6c8'; ctx.fillText(tri.length ? `одноколірних трикутників: ${tri.length}` : 'жодного одноколірного трикутника!', 14, H - 16);
+    const E = n * (n - 1) / 2;
+    $('#kaInfo').innerHTML = n <= 5 ? `Для K${n} фарбувань без одноколірного трикутника небагато, але вони є (у K₅ — лише ті, де червоні ребра утворюють п’ятикутник): частка ${s.tot ? (s.free / s.tot * 100).toFixed(1) : 0}%.` : `Для K${n} з усіх 2${sup(E)} = ${(2 ** E).toLocaleString('uk-UA')} фарбувань жодне не обходиться без одноколірного трикутника — лічильник «без трикутника» завжди 0.`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- тест ---------- */
+const QUIZ = [
+  { q: R`Яке твердження правильне?`, opts: [R`\(2n^2=\Theta(n^2)\), але \(2n^2\not\sim n^2\)`, R`\(2n^2\sim n^2\)`, R`\(n^2=O(n)\)`, R`\(n^2+100n\not\sim n^2\)`], a: 0, e: R`\(\sim\) вимагає, щоб відношення прямувало до 1; \(\Theta\) — лише обмеженості відношення.` },
+  { q: R`Формула Стірлінга: \(n!\sim\)…`, opts: [R`\(\sqrt{2\pi n}\,(n/e)^n\)`, R`\((n/e)^n\)`, R`\(n^n\)`, R`\(\sqrt{n}\,e^n\)`], a: 0, e: R`Відносна похибка приблизно \(\frac1{12n}\).` },
+  { q: R`Асимптотика центрального біноміального коефіцієнта \(\binom{2n}{n}\):`, opts: [R`\(\dfrac{4^n}{\sqrt{\pi n}}\)`, R`\(4^n\)`, R`\(\dfrac{2^n}{n}\)`, R`\(n^2\)`], a: 0, e: R`Випливає з формули Стірлінга.` },
+  { q: R`Яка функція зростає найшвидше?`, opts: [R`\(n!\)`, R`\(2^n\)`, R`\(n^{10}\)`, R`\(10^n\)`], a: 0, e: R`\(n!\ge e(n/e)^n\), а \(n/e\) з часом перевищує будь-яку сталу основу.` },
+  { q: R`Теорема Ділворта: ширина скінченної ч.в.м. дорівнює…`, opts: [R`найменшій кількості ланцюгів у розбитті`, R`найменшій кількості антиланцюгів у розбитті`, R`довжині найдовшого ланцюга`, R`кількості мінімальних елементів`], a: 0, e: R`А теорема Мірського: висота = найменша кількість антиланцюгів.` },
+  { q: R`Яка висота ч.в.м. дільників числа 72 відносно подільності?`, opts: [R`\(6\)`, R`\(5\)`, R`\(12\)`, R`\(4\)`], a: 0, e: R`\(72=2^3\cdot3^2\); найдовший ланцюг \(1\mid2\mid4\mid8\mid24\mid72\) має \(3+2+1=6\) елементів.` },
+  { q: R`Ширина булевої решітки \(B_4\) дорівнює…`, opts: [R`\(6\)`, R`\(4\)`, R`\(16\)`, R`\(8\)`], a: 0, e: R`За теоремою Шпернера \(\binom42=6\).` },
+  { q: R`Послідовність з 10 попарно різних чисел обов’язково містить…`, opts: [R`зростаючу або спадну підпослідовність довжини 4`, R`зростаючу підпослідовність довжини 4`, R`спадну довжини 5`, R`зростаючу довжини 10`], a: 0, e: R`Ердеш–Секереш з \(r=s=3\): \(rs+1=10\).` },
+  { q: R`Чому дорівнює \(R(3,3)\)?`, opts: [R`\(6\)`, R`\(5\)`, R`\(9\)`, R`\(3\)`], a: 0, e: R`У \(K_6\) завжди є одноколірний трикутник, а в \(K_5\) — не обов’язково (п’ятикутник і пентаграма).` },
+  { q: R`Яку оцінку Ердеш отримав імовірнісним методом?`, opts: [R`\(R(k,k)>2^{k/2}\)`, R`\(R(k,k)<4^k\)`, R`\(R(k,k)=2^k\)`, R`\(R(k,k)>k!\)`], a: 0, e: R`Доведення показує, що «поганих» фарбувань менше, ніж усіх, але не будує фарбування.` },
+  { q: R`Чи випливає з \(f\sim g\), що \(e^f\sim e^g\)?`, opts: [R`Ні: \(n+1\sim n\), але \(e^{n+1}\not\sim e^n\)`, R`Так, завжди`, R`Так, якщо \(f,g>0\)`, R`Лише для многочленів`], a: 0, e: R`Тому формулою Стірлінга в показниках треба користуватися обережно.` },
+  { q: R`Скільки двійкових слів довжини \(n\) мають частку одиниць не більшу за \(\alpha\le\frac12\)?`, opts: [R`не більше \(2^{H(\alpha)n}\)`, R`рівно \(2^{\alpha n}\)`, R`не менше \(2^n/2\)`, R`\(\binom{n}{\alpha n}^2\)`], a: 0, e: R`Ентропійна оцінка суми біноміальних коефіцієнтів (твердження 7.5).` },
+];
+
+whenReady(() => {
+  buildNav();
+  initTheory(); initGrowth(); initPoset(); initES(); initRamsey(); initApps(); initKaleido();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>

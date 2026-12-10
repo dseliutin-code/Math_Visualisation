@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Рекурентні співвідношення і твірні функції · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.seq,.coefs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.seq span,.coefs span{background:var(--green-l);border-radius:8px;padding:3px 8px;font-weight:800;color:var(--green-d);display:flex;flex-direction:column;align-items:center;line-height:1.15;font-size:.9rem}
+.seq small,.coefs small{font-size:.65rem;color:var(--muted);font-weight:600}
+.coefs span.cur{background:var(--gold);color:var(--green-dd);box-shadow:0 4px 12px rgba(202,157,72,.4)}
+.objlist{display:flex;flex-wrap:wrap;gap:6px;max-height:340px;overflow-y:auto}
+.obj{background:var(--green-l);border-radius:9px;padding:4px 9px;font-size:.92rem;animation:popIn .35s both;cursor:default}
+#cList .obj{cursor:pointer} .obj.sel{background:var(--gold);color:var(--green-dd);font-weight:800}
+.ferrers-list{display:flex;flex-wrap:wrap;gap:10px;max-height:460px;overflow-y:auto}
+.fer{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border-radius:10px;background:#faf8f3;border:1px solid var(--line);animation:popIn .35s both}
+.fer .dots div{display:flex;gap:3px;margin-bottom:3px}
+.fer .dots i{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.fer small{font-size:.72rem;color:var(--muted);font-weight:700}
+#cTree svg{max-height:320px;margin:0 auto}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Рекурентні співвідношення і твірні функції</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">Fₙ</div><h1>Рекурентні співвідношення і твірні функції</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Рекурентні, ряди, Каталан, розбиття">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Рекурентні співвідношення і твірні функції</h2>
+    <p>Багато комбінаторних задач природно приводять до рекурентних співвідношень. Лінійні співвідношення зі сталими коефіцієнтами розв’язуються повністю, а твірні функції перетворюють задачі підрахунку на алгебру формальних степеневих рядів.</p></div>
+
+  <div class="card">
+    <h3>1. Модельна задача: числа Фібоначчі</h3>
+    <div class="grid2">
+      <div>
+        <p>Скількома способами можна замостити смугу \(1\times n\) плитками \(1\times1\) і \(1\times2\)? Подивимося на плитку, що покриває першу клітинку: якщо вона \(1\times1\), решту можна замостити \(t_{n-1}\) способами, якщо \(1\times2\) — \(t_{n-2}\) способами. Отже, \[t_n=t_{n-1}+t_{n-2},\quad t_0=t_1=1,\] тобто \(t_n=F_{n+1}\), де \(F_n=F_{n-1}+F_{n-2}\), \(F_0=0,F_1=1\): \(0,1,1,2,3,5,8,13,21,\dots\)</p>
+      </div>
+      <div class="svgbox" id="thTiles"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>2. Лінійні рекурентні співвідношення зі сталими коефіцієнтами</h3>
+    <div class="defn"><b>Означення</b>\(a_{n+k}=c_1a_{n+k-1}+c_2a_{n+k-2}+\dots+c_ka_n\) (\(c_k\ne0\)); <i>характеристичний многочлен</i> \(\chi(x)=x^k-c_1x^{k-1}-\dots-c_k\).</div>
+    <div class="thm"><b>Теорема 6.3</b>Нехай \(\chi(x)=\prod_i(x-\lambda_i)^{m_i}\). Тоді кожен розв’язок має вигляд \[a_n=\sum_i p_i(n)\lambda_i^n,\qquad \deg p_i\lt m_i,\] а коефіцієнти многочленів \(p_i\) однозначно визначаються початковими умовами.</div>
+    <div class="grid2">
+      <div class="thm"><b>Формула Біне</b>\(\chi(x)=x^2-x-1\), корені \(\varphi=\frac{1+\sqrt5}2\), \(\psi=\frac{1-\sqrt5}2\): \[F_n=\frac{\varphi^n-\psi^n}{\sqrt5}.\] Оскільки \(|\psi|\lt 1\), \(F_n\) — найближче ціле до \(\varphi^n/\sqrt5\).</div>
+      <div class="thm"><b>Кратний корінь</b>\(a_{n+2}=4a_{n+1}-4a_n\), \(a_0=1,a_1=4\): \(\chi(x)=(x-2)^2\), тому \(a_n=(A+Bn)2^n\). З початкових умов \(A=1,B=1\): \(a_n=(n+1)2^n\).</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>3. Формальні степеневі ряди</h3>
+      <p>Ряд \(A(x)=\sum_{n\ge0}a_nx^n\) — це лише послідовність коефіцієнтів; додавання й множення (згортка \(c_n=\sum_{i}a_ib_{n-i}\)) визначені без жодної збіжності. Ряд оборотний тоді й лише тоді, коли \(a_0\ne0\).</p>
+      <p>\((1-x)(1+x+x^2+\dots)=1\), тому \(\frac1{1-x}=\sum x^n\); \(\frac1{(1-x)^k}=\sum_n\binom{n+k-1}{k-1}x^n\); \((1+x)^\alpha=\sum_n\binom\alpha nx^n\).</p>
+    </div>
+    <div class="card">
+      <h3>4. Звичайні твірні функції</h3>
+      <p>Добуток твірних функцій відповідає «незалежному вибору частин». Кількість способів сплатити \(n\) гривень монетами 1, 2 і 5 — коефіцієнт при \(x^n\) у \[\frac1{(1-x)(1-x^2)(1-x^5)}.\]</p>
+      <div class="thm"><b>Теорема 6.13</b>Послідовність задовольняє лінійне рекурентне співвідношення порядку \(k\) тоді й лише тоді, коли \(A(x)=P(x)/Q(x)\), де \(Q(x)=1-c_1x-\dots-c_kx^k\), \(\deg P\lt k\). Для Фібоначчі \(F(x)=\dfrac{x}{1-x-x^2}\).</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>5. Числа Каталана</h3>
+      <p><i>Правильна дужкова послідовність</i> з \(n\) пар дужок: кожен початковий відрізок містить не менше відкривних дужок, ніж закривних. Для \(n=3\): ()()(), ()(()), (())(), (()()), ((())).</p>
+      <div class="thm"><b>Твердження і теорема</b>\[C_{n+1}=\sum_{i=0}^nC_iC_{n-i},\qquad C(x)=1+xC(x)^2,\qquad C_n=\frac1{n+1}\binom{2n}{n}.\]</div>
+      <p>Числа Каталана рахують також бінарні дерева, тріангуляції опуклого \((n+2)\)-кутника, шляхи Діка тощо. Асимптотично \(C_n\sim\dfrac{4^n}{n^{3/2}\sqrt\pi}\).</p>
+    </div>
+    <div class="card">
+      <h3>6. Експоненційні твірні функції і розбиття</h3>
+      <p>Для об’єктів на пронумерованих множинах природні ряди \(\hat A(x)=\sum a_n\frac{x^n}{n!}\): безлади мають \(\frac{e^{-x}}{1-x}\), числа Белла — \(e^{e^x-1}\), а \(\sum_kS(k,n)\frac{x^k}{k!}=\frac{(e^x-1)^n}{n!}\).</p>
+      <div class="thm"><b>Теорема Ейлера</b>\[\sum_{n\ge0}p(n)x^n=\prod_{k\ge1}\frac1{1-x^k}.\]Кількість розбиттів \(n\) на різні доданки дорівнює кількості розбиттів на непарні доданки.</div>
+      <p>Приклад: \(p(5)=7\): 5, 4+1, 3+2, 3+1+1, 2+2+1, 2+1+1+1, 1+1+1+1+1.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>7. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>Нелінійні співвідношення</b>\(C_{n+1}=\sum C_iC_{n-i}\) не є лінійним зі сталими коефіцієнтами — характеристичний многочлен тут не має сенсу.</div>
+      <div class="warn"><b>Кратність коренів</b>Корінь кратності \(m\) дає розв’язки \(\lambda^n, n\lambda^n,\dots,n^{m-1}\lambda^n\); інакше не вистачить сталих для початкових умов.</div>
+      <div class="warn"><b>Підстановка в формальний ряд</b>\(\frac1{1-x}=\sum x^n\) — рівність у кільці рядів; підставляти \(x=2\) не можна.</div>
+      <div class="warn"><b>Звичайні чи експоненційні</b>Для пронумерованих об’єктів — експоненційні, для «неіменованих» (розбиття числа, монети) — звичайні.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ РЕКУРЕНТНІ ============ -->
+<section class="page" id="rec" data-ic="aₙ" data-title="Лінійні рекурентні" data-sub="Характеристичний многочлен і формула">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Розв’язувач лінійних рекурентних співвідношень</h2>
+    <p>Задайте коефіцієнти \(c_1,\dots,c_k\) і початкові значення. Застосунок обчислить члени, знайде корені характеристичного многочлена і запише формулу загального члена.</p></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="field"><label for="rC">Коефіцієнти \(c_1, c_2, \dots\) у \(a_n=c_1a_{n-1}+c_2a_{n-2}+\dots\)</label><input id="rC" class="mono" type="text" value="1, 1"></div>
+      <div class="field"><label for="rI">Початкові значення \(a_0, a_1, \dots\)</label><input id="rI" class="mono" type="text" value="0, 1"></div>
+    </div>
+    <div class="err" id="rErr"></div>
+    <div class="chips" id="rPresets"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Розв’язок</h3><div id="rSol"></div></div>
+    <div class="card"><h3>Члени послідовності</h3><div class="svgbox" id="rPlot"></div><div id="rTerms" class="seq"></div></div>
+  </div>
+</section>
+
+<!-- ============ ТВІРНІ ФУНКЦІЇ ============ -->
+<section class="page" id="gf" data-ic="∑xⁿ" data-title="Твірні функції" data-sub="Розмін монет як добуток рядів">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Розмін суми: множення твірних функцій</h2>
+    <p>Кожен номінал монети дає ряд \(1+x^d+x^{2d}+\dots=\frac1{1-x^d}\) — «скільки монет цього номіналу взяти». Добуток рядів рахує всі способи одразу. Змінюйте номінали й суму.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="field" style="flex:2;min-width:220px"><label for="gD">Номінали (через кому)</label><input id="gD" class="mono" type="text" value="1, 2, 5"></div>
+      <div class="field" style="flex:1;min-width:120px"><label for="gN">Сума n</label><input id="gN" type="number" value="10" min="0" max="200"></div>
+      <div class="field" style="flex:1;min-width:120px"><label><input type="checkbox" id="gOnce"> кожну монету не більше одного разу</label></div>
+    </div>
+    <div class="chips" id="gPresets"></div>
+  </div>
+  <div class="card">
+    <div id="gProd"></div>
+    <div id="gRes" class="mathout" style="margin-top:12px"></div>
+    <h4>Усі способи для n</h4>
+    <div id="gList" class="objlist"></div>
+  </div>
+</section>
+
+<!-- ============ КАТАЛАН ============ -->
+<section class="page" id="catalan" data-ic="( )" data-title="Числа Каталана" data-sub="Дужки, шляхи Діка, дерева">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Числа Каталана: одна кількість — багато облич</h2>
+    <p>Оберіть \(n\) і одну з правильних дужкових послідовностей — застосунок покаже відповідний шлях Діка і бінарне дерево. Можна ввести власну послідовність дужок.</p></div>
+  <div class="card">
+    <div class="row">
+      <div class="slider" style="flex:1;min-width:220px"><span class="hint">Пар дужок \(n\)</span><input type="range" id="cN" min="1" max="6" value="4"><output id="cNo">4</output></div>
+      <div class="field" style="flex:1;min-width:220px"><label for="cIn">Своя послідовність</label><input id="cIn" class="mono" type="text" value="(()(()))"></div>
+    </div>
+    <div class="err" id="cErr"></div>
+    <div id="cFormula" class="mathout"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Шлях Діка</h3><div class="svgbox" id="cPath"></div><p class="hint">«(» — крок угору, «)» — униз. Правильність означає, що шлях не опускається нижче осі.</p></div>
+    <div class="card"><h3>Бінарне дерево</h3><div class="svgbox" id="cTree"></div><p class="hint">Розклад \(w=(\,u\,)\,v\) з рекурентності \(C_{n+1}=\sum C_iC_{n-i}\): \(u\) — ліве піддерево, \(v\) — праве.</p></div>
+  </div>
+  <div class="card"><h3 id="cListH">Усі послідовності</h3><div id="cList" class="objlist"></div></div>
+</section>
+
+<!-- ============ РОЗБИТТЯ ============ -->
+<section class="page" id="part" data-ic="λ" data-title="Розбиття чисел" data-sub="Діаграми Феррерса, тотожність Ейлера">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Розбиття натуральних чисел</h2>
+    <p>Кожне розбиття зображується діаграмою Феррерса — рядами точок. Порівняйте розбиття на різні доданки й на непарні доданки: їх завжди порівну (тотожність Ейлера).</p></div>
+  <div class="card">
+    <div class="slider" style="max-width:420px"><span class="hint">n</span><input type="range" id="pN" min="1" max="14" value="7"><output id="pNo">7</output></div>
+    <div id="pFormula" class="mathout" style="margin-top:10px"></div>
+  </div>
+  <div class="card"><h3 id="pAllH">Усі розбиття</h3><div id="pAll" class="ferrers-list"></div></div>
+  <div class="grid2">
+    <div class="card"><h3 id="pDistH">На різні доданки</h3><div id="pDist" class="ferrers-list"></div></div>
+    <div class="card"><h3 id="pOddH">На непарні доданки</h3><div id="pOdd" class="ferrers-list"></div></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="Ханойські вежі, кредит, коди">
+  <div class="page-head"><div class="kicker">Рекурентні співвідношення в реальному світі</div><h2>Де виникають рекурентні співвідношення</h2>
+    <p>Час роботи рекурсивних алгоритмів, банківські відсотки, кодування сигналів — усе це рекурентні співвідношення.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Ханойські вежі: складність рекурсивного алгоритму</h3>
+      <p>Щоб перенести \(n\) дисків, треба перенести \(n-1\) диск на допоміжний стрижень, потім найбільший — на цільовий, і знову \(n-1\) диск: \(T_n=2T_{n-1}+1\), \(T_0=0\). Неоднорідне співвідношення зводиться до однорідного заміною \(b_n=T_n+1\): \(b_n=2b_{n-1}\), тож \(T_n=2^n-1\).</p></div></div>
+    <div class="row"><div class="slider" style="flex:1;min-width:220px"><span class="hint">Дисків</span><input type="range" id="hN" min="1" max="8" value="4"><output id="hNo">4</output></div><button class="btn gold sm" id="hGo">▶ Розв’язати</button><button class="btn ghost sm" id="hStep">Крок</button></div>
+    <canvas class="anim" id="hCv" style="margin-top:12px;background:#f3efe6"></canvas>
+    <div id="hInfo" class="hint" style="margin-top:8px"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="app-hero"><div class="num">2</div><div><h3>Кредит: скільки місяців платити?</h3>
+        <p>Борг змінюється за правилом \(a_n=(1+r)a_{n-1}-P\) — неоднорідне лінійне співвідношення. Його розв’язок \(a_n=\frac Pr+\left(a_0-\frac Pr\right)(1+r)^n\).</p></div></div>
+      <div class="row"><div class="field" style="flex:1"><label>Борг, грн</label><input type="number" id="lnA" value="100000"></div><div class="field" style="flex:1"><label>% річних</label><input type="number" id="lnR" value="24" step="0.5"></div><div class="field" style="flex:1"><label>Платіж/міс</label><input type="number" id="lnP" value="5000"></div></div>
+      <div class="svgbox" id="lnSvg"></div><div id="lnOut" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <div class="app-hero"><div class="num">3</div><div><h3>Коди без двох одиниць поспіль</h3>
+        <p>У деяких каналах зв’язку (магнітний запис, коди з обмеженням довжини серій) заборонено дві одиниці поспіль. Скільки таких двійкових слів довжини \(n\)? Слово закінчується на 0 (будь-яке слово довжини \(n-1\) перед ним) або на 01: \(b_n=b_{n-1}+b_{n-2}\) — знову Фібоначчі, \(b_n=F_{n+2}\).</p></div></div>
+      <div class="slider"><span class="hint">Довжина n</span><input type="range" id="bwN" min="1" max="10" value="5"><output id="bwNo">5</output></div>
+      <div id="bwOut" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Золота спіраль Фібоначчі">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Квадрати Фібоначчі і золота спіраль</h2>
+    <p>До прямокутника \(F_n\times F_{n+1}\) прикладаємо квадрат зі стороною \(F_{n+1}\) — отримуємо прямокутник \(F_{n+1}\times F_{n+2}\). Відношення сторін прямує до золотого перерізу \(\varphi=\frac{1+\sqrt5}2\approx1{,}618\), а дуги в квадратах складаються в спіраль. Праворуч — соняшник: насінини, повернуті одна відносно одної на «золотий кут» \(360^\circ/\varphi^2\approx137{,}5^\circ\), утворюють спіралі, кількості яких — сусідні числа Фібоначчі.</p></div>
+  <div class="card">
+    <div class="row"><button class="btn gold sm" id="fbGo">↻ Спочатку</button><div class="slider" style="flex:1;min-width:200px"><span class="hint">Кут повороту насінин</span><input type="range" id="fbAng" min="130" max="145" step="0.05" value="137.508"><output id="fbAngO">137.51°</output></div><button class="btn ghost sm" id="fbGold">Золотий кут</button></div>
+    <canvas class="anim" id="fbCv" style="margin-top:12px"></canvas>
+    <div id="fbInfo" class="hint" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2><p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===== комбінаторні утиліти (BigInt) ===== */
+const R = String.raw;
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const falling = (n, k) => { if (k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+const binom = (n, k) => (k < 0 || n < 0 || k > n) ? 0n : falling(n, k) / fact(k);
+const fmt = b => { const s = String(b); const neg = s[0] === '-'; const t = neg ? s.slice(1) : s; const r = t.length > 4 ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : t; return neg ? '−' + r : r; };
+const fmtTeX = b => fmt(b).replace(/ /g, '\\,').replace('−', '-');
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || d).join('');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+function factorize(n) { const f = []; for (let p = 2; p * p <= n; p++) { if (n % p === 0) { let a = 0; while (n % p === 0) { n /= p; a++; } f.push([p, a]); } } if (n > 1) f.push([n, 1]); return f; }
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const PAL = ['#ca9d48', '#3f8f77', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5', '#a39a3c', '#d08a3c'];
+
+/* ===================== Рекурентні співвідношення і твірні функції ===================== */
+const fib = n => { let a = 0n, b = 1n; for (let i = 0; i < n; i++) [a, b] = [b, a + b]; return a; };
+
+/* ---------- теорія ---------- */
+function initTheory() {
+  // усі замощення смуги 1×4
+  const n = 4, out = [];
+  (function go(rest, cur) { if (rest === 0) { out.push(cur.slice()); return; } cur.push(1); go(rest - 1, cur); cur.pop(); if (rest >= 2) { cur.push(2); go(rest - 2, cur); cur.pop(); } })(n, []);
+  const u = 34; let s = `<svg viewBox="0 0 ${n * u + 40} ${out.length * 44 + 30}" xmlns="http://www.w3.org/2000/svg"><text x="${(n * u + 40) / 2}" y="18" text-anchor="middle" font-size="12" font-weight="800" fill="#345a53">усі ${out.length} = F₅ замощень смуги 1×4</text>`;
+  out.forEach((t, i) => { let x = 20; t.forEach(w => { s += `<rect x="${x + 2}" y="${30 + i * 44}" width="${w * u - 4}" height="32" rx="7" fill="${w === 1 ? '#5d857d' : '#ca9d48'}"/>`; x += w * u; }); });
+  $('#thTiles').innerHTML = s + '</svg>';
+}
+
+/* ---------- комплексні корені ---------- */
+const C = { add: (a, b) => [a[0] + b[0], a[1] + b[1]], sub: (a, b) => [a[0] - b[0], a[1] - b[1]], mul: (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], div: (a, b) => { const d = b[0] * b[0] + b[1] * b[1]; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d]; }, abs: a => Math.hypot(a[0], a[1]) };
+function roots(coefMonic) { // x^k + a1 x^{k-1} + ... ; coefMonic = [1, a1, ..., ak]
+  const k = coefMonic.length - 1; let z = Array.from({ length: k }, (_, i) => { const a = 2 * Math.PI * i / k + .4; return [.9 * Math.cos(a), .9 * Math.sin(a)]; });
+  const R0 = 1 + Math.max(...coefMonic.slice(1).map(Math.abs)); z = z.map(v => [v[0] * R0, v[1] * R0]);
+  const P = x => coefMonic.reduce((acc, c) => C.add(C.mul(acc, x), [c, 0]), [0, 0]);
+  for (let it = 0; it < 500; it++) { z = z.map((zi, i) => { let d = [1, 0]; z.forEach((zj, j) => { if (i !== j) d = C.mul(d, C.sub(zi, zj)); }); return C.sub(zi, C.div(P(zi), d)); }); }
+  return z.map(v => [Math.abs(v[0]) < 1e-9 ? 0 : v[0], Math.abs(v[1]) < 1e-7 ? 0 : v[1]]);
+}
+function niceNum(x) {
+  if (Math.abs(x - Math.round(x)) < 1e-7) return String(Math.round(x));
+  for (let d = 2; d <= 12; d++) { const nn = x * d; if (Math.abs(nn - Math.round(nn)) < 1e-7) return `${Math.round(nn) < 0 ? '-' : ''}\\frac{${Math.abs(Math.round(nn))}}{${d}}`; }
+  for (let m = 2; m <= 60; m++) { const r = Math.sqrt(m); if (Number.isInteger(r)) continue; for (let d = 1; d <= 6; d++) { const q = x * d / r; if (Math.abs(q - Math.round(q)) < 1e-7 && Math.round(q) !== 0) { const qq = Math.round(q); return `${qq < 0 ? '-' : ''}${d > 1 ? '\\frac{' : ''}${Math.abs(qq) === 1 ? '' : Math.abs(qq)}\\sqrt{${m}}${d > 1 ? '}{' + d + '}' : ''}`; } } }
+  return x.toFixed(4);
+}
+
+/* ---------- лабораторія рекурентних ---------- */
+function initRec() {
+  const presets = [['Фібоначчі', '1, 1', '0, 1'], ['Люка', '1, 1', '2, 1'], ['Кратний корінь', '4, -4', '1, 4'], ['aₙ = 5aₙ₋₁ − 6aₙ₋₂', '5, -6', '1, 4'], ['Комплексні корені', '1, -1', '1, 2'], ['Трибоначчі', '1, 1, 1', '0, 0, 1'], ['Пелля', '2, 1', '0, 1']];
+  $('#rPresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#rPresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i]; $('#rC').value = p[1]; $('#rI').value = p[2]; upd(); });
+  function upd() {
+    const c = $('#rC').value.split(/[,\s]+/).filter(Boolean).map(Number), a0 = $('#rI').value.split(/[,\s]+/).filter(Boolean).map(Number);
+    if (!c.length || c.some(isNaN) || a0.some(isNaN)) { $('#rErr').textContent = 'Введіть числа через кому'; return; }
+    if (c.length > 4) { $('#rErr').textContent = 'Порядок не більше 4'; return; }
+    if (a0.length !== c.length) { $('#rErr').textContent = `Потрібно рівно ${c.length} початкових значень`; return; }
+    if (c[c.length - 1] === 0) { $('#rErr').textContent = 'Останній коефіцієнт має бути ненульовим'; return; }
+    $('#rErr').textContent = '';
+    const k = c.length, integer = c.concat(a0).every(Number.isInteger);
+    const N = 20, terms = integer ? a0.map(BigInt) : a0.slice();
+    for (let n = k; n <= N; n++) { let s = integer ? 0n : 0; for (let i = 1; i <= k; i++) s += (integer ? BigInt(c[i - 1]) : c[i - 1]) * terms[n - i]; terms.push(s); }
+    const rel = `a_n=` + c.map((ci, i) => `${i ? (ci < 0 ? '-' : '+') : (ci < 0 ? '-' : '')}${Math.abs(ci) === 1 ? '' : Math.abs(ci)}a_{n-${i + 1}}`).join('').replace(/^\+/, '');
+    const chi = `x^{${k}}` + c.map((ci, i) => { const p = k - 1 - i; const v = -ci; return v === 0 ? '' : `${v < 0 ? '-' : '+'}${Math.abs(v) === 1 && p ? '' : Math.abs(v)}${p ? (p === 1 ? 'x' : `x^{${p}}`) : ''}`; }).join('');
+    const rt = roots([1, ...c.map(x => -x)]);
+    // групування кратних
+    const groups = []; rt.forEach(r => { const g = groups.find(g => C.abs(C.sub(g.r, r)) < 1e-4); if (g) g.m++; else groups.push({ r, m: 1 }); });
+    groups.forEach(g => { const sel = rt.filter(r => C.abs(C.sub(g.r, r)) < 1e-4); g.r = [sel.reduce((s, r) => s + r[0], 0) / sel.length, sel.reduce((s, r) => s + r[1], 0) / sel.length]; if (Math.abs(g.r[1]) < 1e-6) g.r[1] = 0; });
+    const rTeX = g => g.r[1] === 0 ? niceNum(g.r[0]) : `${g.r[0].toFixed(3)}${g.r[1] < 0 ? '-' : '+'}${Math.abs(g.r[1]).toFixed(3)}i`;
+    let formula = '';
+    // точна формула для порядку 2
+    if (k === 2 && integer) {
+      const [c1, c2] = c, D = c1 * c1 + 4 * c2, [x0, x1] = a0;
+      const sq = Math.round(Math.sqrt(Math.abs(D)));
+      if (D > 0 && sq * sq !== D) {
+        const p = 2 * x1 - x0 * c1, h = p / 2, hs = niceNum(Math.abs(h)), a = x0 / 2;
+        const fr = `\\frac{${hs.startsWith('\\frac') ? hs.replace(/^\\frac\{(\d+)\}\{(\d+)\}$/, '$1') : hs}}{${hs.startsWith('\\frac') ? hs.replace(/^\\frac\{(\d+)\}\{(\d+)\}$/, '$2') + '\\sqrt{' + D + '}' : '\\sqrt{' + D + '}'}}`;
+        const coef = sg => { const parts = []; if (a) parts.push(niceNum(a)); if (h) parts.push((h * sg < 0 ? '-' : (parts.length ? '+' : '')) + fr); return parts.length ? (parts.length > 1 ? `\\left(${parts.join('')}\\right)` : (parts[0] === '1' ? '' : parts[0])) : '0'; };
+        const c1s = c1 === 0 ? '' : c1;
+        formula = `a_n=${coef(1)}\\left(\\frac{${c1s}+\\sqrt{${D}}}{2}\\right)^n${coef(-1).startsWith('-') ? '' : '+'}${coef(-1)}\\left(\\frac{${c1s}-\\sqrt{${D}}}{2}\\right)^n`;
+      }
+      else if (D < 0) { const r = Math.sqrt(-c2), th = Math.atan2(Math.sqrt(-D) / 2, c1 / 2), al = x0, be = (x1 / r - al * Math.cos(th)) / Math.sin(th); formula = `a_n=${niceNum(r) === '1' ? '' : `(${Math.abs(r - Math.round(r)) < 1e-9 ? r : '\\sqrt{' + (-c2) + '}'})^n`}\\left(${niceNum(al) === '1' ? '' : niceNum(al)}\\cos n\\theta ${be < 0 ? '-' : '+'} ${niceNum(Math.abs(be))}\\sin n\\theta\\right),\\quad \\theta=${(th / Math.PI).toFixed(4)}\\pi${Math.abs(th - Math.PI / 3) < 1e-9 ? '=\\frac{\\pi}{3}' : Math.abs(th - Math.PI / 2) < 1e-9 ? '=\\frac\\pi2' : Math.abs(th - 2 * Math.PI / 3) < 1e-9 ? '=\\frac{2\\pi}{3}' : ''}`; }
+    }
+    // числовий розв'язок системи для загального випадку (дійсні корені)
+    if (!formula && groups.every(g => g.r[1] === 0)) {
+      const basis = []; groups.forEach(g => { for (let j = 0; j < g.m; j++) basis.push({ l: g.r[0], j }); });
+      const M = a0.map((_, n) => basis.map(b => Math.pow(n, b.j) * Math.pow(b.l, n))), y = a0.slice();
+      // Гаусс
+      const A = M.map((r, i) => [...r, y[i]]), K = basis.length;
+      for (let i = 0; i < K; i++) { let p = i; for (let r = i + 1; r < K; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;[A[i], A[p]] = [A[p], A[i]]; for (let r = 0; r < K; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let cc = i; cc <= K; cc++) A[r][cc] -= f * A[i][cc]; } }
+      const coef = A.map((r, i) => r[K] / r[i]);
+      formula = 'a_n=' + basis.map((b, i) => { const cf = coef[i]; if (Math.abs(cf) < 1e-9) return ''; const nj = b.j ? (b.j === 1 ? 'n' : `n^{${b.j}}`) : ''; const lam = Math.abs(b.l - 1) < 1e-12 ? '' : `\\cdot ${b.l < 0 ? '(' + niceNum(b.l) + ')' : niceNum(b.l)}^n`; const cs = niceNum(cf); const cc = (cs === '1' && (nj || lam)) ? '' : cs === '-1' && (nj || lam) ? '-' : cs; const lam2 = (cc === '' || cc === '-') && !nj ? lam.replace(/^\\cdot /, '') : lam; return `+${cc}${nj ? (cc && cc !== '-' ? '\\,' : '') + nj : ''}${lam2}`; }).join('').replace(/^\+/, '').replace(/\+-/g, '-') || 'a_n=0';
+      if (formula === 'a_n=') formula = 'a_n=0';
+    }
+    $('#rSol').innerHTML = `<div class="mathout">${tex(rel, true)}${tex(`\\chi(x)=${chi}`, true)}</div><h4>Корені характеристичного многочлена</h4><div class="chips">${groups.map(g => `<span class="chip on">${tex('\\lambda=' + rTeX(g))}${g.m > 1 ? ` · кратність ${g.m}` : ''}</span>`).join('')}</div><h4>Загальний член</h4><div class="mathout">${formula ? tex(formula, true) : '<span class="hint">Для комплексних коренів порядку вище 2 формулу записано у вигляді \\(\\sum p_i(n)\\lambda_i^n\\) з комплексними коефіцієнтами — тут показано лише корені.</span>'}</div><p class="hint">За теоремою 6.3 кожному кореню \\(\\lambda\\) кратності \\(m\\) відповідають розв’язки \\(\\lambda^n,\\ n\\lambda^n,\\dots,n^{m-1}\\lambda^n\\); сталі визначаються з початкових умов.</p>`;
+    renderMath($('#rSol'));
+    $('#rTerms').innerHTML = terms.map((t, i) => `<span><small>a<sub>${i}</sub></small>${fmt(t)}</span>`).join('');
+    const vals = terms.map(Number), big = Math.max(...vals.map(Math.abs)) > 5000, Y = v => big ? Math.sign(v) * Math.log10(1 + Math.abs(v)) : v;
+    const ys = vals.map(Y), mn = Math.min(0, ...ys), mx = Math.max(0, ...ys) || 1, W = 420, H = 200, L = 30;
+    const X = i => L + i * (W - L - 10) / N, YY = v => 10 + (mx - v) / (mx - mn || 1) * (H - 30);
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><line x1="${L}" x2="${W - 10}" y1="${YY(0)}" y2="${YY(0)}" stroke="#bbb"/>`;
+    ys.forEach((v, i) => s += `<line x1="${X(i)}" x2="${X(i)}" y1="${YY(0)}" y2="${YY(v)}" stroke="#d9c79c" stroke-width="3"/><circle cx="${X(i)}" cy="${YY(v)}" r="4" fill="${v >= 0 ? '#345a53' : '#c0533f'}"/>`);
+    s += `<text x="${W - 12}" y="${H - 6}" text-anchor="end" font-size="10" fill="#5f6d6a">${big ? 'шкала: sign·log₁₀(1+|aₙ|)' : 'лінійна шкала'}</text></svg>`;
+    $('#rPlot').innerHTML = s;
+  }
+  ['#rC', '#rI'].forEach(id => $(id).addEventListener('input', debounce(upd, 300))); upd();
+}
+
+/* ---------- твірні функції: монети ---------- */
+function initGF() {
+  const presets = [['1, 2, 5 грн', '1, 2, 5', 10], ['Монети 1, 2, 5, 10', '1, 2, 5, 10', 20], ['Тільки 2 і 5', '2, 5', 13], ['Купюри 50, 100, 200, 500', '50, 100, 200, 500', 1000]];
+  $('#gPresets').innerHTML = presets.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#gPresets .chip').forEach(c => c.onclick = () => { const p = presets[c.dataset.i]; $('#gD').value = p[1]; $('#gN').value = p[2]; upd(); });
+  function upd() {
+    const d = [...new Set($('#gD').value.split(/[,\s]+/).filter(Boolean).map(Number))].filter(x => Number.isInteger(x) && x > 0).sort((a, b) => a - b);
+    const n = Math.max(0, Math.min(2000, +$('#gN').value | 0)), once = $('#gOnce').checked;
+    if (!d.length) return;
+    const P = Array(n + 1).fill(0n); P[0] = 1n;
+    d.forEach(c => { if (once) { for (let s = n; s >= c; s--) P[s] += P[s - c]; } else { for (let s = c; s <= n; s++) P[s] += P[s - c]; } });
+    const ser = c => once ? `(1+x^{${c}})` : `\\left(1+x^{${c}}+x^{${2 * c}}+\\dots\\right)`;
+    const show = Math.min(n, 16);
+    $('#gProd').innerHTML = `<div class="mathout">${tex(`G(x)=${d.map(c => once ? `(1+x^{${c}})` : `\\frac{1}{1-x^{${c}}}`).join('')}=${d.map(ser).join('')}`, true)}${tex('G(x)=' + P.slice(0, show + 1).map((v, i) => v === 0n ? '' : `${v === 1n && i ? '' : fmtTeX(v)}${i ? (i === 1 ? 'x' : `x^{${i}}`) : ''}`).filter(Boolean).join('+') + (n > show ? '+\\dots' : ''), true)}</div><div class="coefs">${P.slice(0, Math.min(n, 40) + 1).map((v, i) => `<span class="${i === n ? 'cur' : ''}"><small>x<sup>${i}</sup></small>${fmt(v)}</span>`).join('')}</div>`;
+    $('#gRes').innerHTML = tex(`[x^{${n}}]\\,G(x)=${fmtTeX(P[n])}`, true) + `<p class="hint" style="text-align:center">Стільки способів набрати суму ${n} номіналами ${d.join(', ')}${once ? ' (кожен номінал не більше одного разу)' : ''}.</p>`;
+    const out = [], cnt = Array(d.length).fill(0);
+    (function go(i, rest) { if (out.length >= 150) return; if (i === d.length) { if (rest === 0) out.push(cnt.slice()); return; } const mx = once ? Math.min(1, Math.floor(rest / d[i])) : Math.floor(rest / d[i]); for (let m = mx; m >= 0; m--) { cnt[i] = m; go(i + 1, rest - m * d[i]); } cnt[i] = 0; })(0, n);
+    $('#gList').innerHTML = out.map((c, j) => `<span class="obj" style="animation-delay:${Math.min(j, 60) * 12}ms">${c.map((m, i) => m ? `${m}×${d[i]}` : '').filter(Boolean).join(' + ') || '∅'}</span>`).join('') + (P[n] > 150n ? '<span class="hint">… показано перші 150</span>' : '');
+  }
+  ['#gD', '#gN'].forEach(id => $(id).addEventListener('input', debounce(upd, 300))); $('#gOnce').onchange = upd; upd();
+}
+
+/* ---------- Каталан ---------- */
+function dyck(n) { const out = []; (function go(s, o, c) { if (s.length === 2 * n) { out.push(s); return; } if (o < n) go(s + '(', o + 1, c); if (c < o) go(s + ')', o, c + 1); })('', 0, 0); return out; }
+function initCatalan() {
+  let cur = '(()(()))';
+  function valid(w) { let h = 0; for (const ch of w) { h += ch === '(' ? 1 : ch === ')' ? -1 : NaN; if (!(h >= 0)) return false; } return h === 0; }
+  function tree(w) { if (!w.length) return null; let h = 0, i = 0; for (; i < w.length; i++) { h += w[i] === '(' ? 1 : -1; if (h === 0) break; } return { l: tree(w.slice(1, i)), r: tree(w.slice(i + 1)) }; }
+  function drawPath(w) {
+    const n = w.length / 2, u = Math.min(40, 400 / (2 * n)), W = 2 * n * u + 40, H = n * u + 50; let x = 20, y = H - 25, pts = [[x, y]];
+    for (const ch of w) { x += u; y += ch === '(' ? -u : u; pts.push([x, y]); }
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><line x1="20" x2="${W - 20}" y1="${H - 25}" y2="${H - 25}" stroke="#aaa" stroke-dasharray="4 4"/>`;
+    for (let i = 0; i <= 2 * n; i++) s += `<line x1="${20 + i * u}" x2="${20 + i * u}" y1="${H - 25}" y2="${H - 25 - n * u}" stroke="#eee"/>`;
+    s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#ca9d48" stroke-width="4" stroke-linejoin="round" style="stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1.2s forwards"/>`;
+    pts.forEach((p, i) => s += `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#345a53"/>` + (i < w.length ? `<text x="${(p[0] + pts[i + 1][0]) / 2}" y="${H - 6}" text-anchor="middle" font-size="13" font-weight="800" fill="#345a53">${w[i]}</text>` : ''));
+    return s + '</svg>';
+  }
+  function drawTree(t) {
+    if (!t) return '<p class="hint" style="padding:16px">Порожнє дерево</p>';
+    let leaf = 0; const nodes = [], edges = [];
+    (function lay(nd, d) { if (!nd) return null; const L = lay(nd.l, d + 1); nd.x = leaf++; nd.d = d; const Rn = lay(nd.r, d + 1); nodes.push(nd); if (L) edges.push([nd, L]); if (Rn) edges.push([nd, Rn]); return nd; })(t, 0);
+    const D = Math.max(...nodes.map(n => n.d)), dx = 46, dy = 54, W = Math.max(leaf * dx + 40, 200), H = D * dy + 60, off = (W - (leaf - 1) * dx) / 2;
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    edges.forEach(([a, b]) => s += `<line x1="${off + a.x * dx}" y1="${30 + a.d * dy}" x2="${off + b.x * dx}" y2="${30 + b.d * dy}" stroke="#ca9d48" stroke-width="2.5"/>`);
+    nodes.forEach(nd => s += `<circle cx="${off + nd.x * dx}" cy="${30 + nd.d * dy}" r="13" fill="#345a53" stroke="#fff" stroke-width="2" style="animation:popIn .4s ${nd.d * .12}s both;transform-box:fill-box;transform-origin:center"/>`);
+    return s + '</svg>';
+  }
+  function upd(fromList) {
+    const n = +$('#cN').value; $('#cNo').textContent = n;
+    const all = dyck(n); if (!fromList && !all.includes(cur)) cur = all[Math.floor(all.length / 2)];
+    $('#cIn').value = cur; $('#cErr').textContent = '';
+    $('#cFormula').innerHTML = tex(`C_{${n}}=\\frac{1}{${n}+1}\\binom{${2 * n}}{${n}}=\\frac{${binom(2 * n, n)}}{${n + 1}}=${binom(2 * n, n) / BigInt(n + 1)}\\qquad C_0,\\dots,C_{10}:\\ ${[...Array(11).keys()].map(i => binom(2 * i, i) / BigInt(i + 1)).join(',\\ ')}`, true);
+    $('#cPath').innerHTML = drawPath(cur); $('#cTree').innerHTML = drawTree(tree(cur));
+    $('#cListH').textContent = `Усі ${all.length} правильних послідовностей з ${n} пар дужок`;
+    $('#cList').innerHTML = all.map(w => `<span class="obj mono ${w === cur ? 'sel' : ''}" data-w="${w}">${w}</span>`).join('');
+    $$('#cList .obj').forEach(o => o.onclick = () => { cur = o.dataset.w; upd(true); });
+  }
+  $('#cN').oninput = () => upd(false);
+  $('#cIn').addEventListener('input', debounce(() => { const w = $('#cIn').value.replace(/\s/g, ''); if (!valid(w) || !w.length) { $('#cErr').textContent = 'Це не правильна дужкова послідовність'; return; } if (w.length > 12) { $('#cErr').textContent = 'Не більше 6 пар дужок'; return; } cur = w; $('#cN').value = w.length / 2; upd(true); }, 300));
+  upd(true);
+}
+
+/* ---------- розбиття ---------- */
+function partitions(n, maxPart = n) { if (n === 0) return [[]]; const out = []; for (let k = Math.min(n, maxPart); k >= 1; k--) partitions(n - k, k).forEach(p => out.push([k, ...p])); return out; }
+function initPart() {
+  const ferrers = p => `<div class="fer" title="${p.join(' + ')}"><div class="dots">${p.map(k => `<div>${'<i></i>'.repeat(k)}</div>`).join('')}</div><small>${p.join('+')}</small></div>`;
+  function upd() {
+    const n = +$('#pN').value; $('#pNo').textContent = n;
+    const all = partitions(n), dist = all.filter(p => new Set(p).size === p.length), odd = all.filter(p => p.every(k => k % 2));
+    $('#pFormula').innerHTML = tex(`p(${n})=${all.length},\\qquad \\sum_{n\\ge0}p(n)x^n=\\prod_{k\\ge1}\\frac1{1-x^k}=1+x+2x^2+3x^3+5x^4+7x^5+11x^6+\\dots`, true);
+    $('#pAllH').textContent = `Усі розбиття числа ${n}: p(${n}) = ${all.length}`;
+    $('#pAll').innerHTML = all.map(ferrers).join('');
+    $('#pDistH').innerHTML = `На різні доданки: ${dist.length}`; $('#pOddH').innerHTML = `На непарні доданки: ${odd.length} ${dist.length === odd.length ? '<span class="badge t">порівну ✓</span>' : ''}`;
+    $('#pDist').innerHTML = dist.map(ferrers).join(''); $('#pOdd').innerHTML = odd.map(ferrers).join('');
+  }
+  $('#pN').oninput = upd; upd();
+}
+
+/* ---------- прикладні ---------- */
+function initApps() {
+  // Ханой
+  const cv = $('#hCv'); let ctx, W, H, moves = [], idx = 0, pegs, anim = null, timer = null;
+  const resize = () => { const r = fitCanvas(cv, 230); ctx = r.ctx; W = r.w; H = r.h; draw(); };
+  function reset() { const n = +$('#hN').value; $('#hNo').textContent = n; pegs = [[...Array(n).keys()].map(i => n - i), [], []]; moves = []; (function h(k, a, b, c) { if (!k) return; h(k - 1, a, c, b); moves.push([a, c]); h(k - 1, b, a, c); })(n, 0, 1, 2); idx = 0; clearInterval(timer); anim = null; draw(); info(); }
+  function info() { const n = +$('#hN').value; $('#hInfo').innerHTML = `Ходів зроблено: <b>${idx}</b> з ${moves.length} = 2<sup>${n}</sup> − 1. Рекурентність: T<sub>n</sub> = 2T<sub>n−1</sub> + 1 → ${[...Array(n + 1).keys()].map(k => 2 ** k - 1).join(', ')}. Для 64 дисків (легенда про храм) знадобилося б 2⁶⁴ − 1 ≈ 1,8·10¹⁹ ходів — понад 580 мільярдів років при одному ході на секунду.`; }
+  function step() { if (idx >= moves.length) return; const [a, b] = moves[idx]; const d = pegs[a].pop(); anim = { d, a, b, t: 0 }; pegs[b].push(d); idx++; info(); }
+  function draw() {
+    if (!ctx) return; ctx.clearRect(0, 0, W, H);
+    const n = +$('#hN').value, base = H - 24, px = i => W * (i + .5) / 3, dw = k => 24 + (W / 3 - 40) * k / Math.max(n, 1), dh = Math.min(22, (H - 70) / Math.max(n, 1));
+    ctx.fillStyle = '#c9b78f'; ctx.fillRect(20, base, W - 40, 8);
+    [0, 1, 2].forEach(i => { ctx.fillStyle = '#8d7a52'; ctx.fillRect(px(i) - 4, base - (n + 1) * dh - 10, 8, (n + 1) * dh + 10); });
+    pegs.forEach((p, i) => p.forEach((d, j) => { if (anim && anim.d === d && anim.t < 1) return; drawDisk(px(i), base - (j + 1) * dh, dw(d), dh, d); }));
+    if (anim && anim.t < 1) { const t = anim.t, x = px(anim.a) + (px(anim.b) - px(anim.a)) * t, y = base - (pegs[anim.b].length) * dh - Math.sin(Math.PI * t) * 80; drawDisk(x, y, dw(anim.d), dh, anim.d); }
+    function drawDisk(x, y, w, h, d) { ctx.fillStyle = PAL[d % PAL.length]; ctx.beginPath(); ctx.roundRect(x - w / 2, y, w, h - 3, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 11px Manrope, system-ui'; ctx.textAlign = 'center'; ctx.fillText(d, x, y + h / 2 + 1); }
+  }
+  let last = performance.now();
+  (function loop(now) { const dt = (now - last) / 1000; last = now; if (anim && anim.t < 1) { anim.t = Math.min(1, anim.t + dt * 3); draw(); } requestAnimationFrame(loop); })(last);
+  $('#hN').oninput = reset; $('#hStep').onclick = () => { clearInterval(timer); step(); };
+  $('#hGo').onclick = () => { reset(); timer = setInterval(() => { if (idx >= moves.length) clearInterval(timer); else step(); }, Math.max(120, 2400 / moves.length * 2)); };
+  window.addEventListener('resize', resize); App.onShow('apps', resize); reset(); resize();
+
+  // кредит
+  function loan() {
+    const a0 = +$('#lnA').value, r = +$('#lnR').value / 1200, P = +$('#lnP').value; const bal = [a0]; let total = 0;
+    while (bal[bal.length - 1] > 0 && bal.length < 601) { const a = bal[bal.length - 1], nx = a * (1 + r) - P; total += Math.min(P, a * (1 + r)); bal.push(Math.max(0, nx)); if (nx >= a && r > 0) break; }
+    const never = bal[bal.length - 1] > 0;
+    const W = 420, H = 180, n = bal.length - 1, mx = Math.max(...bal);
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><polyline fill="rgba(202,157,72,.2)" stroke="#ca9d48" stroke-width="2.5" points="30,${H - 20} ${bal.map((b, i) => `${30 + i / Math.max(n, 1) * (W - 40)},${H - 20 - b / mx * (H - 40)}`).join(' ')} ${W - 10},${H - 20}"/><text x="30" y="14" font-size="10" fill="#5f6d6a">${Math.round(mx).toLocaleString('uk-UA')} грн</text><text x="${W - 10}" y="${H - 5}" text-anchor="end" font-size="10" fill="#5f6d6a">${n} міс.</text></svg>`;
+    $('#lnSvg').innerHTML = s;
+    $('#lnOut').innerHTML = never ? `<div class="warn"><b>Борг не зменшується</b>Платіж ${P} грн не перевищує місячних відсотків ${(a0 * r).toFixed(0)} грн: нерухома точка співвідношення P/r = ${(P / r).toFixed(0)} грн ${P / r <= a0 ? 'не більша' : 'більша'} за борг.</div>` : `<p>Борг погашено за <b>${n}</b> міс.; разом сплачено ≈ <b>${Math.round(total).toLocaleString('uk-UA')}</b> грн (переплата ${Math.round(total - a0).toLocaleString('uk-UA')} грн). Нерухома точка співвідношення: P/r = ${Math.round(P / r).toLocaleString('uk-UA')} грн.</p>`;
+  }
+  ['#lnA', '#lnR', '#lnP'].forEach(id => $(id).addEventListener('input', debounce(loan, 250))); loan();
+  function bw() {
+    const n = +$('#bwN').value; $('#bwNo').textContent = n; const ws = [];
+    for (let m = 0; m < (1 << n); m++) if (!(m & (m >> 1))) ws.push(m.toString(2).padStart(n, '0'));
+    $('#bwOut').innerHTML = `<div class="row"><span class="badge t">допустимих: ${ws.length} = F<sub>${n + 2}</sub></span><span class="badge n">усіх слів: ${2 ** n}</span></div><div class="objlist" style="margin-top:8px">${ws.map(w => `<span class="obj mono">${w}</span>`).join('')}</div>`;
+  }
+  $('#bwN').oninput = bw; bw();
+}
+
+/* ---------- анімація: спіраль ---------- */
+function initFibAnim() {
+  const cv = $('#fbCv'); let ctx, W, H, t0 = performance.now(), cam = null;
+  const resize = () => { const r = fitCanvas(cv, w => w < 700 ? w * 1.6 : Math.min(520, w * .5)); ctx = r.ctx; W = r.w; H = r.h; };
+  resize(); window.addEventListener('resize', resize); App.onShow('anim', () => { resize(); t0 = performance.now(); cam = null; });
+  $('#fbGo').onclick = () => { t0 = performance.now(); cam = null; };
+  $('#fbAng').oninput = () => $('#fbAngO').textContent = (+$('#fbAng').value).toFixed(2) + '°';
+  $('#fbGold').onclick = () => { $('#fbAng').value = 137.508; $('#fbAngO').textContent = '137.51°'; };
+  const F = [1, 1]; for (let i = 2; i < 16; i++) F.push(F[i - 1] + F[i - 2]);
+  const sq = [{ x: 0, y: 0, s: 1, d: 3 }]; let bb = [0, 0, 1, 1];
+  for (let i = 1; i < 14; i++) { const s = F[i], d = (i - 1) % 4; let x, y; if (d === 0) { x = bb[2]; y = bb[1]; } else if (d === 1) { x = bb[0]; y = bb[3]; } else if (d === 2) { x = bb[0] - s; y = bb[1]; } else { x = bb[0]; y = bb[1] - s; } sq.push({ x, y, s, d }); bb = [Math.min(bb[0], x), Math.min(bb[1], y), Math.max(bb[2], x + s), Math.max(bb[3], y + s)]; }
+  const ARC = { 0: [0, 1, -90, 0], 1: [0, 0, 0, 90], 2: [1, 0, 90, 180], 3: [1, 1, 180, 270] };
+  function frame(now) {
+    const T = Math.max(0, (now - t0) / 1000);
+    ctx.fillStyle = '#12211d'; ctx.fillRect(0, 0, W, H);
+    const vertical = W < 700, aw = vertical ? W : W / 2, ah = vertical ? H / 2 : H;
+    // ліва частина
+    const shown = Math.min(sq.length, 1 + Math.floor(T / .9)), part = Math.min(1, (T % .9) / .6);
+    let b = [Infinity, Infinity, -Infinity, -Infinity]; sq.slice(0, shown).forEach(q => b = [Math.min(b[0], q.x), Math.min(b[1], q.y), Math.max(b[2], q.x + q.s), Math.max(b[3], q.y + q.s)]);
+    const target = { sc: Math.min((aw - 40) / (b[2] - b[0]), (ah - 60) / (b[3] - b[1])), cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2 };
+    if (!cam) cam = { ...target }; cam.sc += (target.sc - cam.sc) * .14; cam.cx += (target.cx - cam.cx) * .14; cam.cy += (target.cy - cam.cy) * .14; if (T > 20) { t0 = now; }
+    const TX = x => aw / 2 + (x - cam.cx) * cam.sc, TY = y => ah / 2 - 10 + (y - cam.cy) * cam.sc;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, aw, ah); ctx.clip();
+    sq.slice(0, shown).forEach((q, i) => {
+      const a = i === shown - 1 ? part : 1;
+      ctx.globalAlpha = a; ctx.fillStyle = `hsla(${150 - i * 9},35%,${22 + i * 2.5}%,1)`; ctx.strokeStyle = 'rgba(232,213,166,.55)'; ctx.lineWidth = 1.5;
+      ctx.fillRect(TX(q.x), TY(q.y), q.s * cam.sc, q.s * cam.sc); ctx.strokeRect(TX(q.x), TY(q.y), q.s * cam.sc, q.s * cam.sc);
+      if (q.s * cam.sc > 18) { ctx.fillStyle = 'rgba(240,225,190,.75)'; ctx.font = `700 ${Math.min(28, q.s * cam.sc / 4)}px Manrope, system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(q.s, TX(q.x + q.s / 2), TY(q.y + q.s / 2)); }
+      const [ox, oy, a0, a1] = ARC[q.d]; ctx.strokeStyle = '#f3c96b'; ctx.lineWidth = 3; ctx.shadowColor = '#f3c96b'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(TX(q.x + ox * q.s), TY(q.y + oy * q.s), q.s * cam.sc, a0 * Math.PI / 180, (a0 + (a1 - a0) * a) * Math.PI / 180); ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    });
+    ctx.restore();
+    const k = shown; ctx.fillStyle = '#e8d5a6'; ctx.font = '700 13px Manrope, system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    if (k >= 2) ctx.fillText(`F${k + 1}/F${k} = ${F[k]}/${F[k - 1]} = ${(F[k] / F[k - 1]).toFixed(6)}   →   φ ≈ 1.618034`, 14, ah - 14);
+    // соняшник
+    const ox = vertical ? 0 : aw, oy = vertical ? ah : 0, ang = +$('#fbAng').value * Math.PI / 180, Nseeds = Math.min(700, Math.floor(T * 90)), cc = Math.min(aw, ah) * .45 / Math.sqrt(700);
+    for (let i = 0; i < Nseeds; i++) { const r = cc * Math.sqrt(i), th = i * ang; const x = ox + aw / 2 + r * Math.cos(th), y = oy + ah / 2 + r * Math.sin(th); ctx.fillStyle = `hsl(${40 + (i % 21) * 1.2},${70 + (i % 13)}%,${45 + 20 * i / 700}%)`; ctx.beginPath(); ctx.arc(x, y, 2.2 + 2.2 * i / 700, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#e8d5a6'; ctx.fillText(`кут ${(+$('#fbAng').value).toFixed(2)}°, насінин: ${Nseeds}`, ox + 14, oy + 22);
+    $('#fbInfo').textContent = Math.abs(+$('#fbAng').value - 137.508) < .02 ? 'Золотий кут дає найщільніше пакування без «порожніх променів»: у соняшнику видно 21, 34 і 55 спіралей — числа Фібоначчі. Зсуньте повзунок хоча б на 0,5° — і з’являться прямі промені.' : 'Кут відрізняється від золотого: насінини вишиковуються в прямі промені, пакування стає нещільним. Натисніть «Золотий кут».';
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- тест ---------- */
+const QUIZ = [
+  { q: R`Скількома способами можна замостити смугу \(1\times5\) плитками \(1\times1\) і \(1\times2\)?`, opts: [R`\(8\)`, R`\(5\)`, R`\(13\)`, R`\(10\)`], a: 0, e: R`\(t_n=F_{n+1}\), тому \(t_5=F_6=8\).` },
+  { q: R`Характеристичний многочлен співвідношення \(a_n=5a_{n-1}-6a_{n-2}\) має корені…`, opts: [R`\(2\) і \(3\)`, R`\(-2\) і \(-3\)`, R`\(1\) і \(6\)`, R`\(5\) і \(-6\)`], a: 0, e: R`\(x^2-5x+6=(x-2)(x-3)\), отже, \(a_n=A\cdot2^n+B\cdot3^n\).` },
+  { q: R`Як виглядає загальний розв’язок, якщо \(\chi(x)=(x-2)^2\)?`, opts: [R`\((A+Bn)2^n\)`, R`\(A\cdot2^n+B\cdot2^n\)`, R`\(A\cdot2^n\)`, R`\(A\cdot2^n+B\cdot(-2)^n\)`], a: 0, e: R`Кратному кореню відповідають розв’язки \(2^n\) і \(n2^n\).` },
+  { q: R`Формула Біне: \(F_n=\)…`, opts: [R`\(\dfrac{\varphi^n-\psi^n}{\sqrt5}\)`, R`\(\dfrac{\varphi^n+\psi^n}{2}\)`, R`\(\varphi^n\)`, R`\(\dfrac{\varphi^n-\psi^n}{2}\)`], a: 0, e: R`Корені \(x^2-x-1\): \(\varphi,\psi=\frac{1\pm\sqrt5}2\); сталі визначаються з \(F_0=0,F_1=1\).` },
+  { q: R`Твірна функція послідовності \(1,1,1,\dots\) дорівнює…`, opts: [R`\(\dfrac1{1-x}\)`, R`\(\dfrac1{1+x}\)`, R`\(e^x\)`, R`\(1-x\)`], a: 0, e: R`\((1-x)(1+x+x^2+\dots)=1\) у кільці формальних рядів.` },
+  { q: R`Чи можна в рівність \(\frac1{1-x}=\sum x^n\) підставити \(x=2\)?`, opts: [R`Ні: це рівність формальних рядів`, R`Так, отримаємо \(-1=\sum2^n\)`, R`Так, якщо обережно`, R`Лише для цілих \(x\)`], a: 0, e: R`Формальний ряд — лише послідовність коефіцієнтів; підстановка потребує збіжності.` },
+  { q: R`Чому дорівнює \(C_4\)?`, opts: [R`\(14\)`, R`\(5\)`, R`\(42\)`, R`\(16\)`], a: 0, e: R`\(C_4=\frac15\binom84=\frac{70}5=14\).` },
+  { q: R`Яке рівняння задовольняє твірна функція чисел Каталана?`, opts: [R`\(C(x)=1+xC(x)^2\)`, R`\(C(x)=1+xC(x)\)`, R`\(C(x)=x+C(x)^2\)`, R`\(C(x)=\frac1{1-x-x^2}\)`], a: 0, e: R`З рекурентності \(C_{n+1}=\sum C_iC_{n-i}\); розв’язок \(C(x)=\frac{1-\sqrt{1-4x}}{2x}\).` },
+  { q: R`Чому дорівнює \(p(5)\)?`, opts: [R`\(7\)`, R`\(5\)`, R`\(16\)`, R`\(6\)`], a: 0, e: R`5, 4+1, 3+2, 3+1+1, 2+2+1, 2+1+1+1, 1+1+1+1+1.` },
+  { q: R`Тотожність Ейлера стверджує, що розбиттів \(n\) на різні доданки стільки ж, скільки…`, opts: [R`на непарні доданки`, R`на парні доданки`, R`на два доданки`, R`композицій \(n\)`], a: 0, e: R`\(\prod(1+x^k)=\prod\frac{1-x^{2k}}{1-x^k}=\prod\frac1{1-x^{2k-1}}\).` },
+  { q: R`Скільки ходів потрібно для Ханойської вежі з \(n\) дисків?`, opts: [R`\(2^n-1\)`, R`\(2^n\)`, R`\(n^2\)`, R`\(n!\)`], a: 0, e: R`\(T_n=2T_{n-1}+1\), \(T_0=0\); заміна \(b_n=T_n+1\) дає \(b_n=2^n\).` },
+  { q: R`Для яких об’єктів природні експоненційні твірні функції?`, opts: [R`для об’єктів на пронумерованих множинах (перестановки, розбиття множини)`, R`для розбиттів числа`, R`для розміну монет`, R`для будь-яких`], a: 0, e: R`Для «неіменованих» об’єктів (монети, розбиття числа) природні звичайні твірні функції.` },
+];
+
+whenReady(() => {
+  buildNav();
+  initTheory(); initRec(); initGF(); initCatalan(); initPart(); initApps(); initFibAnim();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>
