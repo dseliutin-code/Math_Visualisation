@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Дерева · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+table.mat{border-collapse:separate;border-spacing:2px;margin:0 auto;font-variant-numeric:tabular-nums}
+table.mat th{font-size:.74rem;color:var(--muted);padding:2px 5px;font-weight:800}
+table.mat td{min-width:26px;height:26px;text-align:center;border-radius:6px;background:#f1ede4;font-weight:700;font-size:.8rem;color:#8b948f}
+table.mat td.nz{background:var(--green);color:#fff}
+table.mat.pk td.nz{background:#ca9d48;color:#fff} table.mat.pk td{cursor:default}
+table.mat.pk td:hover{outline:2px solid var(--green-d)}
+.queue{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-items:center}
+.queue span{min-width:34px;height:34px;border-radius:9px;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center;animation:popIn .25s}
+.queue span:first-child{background:#ca9d48}
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.hhs{display:flex;flex-direction:column;gap:5px;font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.hhs div{background:#faf8f3;border-left:4px solid var(--gold,#ca9d48);padding:5px 10px;border-radius:0 8px 8px 0}
+.hhs .no{display:inline-block;width:22px;color:var(--muted);font-size:.8rem}
+.dbs{background:#12211d;color:#f3d48e;padding:10px 12px;border-radius:10px;word-break:break-all;letter-spacing:2px;font-size:1rem}
+table.mat td.dg{background:#ca9d48;color:#fff}
+.galg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px}
+.galg>div{background:#faf8f3;border-radius:10px;padding:2px;border:1px solid #ece6da}
+.elist{display:flex;flex-wrap:wrap;gap:5px}
+.elist span{padding:3px 9px;border-radius:8px;background:#f1ede4;font-weight:700;font-size:.85rem;font-family:ui-monospace,Menlo,monospace}
+.elist span.ok{background:var(--green);color:#fff} .elist span.no{background:#f6ddd7;color:#b0503e;text-decoration:line-through}
+.elist span.cur{outline:3px solid #ca9d48}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Дерева</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">T</div><h1>Дерева</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Дерева, Келі, кістяки, Гаффман">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Дерева</h2>
+    <p>Дерево — найекономніший спосіб зв’язати \(n\) об’єктів: рівно \(n-1\) ребер і жодного зайвого. Дерева лежать в основі файлових систем, мереж, алгоритмів пошуку, стиснення даних і філогенетики.</p></div>
+
+  <div class="card">
+    <h3>1. Шість рівносильних означень</h3>
+    <div class="grid2">
+      <div>
+        <div class="defn"><b>Означення 12.1</b><i>Дерево</i> — зв’язний граф без циклів. <i>Ліс</i> — граф без циклів (його компоненти — дерева). <i>Листок</i> — вершина степеня 1.</div>
+        <div class="thm"><b>Теорема 12.2</b>Для графа \(T\) на \(n\) вершинах рівносильні:
+          <br>(1) \(T\) — дерево;
+          <br>(2) будь-які дві вершини з’єднує <b>єдиний</b> шлях;
+          <br>(3) \(T\) зв’язний, а вилучення будь-якого ребра робить його незв’язним;
+          <br>(4) \(T\) без циклів, а додавання будь-якого ребра створює цикл;
+          <br>(5) \(T\) зв’язний і має \(n-1\) ребро;
+          <br>(6) \(T\) без циклів і має \(n-1\) ребро.</div>
+      </div>
+      <div>
+        <div class="svgbox" id="thTree"></div>
+        <p class="hint">Кожне дерево з \(n\ge2\) вершинами має щонайменше два листки: кінці найдовшого шляху. Тому дерево можна «розбирати», щоразу відриваючи листок, — на цьому побудовано індукцію і код Прюфера.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>2. Формула Келі і код Прюфера</h3>
+      <div class="thm"><b>Теорема Келі (1889)</b>Кількість помічених дерев на \(n\) вершинах дорівнює \[t_n=n^{\,n-2}.\]</div>
+      <p><b>Код Прюфера</b>: \(n-2\) рази вилучаємо листок з найменшим номером і записуємо номер його сусіда. Отримуємо бієкцію між деревами і послідовностями з \(\{1,\dots,n\}^{n-2}\). Вершина степеня \(d\) з’являється в коді рівно \(d-1\) разів.</p>
+      <p>Приклад 12.6: дерево з ребрами \(14,24,34,45,56,67\) має код \((4,4,4,5,6)\).</p>
+    </div>
+    <div class="card">
+      <h3>3. Матрична теорема Кірхгофа</h3>
+      <div class="thm"><b>Теорема 12.9</b>Кількість кістякових дерев зв’язного графа \(G\) дорівнює будь-якому головному мінору порядку \(n-1\) лапласіана \(L=D-A\): \[\tau(G)=\det L_{(i)}.\]</div>
+      <p>Для \(K_n\): \(\tau=n^{n-2}\) (ще одне доведення формули Келі). Для циклу \(C_n\): \(\tau=n\). Для \(K_{m,n}\): \(\tau=m^{n-1}n^{m-1}\).</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>4. Мінімальне кістякове дерево</h3>
+      <div class="thm"><b>Лема про розріз</b>Якщо \(e\) — найлегше ребро, що перетинає деякий розріз \((S,V\setminus S)\), то \(e\) належить деякому мінімальному кістяку.</div>
+      <p><b>Алгоритм Крускала</b>: сортуємо ребра за вагою і додаємо ребро, якщо воно не утворює циклу (структура «об’єднання–пошук»), \(O(m\log m)\). <b>Алгоритм Прима</b>: вирощуємо одне дерево, щоразу додаючи найлегше ребро з дерева назовні, \(O(m\log n)\) з купою.</p>
+    </div>
+    <div class="card">
+      <h3>5. Алгоритм Дейкстри</h3>
+      <p>Найкоротші шляхи від вершини \(s\) у графі з <b>невід’ємними</b> вагами. Підтримуємо оцінки \(d(v)\); щоразу фіксуємо вершину з найменшою оцінкою і релаксуємо її ребра: \[d(v)\leftarrow\min\{d(v),\ d(u)+w(uv)\}.\] Попередники утворюють <b>дерево найкоротших шляхів</b>. Від’ємні ваги ламають алгоритм.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>6. Бінарні дерева і коди Гаффмана</h3>
+    <div class="grid2">
+      <div>
+        <p>Префіксний код (жодне кодове слово не є початком іншого) — це бінарне дерево: листки — символи, шлях «0 — ліворуч, 1 — праворуч» — кодове слово.</p>
+        <div class="thm"><b>Нерівність Крафта</b>Префіксний код з довжинами \(\ell_1,\dots,\ell_k\) існує \(\iff\sum 2^{-\ell_i}\le1\).</div>
+      </div>
+      <div>
+        <div class="thm"><b>Алгоритм Гаффмана</b>Двічі беремо два найрідші символи і зливаємо їх у новий вузол з сумарною частотою. Отриманий код мінімізує \(\sum f_i\ell_i\), а середня довжина лежить між ентропією \(H\) і \(H+1\).</div>
+        <p>Приклад 12.21: частоти \(40,20,15,12,8,5\) дають вартість \(233\) біти на 100 символів.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>7. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>Помічені й непомічені дерева</b>\(n^{n-2}\) рахує <i>помічені</i> дерева. Непомічених дерев на 4 вершинах лише 2 (шлях і зірка), а помічених — 16.</div>
+      <div class="warn"><b>\(n-1\) ребро — не достатньо</b>Граф з \(n-1\) ребром може мати цикл і бути незв’язним. Потрібна ще зв’язність або ациклічність.</div>
+      <div class="warn"><b>Дейкстра з від’ємними вагами</b>Зафіксована вершина може згодом отримати коротший шлях — алгоритм дає хибну відповідь.</div>
+      <div class="warn"><b>МКД ≠ дерево найкоротших шляхів</b>Мінімальний кістяк мінімізує суму ваг усіх ребер, а не відстані від однієї вершини.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ПРЮФЕР ============ -->
+<section class="page" id="prufer" data-ic="P" data-title="Код Прюфера" data-sub="Дерево ⇄ послідовність">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Код Прюфера</h2>
+    <p>Введіть дерево списком ребер або код Прюфера — застосунок покроково перетворить одне на інше. Кожен крок кодування підсвічує листок з найменшим номером, який зараз відірвемо.</p></div>
+  <div class="grid2">
+    <div class="card">
+      <h3>Дерево → код</h3>
+      <div class="field"><label>Ребра (пари вершин 1…n)</label><input id="prE" class="mono" type="text" value="14 24 34 45 56 67"></div>
+      <div class="chips"><span class="chip" data-e="14 24 34 45 56 67">Приклад 12.6</span><span class="chip" data-e="12 23 34 45 56">Шлях</span><span class="chip" data-e="17 27 37 47 57 67">Зірка</span><span class="chip" id="prRnd">🎲 Випадкове</span></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm" id="prPrev">◀</button><button class="btn sm" id="prNext">▶</button><span class="hint" id="prSt"></span></div>
+      <div class="svgbox" id="prSvg" style="margin-top:10px"></div>
+      <div id="prOut"></div>
+    </div>
+    <div class="card">
+      <h3>Код → дерево</h3>
+      <div class="field"><label>Код Прюфера (n − 2 числа з 1…n)</label><input id="prC" class="mono" type="text" value="4 4 4 5 6"></div>
+      <div id="prDec"></div>
+      <div class="svgbox" id="prDSvg" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ КІРХГОФ ============ -->
+<section class="page" id="kirch" data-ic="τ" data-title="Кістякові дерева" data-sub="Теорема Кірхгофа">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Скільки кістякових дерев?</h2>
+    <p>Намалюйте граф (клацання на порожньому місці — вершина, на двох вершинах — ребро). Застосунок обчислить мінор лапласіана і, для невеликих графів, перебере всі кістяки — числа мають збігтися.</p></div>
+  <div class="card">
+    <div class="row"><div class="chips" id="kiPre"></div></div>
+    <div class="row" style="margin-top:8px"><div class="chips" id="kiMode"><span class="chip on" data-m="add">✚ Додавати</span><span class="chip" data-m="del">✖ Видаляти</span></div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="kiBox"></div></div>
+    <div class="card"><div id="kiOut"></div></div>
+  </div>
+  <div class="card">
+    <h3>Галерея кістяків</h3>
+    <div id="kiGal" class="gal"></div>
+  </div>
+</section>
+
+<!-- ============ МКД ============ -->
+<section class="page" id="mst" data-ic="MST" data-title="Мінімальний кістяк" data-sub="Крускал і Прим крок за кроком">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Мінімальне кістякове дерево</h2>
+    <p>Оберіть зважений граф або змініть ваги: клацання на ребро збільшує його вагу на 1 (після 15 — знову 1). Потім проходьте алгоритм Крускала чи Прима крок за кроком.</p></div>
+  <div class="card">
+    <div class="row"><div class="chips" id="msPre"></div><div class="chips" id="msAlg"><span class="chip on" data-a="k">Крускал</span><span class="chip" data-a="p">Прим</span></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="msPrev">◀</button><button class="btn gold sm" id="msPlay">▶ Програти</button><button class="btn sm" id="msNext">▶</button><span class="hint" id="msSt"></span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="msBox"></div></div>
+    <div class="card"><div id="msOut"></div></div>
+  </div>
+</section>
+
+<!-- ============ ДЕЙКСТРА ============ -->
+<section class="page" id="dijk" data-ic="d" data-title="Алгоритм Дейкстри" data-sub="Найкоротші шляхи">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Алгоритм Дейкстри</h2>
+    <p>Клацніть на вершину, щоб зробити її джерелом. На кожному кроці фіксується вершина з найменшою оцінкою (золота), а її сусіди отримують нові оцінки. Клацання на ребро змінює його вагу.</p></div>
+  <div class="card">
+    <div class="row"><div class="chips" id="djPre"></div></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="djPrev">◀</button><button class="btn gold sm" id="djPlay">▶ Програти</button><button class="btn sm" id="djNext">▶</button><span class="hint" id="djSt"></span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="djBox"></div></div>
+    <div class="card"><div id="djOut"></div></div>
+  </div>
+</section>
+
+<!-- ============ ГАФФМАН ============ -->
+<section class="page" id="huff" data-ic="01" data-title="Коди Гаффмана" data-sub="Стиснення тексту">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Коди Гаффмана</h2>
+    <p>Введіть текст — або частоти символів — і подивіться, як алгоритм будує оптимальне префіксне дерево, скільки бітів знадобиться і наскільки це близько до ентропії.</p></div>
+  <div class="card">
+    <div class="chips" id="hfMode"><span class="chip on" data-m="t">Текст</span><span class="chip" data-m="f">Частоти</span></div>
+    <div class="field" style="margin-top:8px"><label id="hfLab">Текст</label><input id="hfIn" type="text" value="математика — цариця наук"></div>
+    <div class="chips" id="hfPre"></div>
+  </div>
+  <div class="card"><div class="svgbox" id="hfTree" style="overflow-x:auto"></div></div>
+  <div class="grid2">
+    <div class="card"><div id="hfTbl"></div></div>
+    <div class="card"><div id="hfStat"></div></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="Мережі, маршрути, топології">
+  <div class="page-head"><div class="kicker">Дерева в реальному світі</div><h2>Де працюють дерева</h2>
+    <p>Прокладання кабелів, навігація, кількість можливих конфігурацій мережі — усе це задачі про дерева.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Оптоволоконна мережа між обласними центрами</h3>
+      <p>Треба з’єднати обласні центри кабелем так, щоб кожне місто мало зв’язок з кожним (можливо, через інші), а загальна довжина кабелю була найменшою. Це задача про мінімальний кістяк повного графа. Відстані тут — умовні, по прямій між координатами міст; реальні траси довші.</p></div></div>
+    <div class="row"><div class="chips" id="cyMode"><span class="chip on" data-m="mst">Мінімальний кістяк</span><span class="chip" data-m="path">Найкоротший маршрут</span></div><span class="hint" id="cyHint"></span></div>
+    <div class="svgbox" id="cySvg" style="margin:10px auto 0;max-width:820px"></div>
+    <div id="cyOut" style="margin-top:8px"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="app-hero"><div class="num">2</div><div><h3>Скільки є топологій мережі?</h3>
+        <p>Деревоподібна мережа з \(n\) пронумерованих вузлів (без зайвих з’єднань) — це помічене дерево. За Келі їх \(n^{n-2}\). Випадкову топологію зручно генерувати як випадковий код Прюфера — так кожне дерево рівноймовірне.</p></div></div>
+      <div class="slider"><span class="hint">вузлів n</span><input type="range" id="tpN" min="2" max="20" value="8"><output id="tpNo">8</output></div>
+      <div id="tpOut" style="margin-top:8px"></div>
+      <div class="row"><button class="btn gold sm" id="tpGo">🎲 Випадкова топологія</button></div>
+      <div class="svgbox" id="tpSvg" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="app-hero"><div class="num">3</div><div><h3>Де ще ховаються дерева</h3></div></div>
+      <div class="note"><b>Файлова система</b>Папки й файли утворюють кореневе дерево: шлях до файла єдиний — властивість (2) з теореми 12.2.</div>
+      <div class="note"><b>Протокол STP</b>Комутатори Ethernet вимикають зайві з’єднання, будуючи кістякове дерево мережі, щоб пакети не ходили по колу.</div>
+      <div class="note"><b>Стиснення</b>Коди Гаффмана використовують у форматах ZIP (Deflate), JPEG і MP3 на останньому етапі кодування.</div>
+      <div class="note"><b>Кластеризація</b>Якщо з мінімального кістяка вилучити \(k-1\) найважчих ребер, отримаємо \(k\) кластерів (метод single-linkage).</div>
+      <div class="note"><b>Філогенетика</b>Еволюційні дерева видів будують за відстанями між послідовностями ДНК.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Сузір’я Крускала">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Сузір’я: мінімальний кістяк серед зірок</h2>
+    <p>Алгоритм Крускала з’єднує зорі в порядку зростання відстаней, пропускаючи ребра, що замкнули б цикл (вони спалахують червоним). Кольори показують компоненти «лісу», які поступово зливаються в одне дерево.</p></div>
+  <div class="card">
+    <div class="row"><button class="btn gold sm" id="anNew">✦ Нове небо</button><div class="slider" style="flex:1;min-width:200px"><span class="hint">Зірок</span><input type="range" id="anN" min="10" max="120" value="60"><output id="anNo">60</output></div></div>
+    <canvas class="anim" id="anCv" style="margin-top:14px"></canvas>
+    <div id="anInfo" class="hint" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2><p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===== комбінаторні утиліти (BigInt) ===== */
+const R = String.raw;
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const falling = (n, k) => { if (k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+const binom = (n, k) => (k < 0 || n < 0 || k > n) ? 0n : falling(n, k) / fact(k);
+const fmt = b => { const s = String(b); const neg = s[0] === '-'; const t = neg ? s.slice(1) : s; const r = t.length > 4 ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : t; return neg ? '−' + r : r; };
+const fmtTeX = b => fmt(b).replace(/ /g, '\\,').replace('−', '-');
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || d).join('');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+function factorize(n) { const f = []; for (let p = 2; p * p <= n; p++) { if (n % p === 0) { let a = 0; while (n % p === 0) { n /= p; a++; } f.push([p, a]); } } if (n > 1) f.push([n, 1]); return f; }
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const PAL = ['#ca9d48', '#3f8f77', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5', '#a39a3c', '#d08a3c'];
+
+/* ===== графи: структура, малювання, редактор, алгоритми ===== */
+const G2 = {
+  make(n, edges, pos, opts = {}) { return { n, edges: edges.map(e => e.slice()), pos: pos || G2.circle(n), labels: opts.labels || null, directed: !!opts.directed }; },
+  circle(n, cx = 230, cy = 200, r = 160) { return [...Array(n).keys()].map(i => [cx + r * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / n), cy + r * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / n)]); },
+  adj(g) { const A = [...Array(g.n)].map(() => []); g.edges.forEach(([u, v], i) => { A[u].push([v, i]); if (!g.directed && u !== v) A[v].push([u, i]); else if (!g.directed && u === v) A[u].push([u, i]); }); return A; },
+  deg(g) { const d = Array(g.n).fill(0); g.edges.forEach(([u, v]) => { d[u]++; d[v]++; }); return d; },
+  matrix(g) { const M = [...Array(g.n)].map(() => Array(g.n).fill(0)); g.edges.forEach(([u, v]) => { M[u][v]++; if (!g.directed && u !== v) M[v][u]++; }); return M; },
+  components(g) { const c = Array(g.n).fill(-1), A = G2.adj(g); let k = 0; for (let s = 0; s < g.n; s++) if (c[s] < 0) { const q = [s]; c[s] = k; while (q.length) { const u = q.shift(); A[u].forEach(([v]) => { if (c[v] < 0) { c[v] = k; q.push(v); } }); } k++; } return { comp: c, count: k }; },
+  bipartite(g) { const col = Array(g.n).fill(-1), par = Array(g.n).fill(-1), A = G2.adj(g); for (let s = 0; s < g.n; s++) if (col[s] < 0) { col[s] = 0; const q = [s]; while (q.length) { const u = q.shift(); for (const [v] of A[u]) { if (col[v] < 0) { col[v] = 1 - col[u]; par[v] = u; q.push(v); } else if (col[v] === col[u]) { // непарний цикл
+        const pu = [], pv = []; let x = u, y = v; const anc = new Set(); while (x >= 0) { pu.push(x); anc.add(x); x = par[x]; } while (!anc.has(y)) { pv.push(y); y = par[y]; } const cyc = pu.slice(0, pu.indexOf(y) + 1).concat(pv.reverse()); return { ok: false, cycle: u === v ? [u] : cyc }; } } } } return { ok: true, col }; },
+  euler(g) { // Гірхольцер, повертає послідовність вершин і ребер
+    const d = G2.deg(g), odd = [...Array(g.n).keys()].filter(v => d[v] % 2);
+    const nz = [...Array(g.n).keys()].filter(v => d[v] > 0); const { comp } = G2.components(g);
+    const conn = nz.every(v => comp[v] === comp[nz[0]]);
+    if (!g.edges.length) return { ok: false, why: 'немає ребер', odd };
+    if (!conn) return { ok: false, why: 'ребра лежать у різних компонентах', odd };
+    if (odd.length !== 0 && odd.length !== 2) return { ok: false, why: `непарних вершин ${odd.length}`, odd };
+    const A = G2.adj(g), used = Array(g.edges.length).fill(false), ptr = Array(g.n).fill(0);
+    const st = [[odd.length ? odd[0] : nz[0], -1]], path = [];
+    while (st.length) { const [u] = st[st.length - 1]; while (ptr[u] < A[u].length && used[A[u][ptr[u]][1]]) ptr[u]++; if (ptr[u] === A[u].length) path.push(st.pop()); else { const [v, e] = A[u][ptr[u]]; used[e] = true; st.push([v, e]); } }
+    path.reverse(); return { ok: true, cycle: odd.length === 0, verts: path.map(x => x[0]), eds: path.slice(1).map(x => x[1]), odd };
+  },
+  bfs(g, s) { const A = G2.adj(g), dist = Array(g.n).fill(-1), par = Array(g.n).fill(-1), order = [], steps = []; dist[s] = 0; const q = [s]; while (q.length) { const u = q.shift(); order.push(u); A[u].slice().sort((a, b) => a[0] - b[0]).forEach(([v, e]) => { if (dist[v] < 0) { dist[v] = dist[u] + 1; par[v] = u; q.push(v); steps.push({ u, v, e, q: q.slice() }); } }); steps.push({ done: u, q: q.slice() }); } return { dist, par, order, steps }; },
+  dfs(g, s) { const A = G2.adj(g), vis = Array(g.n).fill(false), par = Array(g.n).fill(-1), order = [], steps = [], tin = Array(g.n).fill(-1); let t = 0; (function go(u) { vis[u] = true; tin[u] = t++; order.push(u); steps.push({ enter: u }); A[u].slice().sort((a, b) => a[0] - b[0]).forEach(([v, e]) => { if (!vis[v]) { par[v] = u; steps.push({ u, v, e }); go(v); } }); steps.push({ leave: u }); })(s); return { par, order, steps, tin }; },
+  pal: ['#345a53', '#ca9d48', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5'],
+  svg(g, o = {}) {
+    const W = o.W || 460, H = o.H || 400, r = o.r || 17;
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="gsvg">`;
+    if (g.directed) s += `<defs><marker id="ga${o.id || ''}" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7d8f8a"/></marker></defs>`;
+    const seen = {};
+    g.edges.forEach(([u, v, w], i) => {
+      const key = u < v ? u + '-' + v : v + '-' + u; const k = seen[key] = (seen[key] || 0) + 1; const tot = g.edges.filter(([a, b]) => (a === u && b === v) || (a === v && b === u)).length;
+      const [x1, y1] = g.pos[u], [x2, y2] = g.pos[v]; const col = (o.edgeColor && o.edgeColor(i)) || '#9aa8a4', wd = (o.edgeWidth && o.edgeWidth(i)) || 2.4, op = (o.edgeOpacity && o.edgeOpacity(i)) ?? 1;
+      if (u === v) { s += `<g class="ge" data-e="${i}" style="opacity:${op}"><circle cx="${x1}" cy="${y1 - r - 10}" r="12" fill="none" stroke="${col}" stroke-width="${wd}"/></g>`; return; }
+      const off = tot > 1 ? (k - (tot + 1) / 2) * 28 : 0, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, cx = mx - dy / L * off * 1.6, cy = my + dx / L * off * 1.6;
+      let ex = x2, ey = y2; if (g.directed) { const tx = x2 - (off ? cx : x1), ty = y2 - (off ? cy : y1), tl = Math.hypot(tx, ty) || 1; ex = x2 - tx / tl * (r + 2); ey = y2 - ty / tl * (r + 2); }
+      s += `<g class="ge" data-e="${i}" style="opacity:${op}"><path d="M${x1},${y1} Q${cx},${cy} ${ex},${ey}" fill="none" stroke="transparent" stroke-width="14"/><path d="M${x1},${y1} Q${cx},${cy} ${ex},${ey}" fill="none" stroke="${col}" stroke-width="${wd}" ${g.directed ? `marker-end="url(#ga${o.id || ''})"` : ''} stroke-linecap="round"/>`;
+      if (w !== undefined && o.weights !== false) s += `<rect x="${(mx + cx) / 2 - 13}" y="${(my + cy) / 2 - 10}" width="26" height="19" rx="6" fill="#fffdf8" stroke="${col}"/><text x="${(mx + cx) / 2}" y="${(my + cy) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#24403b">${w}</text>`;
+      if (o.edgeLabel && o.edgeLabel(i)) s += `<text x="${(mx + cx) / 2}" y="${(my + cy) / 2 - 8}" text-anchor="middle" font-size="11" font-weight="800" fill="#a77d2e">${o.edgeLabel(i)}</text>`;
+      s += '</g>';
+    });
+    g.pos.forEach(([x, y], v) => {
+      const fill = (o.nodeColor && o.nodeColor(v)) || '#345a53', ring = o.nodeRing && o.nodeRing(v);
+      const lab = g.labels ? g.labels[v] : String(v + 1), sub = o.nodeSub && o.nodeSub(v);
+      s += `<g class="gv" data-v="${v}">${ring ? `<circle cx="${x}" cy="${y}" r="${r + 5}" fill="none" stroke="${ring}" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="${lab.length > 3 ? 9.5 : 13}" font-weight="800" fill="#fff" pointer-events="none">${esc(lab)}</text>${sub !== undefined && sub !== null ? `<text x="${x}" y="${y + r + 15}" text-anchor="middle" font-size="11" font-weight="800" fill="#a77d2e" pointer-events="none">${esc(String(sub))}</text>` : ''}</g>`;
+    });
+    return s + '</svg>';
+  },
+  /* редактор: клік по порожньому — вершина; клік по двох вершинах — ребро; перетягування; режим видалення */
+  editor(box, state, onChange, opts = {}) {
+    let sel = -1, drag = null, mode = 'add';
+    const W = opts.W || 460, H = opts.H || 400;
+    const pt = ev => { const svg = $('svg', box), r = svg.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H]; };
+    function render() { const st = opts.style ? opts.style() : {}; const ring = st.nodeRing; box.innerHTML = G2.svg(state.g, { ...st, W, H, nodeRing: v => v === sel ? '#ca9d48' : (ring ? ring(v) : null) }); $('svg', box).style.touchAction = 'none'; }
+    const changed = quiet => { render(); onChange(quiet); };
+    box.onpointerdown = ev => {
+      if (!$('svg', box)) return; const gv = ev.target.closest('.gv'), ge = ev.target.closest('.ge');
+      if (mode === 'del') {
+        if (gv) { const v = +gv.dataset.v; state.g.edges = state.g.edges.filter(([x, y]) => x !== v && y !== v).map(e => { const c = e.slice(); c[0] = c[0] > v ? c[0] - 1 : c[0]; c[1] = c[1] > v ? c[1] - 1 : c[1]; return c; }); state.g.pos.splice(v, 1); if (state.g.labels) state.g.labels.splice(v, 1); state.g.n--; sel = -1; changed(); }
+        else if (ge) { state.g.edges.splice(+ge.dataset.e, 1); changed(); }
+        return;
+      }
+      if (gv) { drag = { v: +gv.dataset.v, x0: ev.clientX, y0: ev.clientY, moved: false }; box.setPointerCapture(ev.pointerId); return; }
+      if (!ge && state.g.n < (opts.max || 12)) { const [x, y] = pt(ev); state.g.pos.push([x, y]); if (state.g.labels) state.g.labels.push(String(state.g.n + 1)); state.g.n++; sel = -1; changed(); }
+    };
+    box.onpointermove = ev => { if (!drag) return; if (Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) > 5) drag.moved = true; if (drag.moved) { const [x, y] = pt(ev); state.g.pos[drag.v] = [Math.max(20, Math.min(W - 20, x)), Math.max(20, Math.min(H - 20, y))]; render(); } };
+    box.onpointerup = () => {
+      if (!drag) return; const { v, moved } = drag; drag = null;
+      if (moved) { changed(true); return; }
+      if (sel < 0) { sel = v; render(); } else if (sel === v) { sel = -1; render(); }
+      else { const i = state.g.edges.findIndex(([x, y]) => (x === sel && y === v) || (!state.g.directed && x === v && y === sel)); if (i >= 0 && !opts.multi) state.g.edges.splice(i, 1); else state.g.edges.push(opts.weighted ? [sel, v, 1 + Math.floor(Math.random() * 9)] : [sel, v]); sel = -1; changed(); }
+    };
+    return { render, setMode: m => { mode = m; sel = -1; render(); } };
+  },
+};
+const GP = {
+  'K₄': () => G2.make(4, [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]),
+  'K₅': () => G2.make(5, [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]),
+  'C₆': () => G2.make(6, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]]),
+  'C₅': () => G2.make(5, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]]),
+  'Куб Q₃': () => G2.make(8, [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]], [[130, 110], [330, 110], [330, 310], [130, 310], [190, 170], [270, 170], [270, 250], [190, 250]]),
+  'Петерсен': () => G2.make(10, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 5], [1, 6], [2, 7], [3, 8], [4, 9], [5, 7], [7, 9], [9, 6], [6, 8], [8, 5]], G2.circle(5, 230, 200, 165).concat(G2.circle(5, 230, 200, 75))),
+  'Два трикутники': () => G2.make(6, [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3]], [[90, 130], [190, 130], [140, 230], [270, 170], [370, 170], [320, 270]]),
+  'K₃,₃': () => G2.make(6, [[0, 3], [0, 4], [0, 5], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4], [2, 5]], [[120, 90], [230, 90], [340, 90], [120, 310], [230, 310], [340, 310]]),
+  'Дерево': () => G2.make(7, [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]], [[230, 60], [140, 160], [320, 160], [90, 280], [190, 280], [270, 280], [370, 280]]),
+};
+
+/* ===================== Дерева ===================== */
+function DSU(n) { const p = [...Array(n).keys()]; const f = x => p[x] === x ? x : (p[x] = f(p[x])); return { f, u: (a, b) => { a = f(a); b = f(b); if (a === b) return false; p[a] = b; return true; } }; }
+function treeLayout(n, edges, root = 0, W = 460, H = 400) {
+  const A = [...Array(n)].map(() => []); edges.forEach(([u, v]) => { A[u].push(v); A[v].push(u); });
+  const dep = Array(n).fill(-1), pos = Array(n), ch = [...Array(n)].map(() => []); dep[root] = 0; const q = [root];
+  while (q.length) { const u = q.shift(); A[u].sort((a, b) => a - b).forEach(v => { if (dep[v] < 0) { dep[v] = dep[u] + 1; ch[u].push(v); q.push(v); } }); }
+  const D = Math.max(...dep), leaves = []; (function go(u) { if (!ch[u].length) leaves.push(u); ch[u].forEach(go); })(root);
+  const x = Array(n); (function go(u) { if (!ch[u].length) { x[u] = leaves.indexOf(u); return x[u]; } const xs = ch[u].map(go); x[u] = (xs[0] + xs[xs.length - 1]) / 2; return x[u]; })(root);
+  const L = Math.max(1, leaves.length - 1);
+  for (let v = 0; v < n; v++) pos[v] = [leaves.length === 1 ? W / 2 : 36 + x[v] / L * (W - 72), D ? 40 + dep[v] / D * (H - 80) : H / 2];
+  return pos;
+}
+function parseEdges(str) {
+  const out = []; for (const t of str.split(/[\s,;]+/).filter(Boolean)) { let p; if (/^\d+[-–]\d+$/.test(t)) p = t.split(/[-–]/).map(Number); else if (/^\d\d$/.test(t)) p = [+t[0], +t[1]]; else return { err: `не розпізнано «${t}» (пишіть 14 або 10-11)` }; out.push(p); }
+  const n = Math.max(0, ...out.flat()); if (out.flat().some(x => x < 1)) return { err: 'вершини нумеруються з 1' }; return { n, edges: out.map(([a, b]) => [a - 1, b - 1]) };
+}
+function isTree(n, edges) { if (edges.length !== n - 1) return `ребер ${edges.length}, а для дерева на ${n} вершинах потрібно ${n - 1}`; const d = DSU(n); for (const [u, v] of edges) { if (u === v) return 'є петля'; if (!d.u(u, v)) return `ребро ${u + 1}${v + 1} утворює цикл`; } return null; }
+function pruferEncode(n, edges) {
+  const deg = Array(n).fill(0), A = [...Array(n)].map(() => new Set()); edges.forEach(([u, v]) => { deg[u]++; deg[v]++; A[u].add(v); A[v].add(u); });
+  const steps = [], code = [], gone = new Set(), ge = new Set();
+  for (let k = 0; k < n - 2; k++) { let leaf = -1; for (let v = 0; v < n; v++) if (!gone.has(v) && deg[v] === 1) { leaf = v; break; } const nb = [...A[leaf]][0]; const ei = edges.findIndex(([a, b]) => (a === leaf && b === nb) || (b === leaf && a === nb)); steps.push({ leaf, nb, gone: new Set(gone), ge: new Set(ge), code: code.slice(), ei }); code.push(nb); gone.add(leaf); ge.add(ei); deg[leaf]--; deg[nb]--; A[nb].delete(leaf); A[leaf].delete(nb); }
+  steps.push({ gone: new Set(gone), ge: new Set(ge), code: code.slice(), fin: true }); return { code, steps };
+}
+function pruferDecode(code, n) {
+  const deg = Array(n).fill(1); code.forEach(c => deg[c]++); const edges = [], steps = [];
+  for (const c of code) { let leaf = 0; while (deg[leaf] !== 1) leaf++; edges.push([leaf, c]); steps.push(`листок ${leaf + 1} (найменший з deg 1) ↔ ${c + 1}`); deg[leaf]--; deg[c]--; }
+  const rest = [...Array(n).keys()].filter(v => deg[v] === 1); edges.push(rest); steps.push(`останні дві вершини: ${rest[0] + 1} ↔ ${rest[1] + 1}`); return { edges, steps };
+}
+
+/* ---------- теорія ---------- */
+function initTheory() {
+  const e = [[0, 1], [0, 2], [0, 3], [1, 4], [1, 5], [3, 6], [3, 7], [6, 8]]; const g = G2.make(9, e, treeLayout(9, e, 0, 460, 300)); const d = G2.deg(g);
+  $('#thTree').innerHTML = G2.svg(g, { W: 460, H: 300, nodeColor: v => d[v] === 1 ? '#ca9d48' : '#345a53', edgeColor: () => '#6f8f86' }) + '<p class="hint" style="padding:0 12px 10px">9 вершин, 8 ребер; листки — золоті.</p>';
+}
+
+/* ---------- Прюфер ---------- */
+function initPrufer() {
+  let T = null, R = null, k = 0;
+  function enc() {
+    const p = parseEdges($('#prE').value); if (p.err) { $('#prOut').innerHTML = `<p class="err">${p.err}</p>`; $('#prSvg').innerHTML = ''; T = null; return; }
+    if (p.n > 20) { $('#prOut').innerHTML = '<p class="err">Не більше 20 вершин</p>'; return; }
+    const why = isTree(p.n, p.edges); if (why) { $('#prOut').innerHTML = `<p class="err">Це не дерево: ${why}.</p>`; $('#prSvg').innerHTML = G2.svg(G2.make(p.n, p.edges)); T = null; return; }
+    T = G2.make(p.n, p.edges, treeLayout(p.n, p.edges, p.n - 1)); R = pruferEncode(p.n, p.edges); k = 0; drawE();
+  }
+  function drawE() {
+    if (!T) return; const s = R.steps[k];
+    $('#prSvg').innerHTML = G2.svg(T, { nodeColor: v => s.gone.has(v) ? '#d8d1c3' : v === s.leaf ? '#c0533f' : v === s.nb ? '#ca9d48' : '#345a53', edgeColor: i => s.ge.has(i) ? '#e4ded1' : i === s.ei ? '#c0533f' : '#6f8f86', edgeWidth: i => i === s.ei ? 4.5 : 2.4 });
+    $('#prSt').textContent = `крок ${k} з ${R.steps.length - 1}`;
+    $('#prOut').innerHTML = `<p class="mono" style="font-size:1.15rem">(${R.code.map((c, i) => i < s.code.length ? `<b style="color:#345a53">${c + 1}</b>` : `<span style="color:#cfc8ba">·</span>`).join(', ')})</p>` +
+      (s.fin ? `<p><span class="badge t">Готово</span> Залишилися дві вершини — їх ребро в код не записуємо. Код має довжину ${T.n - 2}; вершина степеня \\(d\\) входить у нього \\(d-1\\) разів.</p>` : `<p>Найменший листок — <b style="color:#c0533f">${s.leaf + 1}</b>, його сусід — <b style="color:#a77d2e">${s.nb + 1}</b>. Записуємо ${s.nb + 1} і відриваємо листок.</p>`);
+    renderMath($('#prOut'));
+  }
+  function dec() {
+    const t = $('#prC').value.split(/[\s,;()]+/).filter(Boolean).map(Number), n = t.length + 2;
+    if (t.some(x => !Number.isInteger(x) || x < 1 || x > n)) { $('#prDec').innerHTML = `<p class="err">Для коду довжини ${t.length} числа мають бути з 1…${n}</p>`; $('#prDSvg').innerHTML = ''; return; }
+    if (n > 22) { $('#prDec').innerHTML = '<p class="err">Занадто довгий код</p>'; return; }
+    const D = pruferDecode(t.map(x => x - 1), n), g = G2.make(n, D.edges, treeLayout(n, D.edges, n - 1));
+    $('#prDec').innerHTML = `<p>n = ${n}. Степінь кожної вершини = (кількість входжень у код) + 1.</p><div class="hhs">${D.steps.map((s, i) => `<div><span class="no">${i + 1}</span>${s}</div>`).join('')}</div><p class="mono" style="margin-top:8px">Ребра: ${D.edges.map(([a, b]) => `${a + 1}–${b + 1}`).join(', ')}</p>`;
+    $('#prDSvg').innerHTML = G2.svg(g, { nodeSub: v => 'deg ' + G2.deg(g)[v] });
+  }
+  $$('#prufer .chip[data-e]').forEach(c => c.onclick = () => { $('#prE').value = c.dataset.e; enc(); });
+  $('#prRnd').onclick = () => { const n = 5 + Math.floor(Math.random() * 6), code = [...Array(n - 2)].map(() => Math.floor(Math.random() * n)); const D = pruferDecode(code, n); $('#prE').value = D.edges.map(([a, b]) => n > 9 ? `${a + 1}-${b + 1}` : `${a + 1}${b + 1}`).join(' '); enc(); };
+  $('#prE').addEventListener('input', debounce(enc, 350)); $('#prC').addEventListener('input', debounce(dec, 350));
+  $('#prNext').onclick = () => { if (T) { k = Math.min(R.steps.length - 1, k + 1); drawE(); } };
+  $('#prPrev').onclick = () => { if (T) { k = Math.max(0, k - 1); drawE(); } };
+  enc(); dec();
+}
+
+/* ---------- Кірхгоф ---------- */
+function bareiss(M) { const n = M.length; if (!n) return 1n; const A = M.map(r => r.map(BigInt)); let sign = 1n, prev = 1n;
+  for (let k = 0; k < n - 1; k++) { if (A[k][k] === 0n) { let s = k + 1; while (s < n && A[s][k] === 0n) s++; if (s === n) return 0n; [A[k], A[s]] = [A[s], A[k]]; sign = -sign; }
+    for (let i = k + 1; i < n; i++) for (let j = k + 1; j < n; j++) A[i][j] = (A[i][j] * A[k][k] - A[i][k] * A[k][j]) / prev; prev = A[k][k]; }
+  return sign * A[n - 1][n - 1]; }
+function initKirch() {
+  const pres = { 'K₄': GP['K₄'], 'K₅': GP['K₅'], 'C₆': GP['C₆'], 'K₃,₃': GP['K₃,₃'], 'Куб Q₃': GP['Куб Q₃'], 'Дім': () => G2.make(5, [[0, 1], [1, 2], [2, 3], [3, 0], [0, 4], [1, 4]], [[150, 200], [310, 200], [310, 350], [150, 350], [230, 70]]), 'Петерсен': GP['Петерсен'] };
+  const st = { g: pres['Дім']() };
+  const ed = G2.editor($('#kiBox'), st, calc, { style: () => ({ nodeSub: v => 'deg ' + G2.deg(st.g)[v] }) });
+  $('#kiPre').innerHTML = Object.keys(pres).map(k => `<span class="chip" data-k="${k}">${k}</span>`).join('');
+  $$('#kiPre .chip').forEach(c => c.onclick = () => { st.g = pres[c.dataset.k](); calc(); ed.render(); });
+  $$('#kiMode .chip').forEach(c => c.onclick = () => { $$('#kiMode .chip').forEach(x => x.classList.toggle('on', x === c)); ed.setMode(c.dataset.m); });
+  function calc() {
+    const g = st.g, n = g.n; if (n < 2) { $('#kiOut').innerHTML = '<p class="hint">Додайте хоча б дві вершини.</p>'; $('#kiGal').innerHTML = ''; return; }
+    const A = G2.matrix(g), L = A.map((r, i) => r.map((a, j) => i === j ? r.reduce((t, x, l) => t + (l === i ? 0 : x), 0) : -a));
+    const minor = L.slice(1).map(r => r.slice(1)), tau = bareiss(minor);
+    const show = n <= 8;
+    const tbl = M => `<div class="tbl-wrap"><table class="mat">${M.map((r, i) => `<tr>${r.map((x, j) => `<td class="${i === j ? 'dg' : x ? 'nz' : ''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    $('#kiOut').innerHTML = `<div class="stat"><div class="k">Кількість кістякових дерев τ(G)</div><div class="v">${tau}</div></div>` +
+      (show ? `<h4>Лапласіан L = D − A</h4>${tbl(L)}<p class="hint">Викреслюємо перший рядок і перший стовпчик; визначник решти (обчислено точно, алгоритмом Барейса) дорівнює τ(G).</p>` : `<p class="hint">Лапласіан ${n}×${n}; визначник мінору обчислено точно.</p>`) +
+      (tau === 0n ? '<p><span class="badge f">Граф незв’язний</span> — кістяків немає.</p>' : '');
+    // перебір
+    const m = g.edges.length, k = n - 1; let comb = 1; for (let i = 0; i < k; i++) comb = comb * (m - i) / (i + 1);
+    if (comb > 20000 || k > m) { $('#kiGal').innerHTML = `<p class="hint">${k > m ? 'Ребер замало для кістяка.' : `Повний перебір ${Math.round(comb).toLocaleString('uk')} наборів з ${k} ребер задовгий — довіряємо теоремі Кірхгофа.`}</p>`; return; }
+    const found = [], idx = []; (function go(s) { if (idx.length === k) { const D = DSU(n); if (idx.every(i => D.u(g.edges[i][0], g.edges[i][1]))) found.push(idx.slice()); return; } for (let i = s; i <= m - (k - idx.length); i++) { idx.push(i); go(i + 1); idx.pop(); } })(0);
+    const lim = 48;
+    $('#kiGal').innerHTML = `<p>Перебрано ${Math.round(comb)} наборів з ${k} ребер, кістяків знайдено <b>${found.length}</b> ${BigInt(found.length) === tau ? '✓ збігається з теоремою Кірхгофа' : ''}.${found.length > lim ? ` Показано перші ${lim}.` : ''}</p><div class="galg">${found.slice(0, lim).map(S => { const s = new Set(S); return `<div>${G2.svg(g, { r: 13, edgeColor: i => s.has(i) ? '#345a53' : '#ece6da', edgeWidth: i => s.has(i) ? 5 : 1.6, nodeColor: () => '#ca9d48' })}</div>`; }).join('')}</div>`;
+  }
+  calc(); ed.render();
+}
+
+/* ---------- зважені графи ---------- */
+const WP = {
+  'Граф А': () => G2.make(7, [[0, 1, 7], [0, 2, 5], [1, 2, 8], [1, 3, 9], [1, 4, 7], [2, 3, 7], [2, 5, 6], [3, 4, 5], [3, 5, 8], [4, 6, 9], [5, 6, 11], [3, 6, 15]], [[50, 200], [170, 70], [170, 330], [280, 200], [390, 70], [390, 330], [420, 200]]),
+  'Сітка 3×3': () => { const e = [[0, 1, 4], [1, 2, 2], [3, 4, 6], [4, 5, 3], [6, 7, 5], [7, 8, 1], [0, 3, 3], [3, 6, 7], [1, 4, 5], [4, 7, 2], [2, 5, 8], [5, 8, 4], [0, 4, 9], [4, 8, 6]]; return G2.make(9, e, [...Array(9).keys()].map(i => [90 + (i % 3) * 140, 70 + Math.floor(i / 3) * 130])); },
+  'K₅': () => G2.make(5, [[0, 1, 3], [0, 2, 8], [0, 3, 4], [0, 4, 6], [1, 2, 5], [1, 3, 9], [1, 4, 2], [2, 3, 7], [2, 4, 1], [3, 4, 10]], null),
+  'Колесо': () => { const e = []; for (let i = 1; i <= 6; i++) { e.push([0, i, [4, 9, 3, 7, 5, 8][i - 1]]); e.push([i, i % 6 + 1, [6, 2, 8, 1, 6, 3][i - 1]]); } return G2.make(7, e, [[230, 200]].concat(G2.circle(6, 230, 200, 160))); },
+};
+function weightClicks(box, getG, redraw) { box.addEventListener('click', ev => { const ge = ev.target.closest('.ge'); if (!ge) return; const e = getG().edges[+ge.dataset.e]; e[2] = e[2] % 15 + 1; redraw(); }); }
+
+function kruskalSteps(g) { const order = g.edges.map((e, i) => i).sort((a, b) => g.edges[a][2] - g.edges[b][2] || a - b); const D = DSU(g.n), steps = []; let acc = 0; for (const i of order) { const [u, v, w] = g.edges[i]; const ok = D.u(u, v); if (ok) acc++; steps.push({ e: i, ok }); if (acc === g.n - 1) break; } return { order, steps }; }
+function primSteps(g) { const inT = new Set([0]), steps = []; while (inT.size < g.n) { let best = -1; g.edges.forEach(([u, v, w], i) => { if (inT.has(u) !== inT.has(v) && (best < 0 || w < g.edges[best][2])) best = i; }); if (best < 0) break; const [u, v] = g.edges[best]; inT.add(inT.has(u) ? v : u); steps.push({ e: best, ok: true, T: new Set(inT) }); } return { steps }; }
+
+function initMST() {
+  let g = WP['Граф А'](), alg = 'k', R, k = 0, timer;
+  $('#msPre').innerHTML = Object.keys(WP).map(x => `<span class="chip" data-k="${x}">${x}</span>`).join('');
+  $$('#msPre .chip').forEach(c => c.onclick = () => { g = WP[c.dataset.k](); run(); });
+  $$('#msAlg .chip').forEach(c => c.onclick = () => { alg = c.dataset.a; $$('#msAlg .chip').forEach(x => x.classList.toggle('on', x === c)); run(); });
+  weightClicks($('#msBox'), () => g, () => { const kk = k; run(); k = Math.min(kk, R.steps.length); draw(); });
+  function run() { clearInterval(timer); R = alg === 'k' ? kruskalSteps(g) : primSteps(g); k = 0; draw(); }
+  function draw() {
+    const S = R.steps.slice(0, k), acc = new Set(S.filter(s => s.ok).map(s => s.e)), rej = new Set(S.filter(s => !s.ok).map(s => s.e)), cur = S[S.length - 1];
+    const T = alg === 'p' ? (cur ? cur.T : new Set([0])) : null; const D = DSU(g.n); acc.forEach(i => D.u(g.edges[i][0], g.edges[i][1]));
+    const roots = [...new Set([...Array(g.n).keys()].map(D.f))];
+    $('#msBox').innerHTML = G2.svg(g, { edgeColor: i => cur && i === cur.e ? (cur.ok ? '#ca9d48' : '#c0533f') : acc.has(i) ? '#345a53' : rej.has(i) ? '#e9b7ad' : '#cfc8ba', edgeWidth: i => acc.has(i) ? 5 : cur && i === cur.e ? 5 : 2, nodeColor: v => alg === 'p' ? (T.has(v) ? '#345a53' : '#b9b2a3') : G2.pal[roots.indexOf(D.f(v)) % 8] });
+    const total = [...acc].reduce((s, i) => s + g.edges[i][2], 0), done = acc.size === g.n - 1;
+    $('#msSt').textContent = `крок ${k} з ${R.steps.length}`;
+    let html = `<div class="grid2" style="gap:10px"><div class="stat"><div class="k">Ребер у дереві</div><div class="v">${acc.size} / ${g.n - 1}</div></div><div class="stat"><div class="k">Сумарна вага</div><div class="v">${total}</div></div></div>`;
+    if (alg === 'k') html += `<h4>Ребра за зростанням ваги</h4><div class="elist">${R.order.map(i => { const st = acc.has(i) ? 'ok' : rej.has(i) ? 'no' : ''; const [u, v, w] = g.edges[i]; return `<span class="${st} ${cur && cur.e === i ? 'cur' : ''}">${u + 1}–${v + 1}: ${w}</span>`; }).join('')}</div>` + (cur ? `<p>${cur.ok ? `Ребро ${g.edges[cur.e][0] + 1}–${g.edges[cur.e][1] + 1} з’єднує різні компоненти (кольори вершин) — <b>додаємо</b>.` : `Ребро ${g.edges[cur.e][0] + 1}–${g.edges[cur.e][1] + 1} лежить в одній компоненті й утворило б цикл — <b>пропускаємо</b>.`}</p>` : '<p>Кожна вершина поки що — окреме дерево лісу.</p>');
+    else html += cur ? `<p>Серед ребер, що виходять з дерева (зелені вершини) назовні, найлегше — <b>${g.edges[cur.e][0] + 1}–${g.edges[cur.e][1] + 1}</b> вагою ${g.edges[cur.e][2]}. За лемою про розріз воно належить мінімальному кістяку.</p>` : '<p>Починаємо з вершини 1; на кожному кроці додаємо найлегше ребро через розріз «дерево / решта».</p>';
+    if (done) html += `<p><span class="badge t">Мінімальний кістяк знайдено</span> вага ${total}. Крускал і Прим завжди дають однакову мінімальну вагу (а при різних вагах ребер — і те саме дерево).</p>`;
+    html += '<p class="hint">Клацніть на ребро, щоб збільшити його вагу.</p>';
+    $('#msOut').innerHTML = html;
+  }
+  $('#msNext').onclick = () => { clearInterval(timer); k = Math.min(R.steps.length, k + 1); draw(); };
+  $('#msPrev').onclick = () => { clearInterval(timer); k = Math.max(0, k - 1); draw(); };
+  $('#msPlay').onclick = () => { clearInterval(timer); k = 0; draw(); timer = setInterval(() => { k++; draw(); if (k >= R.steps.length) clearInterval(timer); }, 700); };
+  run();
+}
+
+function dijkstra(g, s) {
+  const n = g.n, d = Array(n).fill(Infinity), par = Array(n).fill(-1), pe = Array(n).fill(-1), fixed = Array(n).fill(false), steps = []; d[s] = 0;
+  const A = [...Array(n)].map(() => []); g.edges.forEach(([u, v, w], i) => { A[u].push([v, w, i]); A[v].push([u, w, i]); });
+  steps.push({ d: d.slice(), fixed: fixed.slice(), pe: pe.slice(), u: -1, rel: [] });
+  for (let it = 0; it < n; it++) { let u = -1; for (let v = 0; v < n; v++) if (!fixed[v] && d[v] < Infinity && (u < 0 || d[v] < d[u])) u = v; if (u < 0) break; fixed[u] = true; const rel = [];
+    A[u].forEach(([v, w, i]) => { if (!fixed[v] && d[u] + w < d[v]) { d[v] = d[u] + w; par[v] = u; pe[v] = i; rel.push([v, i]); } });
+    steps.push({ d: d.slice(), fixed: fixed.slice(), pe: pe.slice(), u, rel }); }
+  return { d, par, pe, steps };
+}
+function initDijk() {
+  let g = WP['Граф А'](), s = 0, R, k = 0, timer;
+  $('#djPre').innerHTML = Object.keys(WP).map(x => `<span class="chip" data-k="${x}">${x}</span>`).join('');
+  $$('#djPre .chip').forEach(c => c.onclick = () => { g = WP[c.dataset.k](); s = 0; run(); });
+  weightClicks($('#djBox'), () => g, () => { const kk = k; run(); k = Math.min(kk, R.steps.length - 1); draw(); });
+  $('#djBox').addEventListener('click', ev => { const gv = ev.target.closest('.gv'); if (gv) { s = +gv.dataset.v; run(); } });
+  function run() { clearInterval(timer); R = dijkstra(g, s); k = 0; draw(); }
+  function draw() {
+    const S = R.steps[k], tree = new Set(S.pe.filter(x => x >= 0)), rel = new Set(S.rel.map(x => x[1]));
+    $('#djBox').innerHTML = G2.svg(g, { nodeColor: v => v === S.u ? '#ca9d48' : S.fixed[v] ? '#345a53' : '#b9b2a3', nodeRing: v => v === s ? '#c0533f' : null, nodeSub: v => S.d[v] === Infinity ? '∞' : S.d[v], edgeColor: i => rel.has(i) ? '#ca9d48' : tree.has(i) ? '#345a53' : '#d8d1c3', edgeWidth: i => tree.has(i) || rel.has(i) ? 4.5 : 2 });
+    $('#djSt').textContent = `крок ${k} з ${R.steps.length - 1}`;
+    $('#djOut').innerHTML = `<div class="tbl-wrap"><table class="tt"><tr><th>Вершина</th>${[...Array(g.n).keys()].map(v => `<th>${v + 1}</th>`).join('')}</tr><tr><th>d(v)</th>${S.d.map((x, v) => `<td style="${S.fixed[v] ? 'background:#e3efe9;font-weight:800' : ''}${S.rel.some(r => r[0] === v) ? ';color:#a77d2e;font-weight:800' : ''}">${x === Infinity ? '∞' : x}</td>`).join('')}</tr><tr><th>попер.</th>${S.pe.map((e, v) => `<td>${e < 0 ? '—' : (g.edges[e][0] === v ? g.edges[e][1] : g.edges[e][0]) + 1}</td>`).join('')}</tr></table></div>` +
+      (S.u < 0 ? `<p>Джерело — вершина ${s + 1} (червоне кільце): \\(d(${s + 1})=0\\), решта \\(\\infty\\).</p>` : `<p>Фіксуємо вершину <b>${S.u + 1}</b> з найменшою оцінкою ${S.d[S.u]}. ${S.rel.length ? `Релаксація покращила: ${S.rel.map(([v]) => `\\(d(${v + 1})=${S.d[v]}\\)`).join(', ')}.` : 'Жодна оцінка не покращилася.'}</p>`) +
+      (k === R.steps.length - 1 ? `<p><span class="badge t">Готово</span> Зелені ребра утворюють дерево найкоротших шляхів з коренем ${s + 1}. Порівняйте з мінімальним кістяком — це різні дерева!</p>` : '') + '<p class="hint">Клацніть на вершину, щоб зробити її джерелом; на ребро — щоб збільшити вагу.</p>';
+    renderMath($('#djOut'));
+  }
+  $('#djNext').onclick = () => { clearInterval(timer); k = Math.min(R.steps.length - 1, k + 1); draw(); };
+  $('#djPrev').onclick = () => { clearInterval(timer); k = Math.max(0, k - 1); draw(); };
+  $('#djPlay').onclick = () => { clearInterval(timer); k = 0; draw(); timer = setInterval(() => { k++; draw(); if (k >= R.steps.length - 1) clearInterval(timer); }, 800); };
+  run();
+}
+
+/* ---------- Гаффман ---------- */
+function huffman(items) { // items: [{ch, f}]
+  let id = 0; let Q = items.map(x => ({ ...x, id: id++ }));
+  if (Q.length === 1) return { root: { f: Q[0].f, l: Q[0], r: null, id: id++ }, merges: [] };
+  const merges = [];
+  while (Q.length > 1) { Q.sort((a, b) => a.f - b.f || a.id - b.id); const a = Q.shift(), b = Q.shift(); const n = { f: a.f + b.f, l: a, r: b, id: id++ }; merges.push([a.f, b.f]); Q.push(n); }
+  return { root: Q[0], merges };
+}
+function initHuff() {
+  let mode = 't';
+  const pres = { t: [['математика — цариця наук', 'математика — цариця наук'], ['abracadabra', 'abracadabra'], ['ааааааааб', 'ааааааааб'], ['Кожен символ різний', 'Харків']], f: [['Приклад 12.21', 'A:40 B:20 C:15 D:12 E:8 F:5'], ['Рівні частоти', 'A:1 B:1 C:1 D:1 E:1 F:1 G:1 H:1'], ['Фібоначчі', 'A:1 B:1 C:2 D:3 E:5 F:8 G:13']] };
+  const setPre = () => { $('#hfPre').innerHTML = pres[mode].map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join(''); $$('#hfPre .chip').forEach(c => c.onclick = () => { $('#hfIn').value = pres[mode][c.dataset.i][1]; go(); }); };
+  $$('#hfMode .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; $$('#hfMode .chip').forEach(x => x.classList.toggle('on', x === c)); $('#hfLab').textContent = mode === 't' ? 'Текст' : 'Частоти (символ:частота через пробіл)'; $('#hfIn').value = pres[mode][0][1]; setPre(); go(); });
+  const show = ch => ch === ' ' ? '␣' : ch;
+  function go() {
+    let items; const s = $('#hfIn').value;
+    if (mode === 't') { const m = new Map(); [...s].forEach(c => m.set(c, (m.get(c) || 0) + 1)); items = [...m].map(([ch, f]) => ({ ch, f })); }
+    else { items = []; for (const t of s.split(/[\s,;]+/).filter(Boolean)) { const mm = t.match(/^(.+?):(\d+(\.\d+)?)$/); if (!mm || +mm[2] <= 0) { $('#hfStat').innerHTML = `<p class="err">Не розпізнано «${esc(t)}» — пишіть A:40</p>`; return; } items.push({ ch: mm[1], f: +mm[2] }); } }
+    if (!items.length) { $('#hfTree').innerHTML = $('#hfTbl').innerHTML = $('#hfStat').innerHTML = ''; return; }
+    if (items.length > 40) { $('#hfStat').innerHTML = '<p class="err">Забагато різних символів (до 40)</p>'; return; }
+    const { root, merges } = huffman(items), codes = new Map();
+    (function walk(n, c) { if (!n) return; if (!n.l && !n.r) { codes.set(n.id, c || '0'); return; } walk(n.l, c + '0'); walk(n.r, c + '1'); })(root, '');
+    // малюємо дерево
+    const leaves = [], depth = n => !n || (!n.l && !n.r) ? 0 : 1 + Math.max(depth(n.l), depth(n.r)); const D = depth(root);
+    (function lv(n) { if (!n) return; if (!n.l && !n.r) leaves.push(n); lv(n.l); lv(n.r); })(root);
+    const W = Math.max(560, leaves.length * 52), H = 70 + D * 62 + 40, P = new Map();
+    (function place(n, d) { if (!n) return; if (!n.l && !n.r) { P.set(n.id, [30 + leaves.indexOf(n) / Math.max(1, leaves.length - 1) * (W - 60), 30 + d * 62]); return; } place(n.l, d + 1); place(n.r, d + 1); const xs = [n.l, n.r].filter(Boolean).map(c => P.get(c.id)[0]); P.set(n.id, [(Math.min(...xs) + Math.max(...xs)) / 2, 30 + d * 62]); })(root, 0);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W, 900)}px" xmlns="http://www.w3.org/2000/svg">`;
+    (function ed(n) { if (!n) return; [[n.l, '0'], [n.r, '1']].forEach(([c, b]) => { if (!c) return; const [x1, y1] = P.get(n.id), [x2, y2] = P.get(c.id); svg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${b === '0' ? '#345a53' : '#ca9d48'}" stroke-width="2.4"/><text x="${(x1 + x2) / 2 + (b === '0' ? -9 : 9)}" y="${(y1 + y2) / 2}" font-size="12" font-weight="800" fill="${b === '0' ? '#345a53' : '#a77d2e'}" text-anchor="middle">${b}</text>`; ed(c); }); })(root);
+    (function nd(n) { if (!n) return; const [x, y] = P.get(n.id), leaf = !n.l && !n.r; svg += leaf ? `<rect x="${x - 19}" y="${y - 15}" width="38" height="30" rx="8" fill="#345a53"/><text x="${x}" y="${y + 1}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${esc(show(n.ch))}</text><text x="${x}" y="${y + 12}" text-anchor="middle" font-size="9" fill="#e8d5a6">${n.f}</text><text x="${x}" y="${y + 30}" text-anchor="middle" font-size="10" font-weight="700" fill="#a77d2e" font-family="monospace">${codes.get(n.id)}</text>` : `<circle cx="${x}" cy="${y}" r="15" fill="#fffdf8" stroke="#ca9d48" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#24403b">${+n.f.toFixed(2)}</text>`; nd(n.l); nd(n.r); })(root);
+    $('#hfTree').innerHTML = svg + '</svg>';
+    const tot = items.reduce((a, b) => a + b.f, 0), lf = leaves.map(n => ({ ch: n.ch, f: n.f, c: codes.get(n.id) })).sort((a, b) => b.f - a.f || a.c.length - b.c.length);
+    const cost = lf.reduce((s, x) => s + x.f * x.c.length, 0), H2 = -lf.reduce((s, x) => s + x.f / tot * Math.log2(x.f / tot), 0), avg = cost / tot, fixedL = Math.max(1, Math.ceil(Math.log2(lf.length))), kraft = lf.reduce((s, x) => s + 2 ** -x.c.length, 0);
+    $('#hfTbl').innerHTML = `<div class="tbl-wrap"><table class="tt"><tr><th>Символ</th><th>Частота</th><th>Код</th><th>Довжина</th></tr>${lf.map(x => `<tr><td><b>${esc(show(x.ch))}</b></td><td>${x.f}</td><td class="mono" style="color:#a77d2e;font-weight:800">${x.c}</td><td>${x.c.length}</td></tr>`).join('')}</table></div>`;
+    const enc = mode === 't' ? [...s].map(ch => lf.find(x => x.ch === ch).c).join('') : null;
+    $('#hfStat').innerHTML = `<div class="grid2" style="gap:10px"><div class="stat"><div class="k">Вартість, біт</div><div class="v">${+cost.toFixed(3)}</div></div><div class="stat"><div class="k">Середня довжина</div><div class="v">${avg.toFixed(3)}</div></div><div class="stat"><div class="k">Ентропія H</div><div class="v">${H2.toFixed(3)}</div></div><div class="stat"><div class="k">Рівномірний код</div><div class="v">${fixedL} біт</div></div></div>
+      <p>\\(H\\le\\bar\\ell\\lt H+1\\): ${H2.toFixed(3)} ≤ ${avg.toFixed(3)} &lt; ${(H2 + 1).toFixed(3)} ✓. Нерівність Крафта: \\(\\sum2^{-\\ell_i}=${+kraft.toFixed(6)}\\) — дерево повне, тому рівно 1.</p>` +
+      (enc !== null ? `<p>Текст із ${[...s].length} символів: Гаффман — <b>${enc.length}</b> біт, рівномірний код — ${fixedL * [...s].length} біт, UTF-8 — ${new TextEncoder().encode(s).length * 8} біт.</p><div class="dbs mono" style="font-size:.8rem;letter-spacing:1px">${enc.length > 400 ? enc.slice(0, 400) + '…' : enc}</div>` : '') +
+      `<p class="hint">Злиття: ${merges.map(([a, b]) => `${+a.toFixed(2)}+${+b.toFixed(2)}`).join(', ')}.</p>`;
+    renderMath($('#hfStat'));
+  }
+  setPre(); $('#hfIn').addEventListener('input', debounce(go, 300)); go();
+}
+
+/* ---------- прикладні ---------- */
+const CITIES = [['Київ', 50.45, 30.52], ['Харків', 49.99, 36.23], ['Львів', 49.84, 24.03], ['Одеса', 46.48, 30.72], ['Дніпро', 48.46, 35.05], ['Запоріжжя', 47.84, 35.14], ['Вінниця', 49.23, 28.47], ['Полтава', 49.59, 34.55], ['Чернігів', 51.50, 31.29], ['Суми', 50.91, 34.80], ['Житомир', 50.25, 28.66], ['Черкаси', 49.44, 32.06], ['Миколаїв', 46.97, 32.00], ['Ужгород', 48.62, 22.29], ['Луцьк', 50.75, 25.33], ['Рівне', 50.62, 26.25], ['Тернопіль', 49.55, 25.59], ['Івано-Франківськ', 48.92, 24.71], ['Хмельницький', 49.42, 26.99], ['Чернівці', 48.29, 25.94], ['Кропивницький', 48.51, 32.26], ['Херсон', 46.64, 32.62], ['Луганськ', 48.57, 39.31], ['Донецьк', 48.00, 37.80], ['Сімферополь', 44.95, 34.10]];
+function hav(a, b) { const R = 6371, r = Math.PI / 180, dl = (b[1] - a[1]) * r, dg = (b[2] - a[2]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dg / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function initApps() {
+  const n = CITIES.length, W = 840, H = 570, xy = CITIES.map(c => [44 + (c[2] - 22) * 44, 34 + (51.8 - c[1]) * 74]);
+  const all = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) all.push([i, j, hav(CITIES[i], CITIES[j])]);
+  all.sort((a, b) => a[2] - b[2]); const D = DSU(n), mst = all.filter(([u, v]) => D.u(u, v));
+  // граф сусідства: 3 найближчі
+  const nb = new Set(); for (let i = 0; i < n; i++) all.filter(e => e[0] === i || e[1] === i).slice(0, 3).forEach(e => nb.add(e)); const road = [...nb];
+  let mode = 'mst', src = 2, dst = 1;
+  function draw() {
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" rx="14" fill="#eef3f1"/>`;
+    let txt = '';
+    if (mode === 'mst') { const tot = mst.reduce((a, e) => a + e[2], 0); mst.forEach(([u, v, w]) => s += `<line x1="${xy[u][0]}" y1="${xy[u][1]}" x2="${xy[v][0]}" y2="${xy[v][1]}" stroke="#345a53" stroke-width="3"/><text x="${(xy[u][0] + xy[v][0]) / 2}" y="${(xy[u][1] + xy[v][1]) / 2 - 4}" font-size="10" fill="#a77d2e" font-weight="800" text-anchor="middle">${Math.round(w)}</text>`);
+      const star = all.filter(e => e[0] === 0 || e[1] === 0).reduce((a, e) => a + e[2], 0);
+      txt = `<p>Мінімальний кістяк: ${n - 1} відрізків загальною довжиною <b>≈ ${Math.round(tot).toLocaleString('uk')} км</b>. Для порівняння, «зірка» з Києва до всіх інших центрів потребувала б ≈ ${Math.round(star).toLocaleString('uk')} км — у ${(star / tot).toFixed(1)} раза більше. Обчислено алгоритмом Крускала на повному графі з ${all.length} ребрами.</p>`; }
+    else { const g = G2.make(n, road.map(([u, v, w]) => [u, v, Math.round(w)])); const R = dijkstra(g, src); const path = []; let v = dst; while (v !== src && R.pe[v] >= 0) { path.push(R.pe[v]); const e = g.edges[R.pe[v]]; v = e[0] === v ? e[1] : e[0]; } const ps = new Set(path);
+      road.forEach(([u, v], i) => s += `<line x1="${xy[u][0]}" y1="${xy[u][1]}" x2="${xy[v][0]}" y2="${xy[v][1]}" stroke="${ps.has(i) ? '#ca9d48' : '#b9c7c2'}" stroke-width="${ps.has(i) ? 5 : 2}"/>`);
+      txt = R.d[dst] < Infinity ? `<p>Найкоротший маршрут ${CITIES[src][0]} → ${CITIES[dst][0]}: <b>≈ ${R.d[dst]} км</b> через ${path.length - 1} проміжних міст (пряма відстань ≈ ${Math.round(hav(CITIES[src], CITIES[dst]))} км). Граф доріг тут умовний: кожне місто з’єднано з трьома найближчими, вага — відстань по прямій.</p>` : '<p>Маршруту немає.</p>'; }
+    CITIES.forEach((c, i) => { const [x, y] = xy[i], hl = mode === 'path' && (i === src || i === dst); s += `<g class="city" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${hl ? 9 : 6}" fill="${i === src && mode === 'path' ? '#c0533f' : hl ? '#ca9d48' : '#345a53'}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y - 10}" font-size="11.5" font-weight="700" fill="#24403b" text-anchor="middle">${c[0]}</text></g>`; });
+    $('#cySvg').innerHTML = s + '</svg>'; $('#cyOut').innerHTML = txt;
+    $('#cyHint').textContent = mode === 'path' ? 'Клацніть на місто — це новий пункт призначення; Shift/подвійне клацання — новий старт.' : '';
+    $$('#cySvg .city').forEach(el => { el.onclick = ev => { if (mode !== 'path') return; const i = +el.dataset.i; if (ev.shiftKey) src = i; else if (i !== src) dst = i; draw(); }; el.ondblclick = () => { if (mode === 'path') { src = +el.dataset.i; draw(); } }; });
+  }
+  $$('#cyMode .chip').forEach(c => c.onclick = () => { mode = c.dataset.m; $$('#cyMode .chip').forEach(x => x.classList.toggle('on', x === c)); draw(); });
+  draw();
+  // топології
+  function tp() { const n = +$('#tpN').value; $('#tpNo').textContent = n; const t = n < 2 ? 1n : BigInt(n) ** BigInt(Math.max(0, n - 2)); $('#tpOut').innerHTML = `<p>${tex(`t_{${n}}=${n}^{${n - 2}}=${t.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\\,')}`)}</p>`; renderMath($('#tpOut')); }
+  function rnd() { const n = +$('#tpN').value; if (n < 3) { $('#tpSvg').innerHTML = G2.svg(G2.make(n, n === 2 ? [[0, 1]] : [])); return; } const code = [...Array(n - 2)].map(() => Math.floor(Math.random() * n)); const D = pruferDecode(code, n); const deg = Array(n).fill(0); D.edges.forEach(([a, b]) => { deg[a]++; deg[b]++; }); const root = deg.indexOf(Math.max(...deg)); $('#tpSvg').innerHTML = G2.svg(G2.make(n, D.edges, treeLayout(n, D.edges, root)), { r: n > 14 ? 12 : 16, nodeColor: v => deg[v] === 1 ? '#ca9d48' : '#345a53' }) + `<p class="hint" style="padding:0 12px 10px">Код Прюфера: (${code.map(c => c + 1).join(', ')})</p>`; }
+  $('#tpN').oninput = () => { tp(); rnd(); }; $('#tpGo').onclick = rnd; tp(); rnd();
+}
+
+/* ---------- анімація ---------- */
+function initAnim() {
+  const cv = $('#anCv'); let ctx, W, H, stars = [], ev = [], t = 0, last = performance.now();
+  const resize = () => { const r = fitCanvas(cv, w => Math.min(540, Math.max(360, w * .6))); ctx = r.ctx; W = r.w; H = r.h; };
+  function build() {
+    const n = +$('#anN').value; $('#anNo').textContent = n;
+    stars = [...Array(n)].map(() => ({ x: .04 + Math.random() * .92, y: .06 + Math.random() * .88, m: .6 + Math.random() * 1.8, ph: Math.random() * 7 }));
+    const E = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) E.push([i, j, Math.hypot((stars[i].x - stars[j].x) * W, (stars[i].y - stars[j].y) * H)]);
+    E.sort((a, b) => a[2] - b[2]); const D = DSU(n); ev = []; let acc = 0, slot = 0;
+    for (const [u, v, w] of E) { if (acc === n - 1) break; if (D.u(u, v)) { ev.push({ u, v, ok: true, s: slot++ }); acc++; } else ev.push({ u, v, ok: false, s: slot }); }
+    t = 0;
+  }
+  resize(); build();
+  window.addEventListener('resize', () => { resize(); });
+  App.onShow('anim', () => { resize(); build(); });
+  $('#anNew').onclick = build; $('#anN').oninput = build;
+  const bg = [...Array(260)].map(() => [Math.random(), Math.random(), Math.random() * .8]);
+  function frame(now) {
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; const n = stars.length, rate = Math.max(4, n / 7); t += dt * rate;
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1a17'); g.addColorStop(1, '#16302a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    bg.forEach(([x, y, a]) => { ctx.fillStyle = `rgba(230,220,190,${a * .35})`; ctx.fillRect(x * W, y * H, 1, 1); });
+    const done = Math.floor(t), D = DSU(n); ev.forEach(e => { if (e.ok && e.s < done) D.u(e.u, e.v); });
+    const P = i => [stars[i].x * W, stars[i].y * H];
+    ev.forEach(e => { if (e.ok && e.s <= t) { const fr = Math.min(1, t - e.s), [x1, y1] = P(e.u), [x2, y2] = P(e.v), hue = (D.f(e.u) * 47) % 360; ctx.strokeStyle = done >= n - 1 ? 'rgba(243,212,142,.85)' : `hsla(${hue},70%,68%,.85)`; ctx.lineWidth = 1.6; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 6; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + (x2 - x1) * fr, y1 + (y2 - y1) * fr); ctx.stroke(); ctx.shadowBlur = 0; }
+      else if (!e.ok && t - e.s >= 0 && t - e.s < 1.2) { const a = 1 - (t - e.s) / 1.2, [x1, y1] = P(e.u), [x2, y2] = P(e.v); ctx.strokeStyle = `rgba(232,110,90,${a * .8})`; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]); } });
+    stars.forEach((s, i) => { const [x, y] = P(i), tw = .75 + .25 * Math.sin(now / 500 + s.ph); ctx.fillStyle = `rgba(255,246,220,${tw})`; ctx.shadowColor = '#f3d48e'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.arc(x, y, s.m * 1.4, 0, 7); ctx.fill(); ctx.shadowBlur = 0; });
+    const acc = Math.min(n - 1, done), rej = ev.filter(e => !e.ok && e.s <= t).length;
+    ctx.fillStyle = '#e8d5a6'; ctx.font = '700 14px Manrope, system-ui'; ctx.textAlign = 'left'; ctx.fillText(`ребер у лісі: ${acc} з ${n - 1}   ·   компонент: ${n - acc}   ·   відкинуто (цикл): ${rej}`, 14, 24);
+    if (done >= n - 1) { ctx.textAlign = 'center'; ctx.fillStyle = '#9ee6c8'; ctx.fillText('Одне дерево: мінімальний кістяк сузір’я', W / 2, H - 16); if (t > n - 1 + 5) build(); }
+    $('#anInfo').textContent = `${n} зірок, ${n * (n - 1) / 2} можливих ребер, у кістяку рівно ${n - 1}. Червоний пунктир — ребра, які замкнули б цикл.`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- тест ---------- */
+const QUIZ = [
+  { q: R`Скільки ребер має дерево на \(n\) вершинах?`, opts: [R`\(n-1\)`, R`\(n\)`, R`\(n+1\)`, R`\(\binom n2\)`], a: 0, e: R`Теорема 12.2, властивості (5) і (6).` },
+  { q: R`Граф має \(n\) вершин і \(n-1\) ребро. Чи обов’язково це дерево?`, opts: [R`ні: він може мати цикл і бути незв’язним`, R`так, завжди`, R`так, якщо \(n\) непарне`, R`так, якщо немає петель`], a: 0, e: R`Потрібна ще зв’язність або ациклічність.` },
+  { q: R`Скільки помічених дерев на 5 вершинах?`, opts: [R`\(125\)`, R`\(25\)`, R`\(3\)`, R`\(120\)`], a: 0, e: R`Формула Келі: \(5^{3}=125\). Непомічених дерев на 5 вершинах лише 3.` },
+  { q: R`Код Прюфера дерева з ребрами \(14,24,34,45,56,67\):`, opts: [R`\((4,4,4,5,6)\)`, R`\((1,2,3,4,5)\)`, R`\((4,4,4,5,6,7)\)`, R`\((4,5,6,4,4)\)`], a: 0, e: R`Відриваємо найменші листки 1, 2, 3, 4, 5 і записуємо їх сусідів.` },
+  { q: R`Скільки разів вершина степеня \(d\) з’являється в коді Прюфера?`, opts: [R`\(d-1\)`, R`\(d\)`, R`\(d+1\)`, R`залежить від номера вершини`], a: 0, e: R`Листки (\(d=1\)) не з’являються жодного разу.` },
+  { q: R`Скільки кістякових дерев має цикл \(C_n\)?`, opts: [R`\(n\)`, R`\(1\)`, R`\(n^{n-2}\)`, R`\(n-1\)`], a: 0, e: R`Кістяк — це цикл без одного з \(n\) ребер.` },
+  { q: R`Теорема Кірхгофа: кількість кістяків дорівнює…`, opts: [R`головному мінору порядку \(n-1\) лапласіана \(L=D-A\)`, R`визначнику матриці суміжності`, R`сліду \(A^{n-1}\)`, R`добутку степенів вершин`], a: 0, e: R`Можна викреслити будь-який рядок і відповідний стовпчик.` },
+  { q: R`Яке ребро обирає алгоритм Крускала на кожному кроці?`, opts: [R`найлегше ребро, що не утворює циклу`, R`найлегше ребро, інцидентне поточному дереву`, R`найважче ребро`, R`ребро до найближчої вершини від джерела`], a: 0, e: R`Прим, натомість, вирощує одне дерево через розріз.` },
+  { q: R`Чому алгоритм Дейкстри не працює з від’ємними вагами?`, opts: [R`зафіксована вершина може пізніше отримати коротший шлях`, R`він зациклюється`, R`купа не підтримує від’ємних чисел`, R`він працює, лише повільніше`], a: 0, e: R`Коректність спирається на те, що продовження шляху не зменшує його довжину.` },
+  { q: R`Чи збігається мінімальний кістяк з деревом найкоротших шляхів?`, opts: [R`не обов’язково`, R`завжди`, R`так, для зв’язних графів`, R`так, якщо ваги різні`], a: 0, e: R`МКД мінімізує суму ваг ребер, а дерево Дейкстри — відстані від однієї вершини.` },
+  { q: R`Префіксний код з довжинами \(\ell_i\) існує тоді й лише тоді, коли…`, opts: [R`\(\sum 2^{-\ell_i}\le1\)`, R`\(\sum \ell_i\le k\)`, R`усі \(\ell_i\) різні`, R`\(\sum 2^{\ell_i}\ge1\)`], a: 0, e: R`Нерівність Крафта.` },
+  { q: R`Вартість коду Гаффмана для частот \(40,20,15,12,8,5\) дорівнює…`, opts: [R`\(233\)`, R`\(300\)`, R`\(228\)`, R`\(250\)`], a: 0, e: R`Довжини кодів 1, 3, 3, 3, 4, 4: \(40+60+45+36+32+20=233\) — менше, ніж 300 для рівномірного 3-бітового коду.` },
+];
+
+whenReady(() => {
+  buildNav();
+  initTheory(); initPrufer(); initKirch(); initMST(); initDijk(); initHuff(); initApps(); initAnim();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>

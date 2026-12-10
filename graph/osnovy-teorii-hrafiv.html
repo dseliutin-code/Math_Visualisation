@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Основні поняття теорії графів · Дискретна математика</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/manrope@5/800.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --green:#345a53; --green-d:#24403b; --green-dd:#1a2f2b; --green-l:#e7efed; --green-m:#5d857d;
+  --gold:#ca9d48; --gold-d:#a77d2e; --gold-l:#f7edd9;
+  --paper:#f5f3ee; --card:#ffffff; --ink:#1f2a28; --muted:#5f6d6a; --line:#e2ddd2;
+  --true:#2f8f6b; --true-l:#d9f1e7; --false:#c0533f; --false-l:#f8e1dc;
+  --radius:16px; --shadow:0 6px 24px rgba(30,50,46,.08); --sidebar:286px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;font-size:16px;overflow-x:hidden}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.katex{font-size:1.08em}
+
+/* ---------- sidebar ---------- */
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(175deg,var(--green) 0%,var(--green-d) 70%,var(--green-dd) 100%);color:#fff;display:flex;flex-direction:column;z-index:40;overflow-y:auto}
+.brand{padding:26px 22px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .dept{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.brand .course{font-size:.86rem;opacity:.8;margin-top:2px}
+.brand .topic{display:flex;align-items:center;gap:12px;margin-top:16px}
+.brand .glyph{flex:0 0 48px;height:48px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e5c27c,var(--gold) 60%,var(--gold-d));display:grid;place-items:center;color:var(--green-dd);font-weight:800;font-size:1.35rem;box-shadow:0 0 0 4px rgba(202,157,72,.18)}
+.brand h1{font-size:1.18rem;line-height:1.25;margin:0;font-weight:800}
+.nav{list-style:none;margin:0;padding:14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:0;color:#fff;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .2s,transform .2s;opacity:.86}
+.nav button:hover{background:rgba(255,255,255,.08);opacity:1}
+.nav button.active{background:rgba(202,157,72,.18);opacity:1;box-shadow:inset 3px 0 0 var(--gold)}
+.nav .ic{flex:0 0 34px;height:34px;border-radius:10px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-weight:700;font-size:1rem}
+.nav button.active .ic{background:var(--gold);color:var(--green-dd)}
+.nav .lb{display:flex;flex-direction:column;line-height:1.25}
+.nav .lb b{font-weight:700;font-size:.95rem}
+.nav .lb small{font-size:.75rem;opacity:.72}
+.side-foot{padding:16px 22px 22px;font-size:.74rem;opacity:.6;border-top:1px solid rgba(255,255,255,.12)}
+
+.topbar{display:none}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+main{margin-left:var(--sidebar);min-height:100vh;padding:34px clamp(16px,4vw,56px) 60px}
+.page{display:none;max-width:1120px;margin:0 auto;animation:fadeIn .45s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.page-head{margin-bottom:22px}
+.page-head .kicker{font-size:.78rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-d)}
+.page-head h2{font-size:clamp(1.6rem,3vw,2.2rem);margin:4px 0 6px;color:var(--green-d);line-height:1.2}
+.page-head p{margin:0;color:var(--muted);max-width:780px}
+
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:20px;border:1px solid rgba(0,0,0,.03)}
+.card h3{margin:0 0 10px;color:var(--green-d);font-size:1.2rem}
+.card h4{margin:16px 0 6px;color:var(--green);font-size:1.02rem}
+.card p{margin:8px 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.grid2>.card,.grid3>.card{margin-bottom:0}
+.stack>*+*{margin-top:20px}
+
+.defn,.thm,.note,.warn{border-radius:12px;padding:14px 18px;margin:14px 0;position:relative}
+.defn{background:var(--green-l);border-left:4px solid var(--green)}
+.thm{background:var(--gold-l);border-left:4px solid var(--gold)}
+.note{background:#eef3f8;border-left:4px solid #5b7ea6}
+.warn{background:var(--false-l);border-left:4px solid var(--false)}
+.defn>b:first-child,.thm>b:first-child,.note>b:first-child,.warn>b:first-child{display:block;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.defn>b:first-child{color:var(--green)} .thm>b:first-child{color:var(--gold-d)} .note>b:first-child{color:#3d618a} .warn>b:first-child{color:var(--false)}
+
+/* ---------- controls ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field label{font-size:.85rem;font-weight:700;color:var(--green)}
+input[type=text],input[type=number],textarea,select{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff;color:var(--ink);outline:none;transition:border .2s,box-shadow .2s;width:100%}
+textarea{resize:vertical;min-height:90px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
+input.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:1.02rem}
+input:focus,textarea:focus,select:focus{border-color:var(--green-m);box-shadow:0 0 0 4px rgba(52,90,83,.12)}
+input.bad{border-color:var(--false);box-shadow:0 0 0 4px rgba(192,83,63,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--green-d);transform:translateY(-1px)}
+.btn.gold{background:var(--gold);color:var(--green-dd)} .btn.gold:hover{background:var(--gold-d);color:#fff}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--line)} .btn.ghost:hover{border-color:var(--green-m);background:var(--green-l)}
+.btn.sm{padding:6px 11px;font-size:.88rem;border-radius:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;cursor:pointer;font-size:.88rem;color:var(--green-d);transition:all .2s}
+.chip:hover{border-color:var(--gold);background:var(--gold-l)}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+.keypad{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keypad button{min-width:40px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:1.05rem;color:var(--green-d);font-weight:700}
+.keypad button:hover{background:var(--gold-l);border-color:var(--gold)}
+.hint{font-size:.85rem;color:var(--muted)}
+.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+input[type=range]{accent-color:var(--green);width:100%}
+.slider{display:flex;align-items:center;gap:12px}
+.slider output{min-width:46px;text-align:center;font-weight:800;color:var(--green-d);background:var(--green-l);border-radius:8px;padding:2px 6px}
+
+.badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:800;font-size:.86rem}
+.badge.t{background:var(--true-l);color:var(--true)} .badge.f{background:var(--false-l);color:var(--false)} .badge.n{background:var(--gold-l);color:var(--gold-d)}
+.err{color:var(--false);font-weight:600;font-size:.9rem;min-height:1.3em}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line);max-width:100%}
+table.tt{border-collapse:collapse;width:100%;font-size:.95rem;background:#fff}
+table.tt th,table.tt td{padding:7px 10px;text-align:center;border-bottom:1px solid #eee9de;white-space:nowrap}
+table.tt th{background:var(--green-l);color:var(--green-d);font-weight:700;position:sticky;top:0}
+table.tt td.v1{color:var(--true);font-weight:800} table.tt td.v0{color:#b4aea2}
+table.tt tr.hl td{background:var(--gold-l)} table.tt tr.bad td{background:var(--false-l)}
+table.tt tr:hover td{background:#faf6ec}
+table.tt .sep{border-left:2px solid var(--line)}
+table.tt td.res{font-size:1.05rem}
+
+.stat{background:var(--green-l);border-radius:12px;padding:12px 14px}
+.stat .k{font-size:.78rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--green-d);word-break:break-word}
+
+.svgbox{width:100%;background:radial-gradient(circle at 50% 0%,#fbfaf6,#f1eee6);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.svgbox svg{display:block;width:100%;height:auto}
+canvas.anim{width:100%;display:block;border-radius:14px;background:#14251f}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:18px;border-top:1px dashed var(--line)}
+
+/* quiz */
+.q{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px;margin-bottom:16px}
+.q .qn{font-size:.78rem;font-weight:800;color:var(--gold-d);letter-spacing:.08em;text-transform:uppercase}
+.q .qt{font-weight:600;margin:6px 0 12px}
+.q .opts{display:grid;gap:8px}
+.q .opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;transition:all .2s;color:var(--ink)}
+.q .opt:hover:not([disabled]){border-color:var(--green-m);background:var(--green-l)}
+.q .opt.right{border-color:var(--true);background:var(--true-l)}
+.q .opt.wrong{border-color:var(--false);background:var(--false-l)}
+.q .opt[disabled]{cursor:default}
+.q .expl{display:none;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--gold-l);font-size:.94rem}
+.q.done .expl{display:block}
+.score{position:sticky;top:10px;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--green);color:#fff;border-radius:var(--radius);padding:14px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.score .bar{flex:1;min-width:120px;height:10px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.score .bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+
+/* app story cards */
+.app-hero{display:flex;gap:16px;align-items:flex-start}
+.app-hero .num{flex:0 0 44px;height:44px;border-radius:12px;background:var(--gold-l);color:var(--gold-d);display:grid;place-items:center;font-weight:800;font-size:1.2rem}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .sidebar{transform:translateX(-102%);transition:transform .3s ease;width:min(86vw,320px);box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.menu-open .sidebar{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,20,18,.45);opacity:0;pointer-events:none;transition:opacity .3s;z-index:35}
+  body.menu-open .scrim{opacity:1;pointer-events:auto}
+  .topbar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:30;background:var(--green);color:#fff;padding:10px 14px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+  .topbar button{background:rgba(255,255,255,.12);border:0;color:#fff;width:42px;height:42px;border-radius:12px;font-size:1.3rem;cursor:pointer}
+  .topbar .tt1{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .topbar .tt1 small{font-size:.7rem;color:var(--gold);font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  .topbar .tt1 b{font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  main{margin-left:0;padding:20px 14px 50px}
+  .card{padding:18px 16px}
+}
+
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:2px 0}
+
+table.mat{border-collapse:separate;border-spacing:2px;margin:0 auto;font-variant-numeric:tabular-nums}
+table.mat th{font-size:.74rem;color:var(--muted);padding:2px 5px;font-weight:800}
+table.mat td{min-width:26px;height:26px;text-align:center;border-radius:6px;background:#f1ede4;font-weight:700;font-size:.8rem;color:#8b948f}
+table.mat td.nz{background:var(--green);color:#fff}
+table.mat.pk td.nz{background:#ca9d48;color:#fff} table.mat.pk td{cursor:default}
+table.mat.pk td:hover{outline:2px solid var(--green-d)}
+.queue{display:flex;flex-wrap:wrap;gap:6px;min-height:36px;align-items:center}
+.queue span{min-width:34px;height:34px;border-radius:9px;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center;animation:popIn .25s}
+.queue span:first-child{background:#ca9d48}
+@keyframes popIn{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.hhs{display:flex;flex-direction:column;gap:5px;font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.hhs div{background:#faf8f3;border-left:4px solid var(--gold,#ca9d48);padding:5px 10px;border-radius:0 8px 8px 0}
+.hhs .no{display:inline-block;width:22px;color:var(--muted);font-size:.8rem}
+.dbs{background:#12211d;color:#f3d48e;padding:10px 12px;border-radius:10px;word-break:break-all;letter-spacing:2px;font-size:1rem}
+
+</style>
+</head>
+<body>
+<header class="topbar"><button id="menuBtn" aria-label="Розділи">☰</button><div class="tt1"><small>Основні поняття теорії графів</small><b id="topTitle"></b></div></header>
+<div class="scrim"></div>
+<aside class="sidebar">
+  <div class="brand">
+    <div class="dept">Кафедра фундаментальної математики</div>
+    <div class="course">Дискретна математика</div>
+    <div class="topic"><div class="glyph">G</div><h1>Основні поняття теорії графів</h1></div>
+  </div>
+  <ul class="nav" id="nav"></ul>
+  <div class="side-foot">Харківський національний університет імені В.&nbsp;Н.&nbsp;Каразіна</div>
+</aside>
+<main>
+<!-- ============ ТЕОРІЯ ============ -->
+<section class="page" id="theory" data-ic="§" data-title="Теоретична довідка" data-sub="Графи, степені, обходи, Ейлер">
+  <div class="page-head"><div class="kicker">Коротка теоретична довідка</div><h2>Основні поняття теорії графів</h2>
+    <p>Граф — найпростіша модель зв’язків: дороги між містами, знайомства людей, посилання між сторінками, залежності між задачами. Теорія графів почалася 1736 року із задачі про кенігсберзькі мости.</p></div>
+
+  <div class="card">
+    <h3>1. Задача про кенігсберзькі мости</h3>
+    <div class="grid2">
+      <div>
+        <p>Чи можна пройти містом, перейшовши кожен із семи мостів рівно один раз? Л. Ейлер замінив частини суходолу вершинами, а мости — ребрами і показав, що такий маршрут неможливий: кожного разу, проходячи через частину міста, ми використовуємо два мости, тож у всіх вершинах, крім початкової й кінцевої, степінь має бути парним. А тут усі чотири степені (5, 3, 3, 3) непарні.</p>
+      </div>
+      <div class="svgbox" id="thKon"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>2. Графи і степені</h3>
+      <div class="defn"><b>Означення 11.1</b>Граф \(G=(V,E)\): \(V\) — скінченна множина вершин, \(E\subseteq\binom V2\) — ребра. У мультиграфі дозволені кратні ребра й петлі, в орграфі ребра мають напрям.</div>
+      <div class="thm"><b>Лема про рукостискання</b>\[\sum_{v\in V}\deg v=2|E|.\] Наслідок: кількість вершин непарного степеня парна. Тому не існує 3-регулярного графа на 7 вершинах.</div>
+      <div class="thm"><b>Теорема Гавела–Гакімі</b>\(d_1\ge\dots\ge d_n\) графічна \(\iff\) графічна \((d_2-1,\dots,d_{d_1+1}-1,d_{d_1+2},\dots,d_n)\). Приклад: \((3,3,2,2,2)\to(2,2,1,1)\to(1,1,0)\to(0,0)\) — графічна; \((3,3,1,1)\to(2,0,0)\) — ні.</div>
+    </div>
+    <div class="card">
+      <h3>3. Ізоморфізм</h3>
+      <div class="defn"><b>Означення 11.5</b>\(G\cong G'\), якщо існує бієкція \(\varphi:V\to V'\) з \(uv\in E\iff\varphi(u)\varphi(v)\in E'\).</div>
+      <p><b>Інваріанти</b> — кількість вершин і ребер, послідовність степенів, кількість трикутників, зв’язність, двочастковість — допомагають <i>спростувати</i> ізоморфізм. Довести його можна лише бієкцією: \(C_6\) і два трикутники мають однакові степені, але не ізоморфні.</p>
+      <h3>4. Маршрути і зв’язність</h3>
+      <p><i>Маршрут</i> — послідовність вершин і ребер (повторення дозволені); <i>ланцюг</i> — без повторення ребер; <i>шлях</i> — без повторення вершин. Кожен маршрут з \(u\) у \(v\) містить шлях з \(u\) у \(v\). Зв’язний граф на \(n\) вершинах має не менше \(n-1\) ребер.</p>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>5. Обходи і матриці</h3>
+      <p><b>Пошук у ширину (BFS)</b> обходить вершини за зростанням відстані від початкової (черга) і знаходить найкоротші шляхи в незваженому графі. <b>Пошук у глибину (DFS)</b> іде вглиб, доки можна, і повертається назад (стек). Обидва працюють за \(O(n+m)\).</p>
+      <div class="thm"><b>Твердження</b>\((A^k)_{ij}\) — кількість маршрутів довжини \(k\) з \(v_i\) у \(v_j\) (маршрутів, а не шляхів!). Лапласіан \(L=D-A\).</div>
+    </div>
+    <div class="card">
+      <h3>6. Двочасткові та ейлерові графи</h3>
+      <div class="thm"><b>Теорема Кеніга</b>Граф двочастковий тоді й лише тоді, коли він не має циклів непарної довжини.</div>
+      <div class="thm"><b>Теорема 11.16 (Ейлер, Гірхольцер)</b>Мультиграф без ізольованих вершин має ейлерів цикл тоді й лише тоді, коли він зв’язний і всі степені парні. Ейлерів ланцюг існує тоді й лише тоді, коли непарних вершин 0 або 2.</div>
+      <div class="thm"><b>Теорема Редеї (1934)</b>Кожен турнір має орієнтований гамільтонів шлях.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>7. Типові помилки</h3>
+    <div class="grid2">
+      <div class="warn"><b>Маршрут, ланцюг, шлях</b>У маршруті можуть повторюватися і вершини, і ребра; у ланцюгу — лише вершини; у шляху — нічого.</div>
+      <div class="warn"><b>Ізоморфізм через інваріанти</b>Збіг кількості вершин, ребер і степенів не гарантує ізоморфізму — потрібна бієкція.</div>
+      <div class="warn"><b>Забута зв’язність</b>Два трикутники мають усі степені парні, але ейлерового циклу немає.</div>
+      <div class="warn"><b>\(A^k\) і шляхи</b>\((A^k)_{ij}\) рахує маршрути з можливими повтореннями вершин, а не шляхи. Петля — цикл довжини 1, тож мультиграф з петлею не двочастковий.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ РЕДАКТОР ============ -->
+<section class="page" id="editor" data-ic="✎" data-title="Редактор графа" data-sub="Степені, матриці, двочастковість">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Намалюйте граф</h2>
+    <p>Клацніть на порожнє місце — з’явиться вершина; клацніть дві вершини поспіль — з’єднаєте (або роз’єднаєте) їх ребром; перетягуйте вершини мишею або пальцем. Застосунок миттєво порахує степені, компоненти, матрицю суміжності, кількість маршрутів і перевірить двочастковість.</p></div>
+  <div class="card">
+    <div class="row"><div class="chips" id="edPre"></div></div>
+    <div class="row" style="margin-top:8px"><div class="chips" id="edMode"><span class="chip on" data-m="add">✚ Додавати</span><span class="chip" data-m="del">✖ Видаляти</span></div><button class="btn ghost sm" id="edClr">Очистити</button></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="edBox"></div></div>
+    <div class="card"><div id="edInfo"></div></div>
+  </div>
+  <div class="card">
+    <h3>Матриця суміжності і маршрути</h3>
+    <div class="slider" style="max-width:360px"><span class="hint">k</span><input type="range" id="edK" min="1" max="6" value="2"><output id="edKo">2</output></div>
+    <div class="grid2" style="margin-top:10px"><div id="edA"></div><div id="edAk"></div></div>
+  </div>
+</section>
+
+<!-- ============ ОБХОДИ ============ -->
+<section class="page" id="trav" data-ic="BFS" data-title="Обходи BFS і DFS" data-sub="Черга, стек, відстані">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Пошук у ширину і в глибину</h2>
+    <p>Оберіть граф, початкову вершину й алгоритм, а потім проходьте крок за кроком. BFS розходиться «хвилями» за відстанню, DFS пірнає вглиб.</p></div>
+  <div class="card">
+    <div class="row"><div class="chips" id="trPre"></div></div>
+    <div class="row" style="margin-top:8px"><div class="chips" id="trAlg"><span class="chip on" data-a="bfs">BFS (черга)</span><span class="chip" data-a="dfs">DFS (стек)</span></div><span class="hint">Початкова вершина — клацніть на неї</span></div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" id="trPrev">◀</button><button class="btn gold sm" id="trPlay">▶ Програти</button><button class="btn sm" id="trNext">▶</button><span id="trStep" class="hint"></span></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="trBox"></div></div>
+    <div class="card"><div id="trInfo"></div></div>
+  </div>
+</section>
+
+<!-- ============ ЕЙЛЕР ============ -->
+<section class="page" id="euler" data-ic="∞" data-title="Ейлерові графи" data-sub="Одним розчерком">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Чи можна намалювати фігуру одним розчерком?</h2>
+    <p>Оберіть мультиграф або намалюйте свій (тут дозволені кратні ребра). Застосунок перевірить умови теореми Ейлера і, якщо можна, побудує ейлерів цикл чи ланцюг алгоритмом Гірхольцера.</p></div>
+  <div class="card">
+    <div class="row"><div class="chips" id="euPre"></div></div>
+    <div class="row" style="margin-top:8px"><div class="chips" id="euMode"><span class="chip on" data-m="add">✚ Додавати</span><span class="chip" data-m="del">✖ Видаляти</span></div><button class="btn gold sm" id="euPlay">▶ Намалювати</button></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="svgbox" id="euBox"></div></div>
+    <div class="card"><div id="euInfo"></div></div>
+  </div>
+</section>
+
+<!-- ============ ГАВЕЛ–ГАКІМІ / ІЗОМОРФІЗМ ============ -->
+<section class="page" id="hh" data-ic="≅" data-title="Степені та ізоморфізм" data-sub="Гавел–Гакімі, пошук бієкції">
+  <div class="page-head"><div class="kicker">Інтерактивна лабораторія</div><h2>Графічні послідовності та ізоморфізм</h2>
+    <p>Перевірте, чи існує граф із заданими степенями, і подивіться, як алгоритм Гавела–Гакімі його будує. Нижче — пошук ізоморфізму між двома графами.</p></div>
+  <div class="card">
+    <h3>Алгоритм Гавела–Гакімі</h3>
+    <div class="field"><label>Послідовність степенів</label><input id="hhIn" class="mono" type="text" value="3, 3, 2, 2, 2"></div>
+    <div class="chips" id="hhPre"></div>
+    <div class="grid2" style="margin-top:10px"><div id="hhSteps"></div><div class="svgbox" id="hhSvg"></div></div>
+  </div>
+  <div class="card">
+    <h3>Чи ізоморфні графи?</h3>
+    <div class="chips" id="isPre"></div>
+    <div class="grid2" style="margin-top:10px"><div class="svgbox" id="isA"></div><div class="svgbox" id="isB"></div></div>
+    <div id="isOut" style="margin-top:10px"></div>
+  </div>
+</section>
+
+<!-- ============ ЗАСТОСУВАННЯ ============ -->
+<section class="page" id="apps" data-ic="⚙" data-title="Прикладні задачі" data-sub="Мости, кодовий замок, турнір">
+  <div class="page-head"><div class="kicker">Графи в реальному світі</div><h2>Де працюють ці теореми</h2>
+    <p>Від прогулянки мостами до збирання геному і рейтингу команд — скрізь з’являються графи.</p></div>
+  <div class="card">
+    <div class="app-hero"><div class="num">1</div><div><h3>Спробуйте пройти кенігсберзькими мостами</h3>
+      <p>Клацайте на мости в тому порядку, в якому переходите їх. Кожен міст можна перейти лише раз, а наступний міст має починатися там, де ви опинилися. Скільки мостів вдасться пройти?</p></div></div>
+    <div class="row"><button class="btn ghost sm" id="kbReset">↻ Спочатку</button><span id="kbInfo" class="hint"></span></div>
+    <div class="svgbox" id="kbSvg" style="margin:10px auto 0;max-width:720px"></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="app-hero"><div class="num">2</div><div><h3>Кодовий замок і послідовності де Брейна</h3>
+        <p>Замок відкривається, щойно останні \(k\) натиснутих цифр (з алфавіту з \(a\) кнопок) збігаються з кодом. Скільки натискань вистачить, щоб гарантовано відкрити його? Ейлерів цикл у графі де Брейна дає рядок довжини \(a^k+k-1\), що містить усі коди, — замість \(k\cdot a^k\) натискань при наївному переборі. Ті самі графи застосовують у збиранні геному з коротких фрагментів.</p></div></div>
+      <div class="row"><div class="slider" style="flex:1;min-width:160px"><span class="hint">кнопок a</span><input type="range" id="dbA" min="2" max="4" value="2"><output id="dbAo">2</output></div><div class="slider" style="flex:1;min-width:160px"><span class="hint">довжина коду k</span><input type="range" id="dbK" min="1" max="5" value="3"><output id="dbKo">3</output></div></div>
+      <div id="dbOut" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="app-hero"><div class="num">3</div><div><h3>Рейтинг у круговому турнірі</h3>
+        <p>Кожна команда зіграла з кожною (без нічиїх). За теоремою Редеї команди завжди можна вишикувати так, що кожна перемогла наступну. Доведення індукцією — це алгоритм вставки.</p></div></div>
+      <div class="row"><div class="slider" style="flex:1;min-width:160px"><span class="hint">команд</span><input type="range" id="tnN" min="3" max="8" value="6"><output id="tnNo">6</output></div><button class="btn gold sm" id="tnGo">🎲 Новий турнір</button></div>
+      <div id="tnOut" style="margin-top:10px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ АНІМАЦІЯ ============ -->
+<section class="page" id="anim" data-ic="✦" data-title="Анімація" data-sub="Ейлерів цикл одним розчерком">
+  <div class="page-head"><div class="kicker">Наочна ілюстрація</div><h2>Малюємо граф одним розчерком</h2>
+    <p>У повних графах \(K_n\) з непарним \(n\) усі степені \(n-1\) парні — отже, за теоремою Ейлера їх можна обвести, не відриваючи пера і не проходячи жодного ребра двічі. Перо проходить ейлерів цикл, знайдений алгоритмом Гірхольцера.</p></div>
+  <div class="card">
+    <div class="row"><div class="chips" id="anG"></div><div class="slider" style="flex:1;min-width:200px"><span class="hint">Швидкість</span><input type="range" id="anS" min="1" max="10" value="4"></div></div>
+    <canvas class="anim" id="anCv" style="margin-top:14px"></canvas>
+    <div id="anInfo" class="hint" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section class="page" id="quiz" data-ic="✓" data-title="Тест для самоперевірки" data-sub="12 питань з поясненнями">
+  <div class="page-head"><div class="kicker">Самоперевірка</div><h2>Перевірте себе</h2><p>Оберіть відповідь — одразу побачите, чи вона правильна, і коротке пояснення.</p></div>
+  <div id="quizBox"></div>
+</section>
+
+</main>
+<script>
+/* ===== Спільне ядро застосунку ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tex(s, display = false) {
+  if (window.katex) { try { return katex.renderToString(s, { displayMode: display, throwOnError: false, strict: false }); } catch (e) { } }
+  return '<code>' + esc(s) + '</code>';
+}
+function renderMath(el) {
+  if (window.renderMathInElement && el) {
+    renderMathInElement(el, { delimiters: [{ left: '\\[', right: '\\]', display: true }, { left: '\\(', right: '\\)', display: false }], throwOnError: false, strict: false });
+  }
+}
+const App = { pages: [], hooks: {}, current: null, onShow(id, fn) { (this.hooks[id] = this.hooks[id] || []).push(fn); } };
+
+function buildNav() {
+  const nav = $('#nav');
+  App.pages = $$('main .page');
+  App.pages.forEach((p, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button data-go="${p.id}"><span class="ic">${p.dataset.ic || i + 1}</span><span class="lb"><b>${p.dataset.title}</b><small>${p.dataset.sub || ''}</small></span></button>`;
+    nav.appendChild(li);
+    // pager
+    const pg = document.createElement('div'); pg.className = 'pager';
+    const prev = App.pages[i - 1], next = App.pages[i + 1];
+    pg.innerHTML = (prev ? `<button class="btn ghost" data-go="${prev.id}">← ${prev.dataset.title}</button>` : '<span></span>') +
+      (next ? `<button class="btn" data-go="${next.id}">${next.dataset.title} →</button>` : '<span></span>');
+    p.appendChild(pg);
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]'); if (!b) return;
+    show(b.dataset.go, true);
+  });
+  $('#menuBtn').addEventListener('click', () => document.body.classList.toggle('menu-open'));
+  $('.scrim').addEventListener('click', () => document.body.classList.remove('menu-open'));
+  window.addEventListener('hashchange', () => { const id = location.hash.slice(1); if (id && id !== App.current) show(id, false); });
+  const start = location.hash.slice(1);
+  show(App.pages.some(p => p.id === start) ? start : App.pages[0].id, false);
+}
+function show(id, push) {
+  const page = document.getElementById(id); if (!page) return;
+  App.pages.forEach(p => p.classList.toggle('active', p === page));
+  $$('#nav button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  App.current = id;
+  $('#topTitle').textContent = page.dataset.title;
+  document.body.classList.remove('menu-open');
+  if (push) { history.replaceState(null, '', '#' + id); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  if (!page.dataset.rendered) { renderMath(page); page.dataset.rendered = 1; }
+  (App.hooks[id] || []).forEach(f => f());
+}
+
+/* ===== Тести для самоперевірки ===== */
+function fixMathLt(s) { return s.replace(/\\\((.*?)\\\)/gs, m => m.replace(/</g, '\\lt ').replace(/>/g, '\\gt ')); }
+function mountQuiz(el, questions) {
+  questions = questions.map(q => ({ ...q, q: fixMathLt(q.q), e: fixMathLt(q.e), opts: q.opts.map(fixMathLt) }));
+  let answered = 0, correct = 0;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function render() {
+    answered = 0; correct = 0;
+    const qs = shuffle(questions);
+    el.innerHTML = `<div class="score"><b>Результат: <span class="sc">0</span> / ${qs.length}</b><div class="bar"><i></i></div><span class="msg">Оберіть відповідь у кожному питанні</span><button class="btn gold sm rs">↻ Почати знову</button></div>` +
+      qs.map((q, i) => {
+        const order = shuffle(q.opts.map((o, k) => k));
+        return `<div class="q" data-a="${q.a}"><div class="qn">Питання ${i + 1}</div><div class="qt">${q.q}</div><div class="opts">${order.map(k => `<button class="opt" data-k="${k}">${q.opts[k]}</button>`).join('')}</div><div class="expl">${q.e}</div></div>`;
+      }).join('');
+    renderMath(el);
+    $('.rs', el).onclick = render;
+    $$('.q', el).forEach(qd => {
+      $$('.opt', qd).forEach(b => b.onclick = () => {
+        if (qd.classList.contains('done')) return;
+        const ok = b.dataset.k === qd.dataset.a;
+        b.classList.add(ok ? 'right' : 'wrong');
+        if (!ok) $(`.opt[data-k="${qd.dataset.a}"]`, qd).classList.add('right');
+        $$('.opt', qd).forEach(x => x.disabled = true);
+        qd.classList.add('done');
+        answered++; if (ok) correct++;
+        $('.sc', el).textContent = correct;
+        $('.bar i', el).style.width = (100 * answered / qs.length) + '%';
+        const m = $('.msg', el);
+        if (answered === qs.length) {
+          const r = correct / qs.length;
+          m.textContent = r >= .9 ? 'Відмінно! Матеріал засвоєно 🎉' : r >= .7 ? 'Добре! Перегляньте пояснення до помилок.' : r >= .5 ? 'Непогано, але варто повторити теорію.' : 'Поверніться до теоретичної довідки й спробуйте ще раз.';
+        } else m.textContent = `Відповіли на ${answered} з ${qs.length}`;
+      });
+    });
+  }
+  render();
+}
+
+/* ===== утиліти ===== */
+function debounce(f, ms = 250) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; }
+function insertAtCursor(inp, txt) {
+  const s = inp.selectionStart ?? inp.value.length, e = inp.selectionEnd ?? inp.value.length;
+  inp.value = inp.value.slice(0, s) + txt + inp.value.slice(e);
+  inp.focus(); inp.selectionStart = inp.selectionEnd = s + txt.length;
+  inp.dispatchEvent(new Event('input'));
+}
+function keypad(container, input, keys) {
+  container.innerHTML = keys.map(k => `<button type="button" title="${k[1] || ''}">${k[0]}</button>`).join('');
+  $$('button', container).forEach((b, i) => b.onclick = () => insertAtCursor(input, keys[i][2] ?? keys[i][0]));
+}
+function fitCanvas(cv, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 800;
+  const H = typeof h === 'function' ? h(w) : h;
+  cv.style.height = H + 'px';
+  cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, w, h: H };
+}
+function whenReady(cb) {
+  let n = 0;
+  (function wait() { if ((window.katex && window.renderMathInElement) || n++ > 80) cb(); else setTimeout(wait, 50); })();
+}
+
+</script>
+<script>
+/* ===== комбінаторні утиліти (BigInt) ===== */
+const R = String.raw;
+const fact = n => { let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i; return r; };
+const falling = (n, k) => { if (k > n) return 0n; let r = 1n; for (let i = 0; i < k; i++) r *= BigInt(n - i); return r; };
+const binom = (n, k) => (k < 0 || n < 0 || k > n) ? 0n : falling(n, k) / fact(k);
+const fmt = b => { const s = String(b); const neg = s[0] === '-'; const t = neg ? s.slice(1) : s; const r = t.length > 4 ? t.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : t; return neg ? '−' + r : r; };
+const fmtTeX = b => fmt(b).replace(/ /g, '\\,').replace('−', '-');
+const sup = n => String(n).split('').map(d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d] || d).join('');
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+function factorize(n) { const f = []; for (let p = 2; p * p <= n; p++) { if (n % p === 0) { let a = 0; while (n % p === 0) { n /= p; a++; } f.push([p, a]); } } if (n > 1) f.push([n, 1]); return f; }
+const isPrime = n => { if (n < 2) return false; for (let d = 2; d * d <= n; d++) if (n % d === 0) return false; return true; };
+const PAL = ['#ca9d48', '#3f8f77', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5', '#a39a3c', '#d08a3c'];
+
+/* ===== графи: структура, малювання, редактор, алгоритми ===== */
+const G2 = {
+  make(n, edges, pos, opts = {}) { return { n, edges: edges.map(e => e.slice()), pos: pos || G2.circle(n), labels: opts.labels || null, directed: !!opts.directed }; },
+  circle(n, cx = 230, cy = 200, r = 160) { return [...Array(n).keys()].map(i => [cx + r * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / n), cy + r * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / n)]); },
+  adj(g) { const A = [...Array(g.n)].map(() => []); g.edges.forEach(([u, v], i) => { A[u].push([v, i]); if (!g.directed && u !== v) A[v].push([u, i]); else if (!g.directed && u === v) A[u].push([u, i]); }); return A; },
+  deg(g) { const d = Array(g.n).fill(0); g.edges.forEach(([u, v]) => { d[u]++; d[v]++; }); return d; },
+  matrix(g) { const M = [...Array(g.n)].map(() => Array(g.n).fill(0)); g.edges.forEach(([u, v]) => { M[u][v]++; if (!g.directed && u !== v) M[v][u]++; }); return M; },
+  components(g) { const c = Array(g.n).fill(-1), A = G2.adj(g); let k = 0; for (let s = 0; s < g.n; s++) if (c[s] < 0) { const q = [s]; c[s] = k; while (q.length) { const u = q.shift(); A[u].forEach(([v]) => { if (c[v] < 0) { c[v] = k; q.push(v); } }); } k++; } return { comp: c, count: k }; },
+  bipartite(g) { const col = Array(g.n).fill(-1), par = Array(g.n).fill(-1), A = G2.adj(g); for (let s = 0; s < g.n; s++) if (col[s] < 0) { col[s] = 0; const q = [s]; while (q.length) { const u = q.shift(); for (const [v] of A[u]) { if (col[v] < 0) { col[v] = 1 - col[u]; par[v] = u; q.push(v); } else if (col[v] === col[u]) { // непарний цикл
+        const pu = [], pv = []; let x = u, y = v; const anc = new Set(); while (x >= 0) { pu.push(x); anc.add(x); x = par[x]; } while (!anc.has(y)) { pv.push(y); y = par[y]; } const cyc = pu.slice(0, pu.indexOf(y) + 1).concat(pv.reverse()); return { ok: false, cycle: u === v ? [u] : cyc }; } } } } return { ok: true, col }; },
+  euler(g) { // Гірхольцер, повертає послідовність вершин і ребер
+    const d = G2.deg(g), odd = [...Array(g.n).keys()].filter(v => d[v] % 2);
+    const nz = [...Array(g.n).keys()].filter(v => d[v] > 0); const { comp } = G2.components(g);
+    const conn = nz.every(v => comp[v] === comp[nz[0]]);
+    if (!g.edges.length) return { ok: false, why: 'немає ребер', odd };
+    if (!conn) return { ok: false, why: 'ребра лежать у різних компонентах', odd };
+    if (odd.length !== 0 && odd.length !== 2) return { ok: false, why: `непарних вершин ${odd.length}`, odd };
+    const A = G2.adj(g), used = Array(g.edges.length).fill(false), ptr = Array(g.n).fill(0);
+    const st = [[odd.length ? odd[0] : nz[0], -1]], path = [];
+    while (st.length) { const [u] = st[st.length - 1]; while (ptr[u] < A[u].length && used[A[u][ptr[u]][1]]) ptr[u]++; if (ptr[u] === A[u].length) path.push(st.pop()); else { const [v, e] = A[u][ptr[u]]; used[e] = true; st.push([v, e]); } }
+    path.reverse(); return { ok: true, cycle: odd.length === 0, verts: path.map(x => x[0]), eds: path.slice(1).map(x => x[1]), odd };
+  },
+  bfs(g, s) { const A = G2.adj(g), dist = Array(g.n).fill(-1), par = Array(g.n).fill(-1), order = [], steps = []; dist[s] = 0; const q = [s]; while (q.length) { const u = q.shift(); order.push(u); A[u].slice().sort((a, b) => a[0] - b[0]).forEach(([v, e]) => { if (dist[v] < 0) { dist[v] = dist[u] + 1; par[v] = u; q.push(v); steps.push({ u, v, e, q: q.slice() }); } }); steps.push({ done: u, q: q.slice() }); } return { dist, par, order, steps }; },
+  dfs(g, s) { const A = G2.adj(g), vis = Array(g.n).fill(false), par = Array(g.n).fill(-1), order = [], steps = [], tin = Array(g.n).fill(-1); let t = 0; (function go(u) { vis[u] = true; tin[u] = t++; order.push(u); steps.push({ enter: u }); A[u].slice().sort((a, b) => a[0] - b[0]).forEach(([v, e]) => { if (!vis[v]) { par[v] = u; steps.push({ u, v, e }); go(v); } }); steps.push({ leave: u }); })(s); return { par, order, steps, tin }; },
+  pal: ['#345a53', '#ca9d48', '#5b7ea6', '#b86b5a', '#8a6fb0', '#6aa35a', '#c77fa3', '#4aa3b5'],
+  svg(g, o = {}) {
+    const W = o.W || 460, H = o.H || 400, r = o.r || 17;
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" class="gsvg">`;
+    if (g.directed) s += `<defs><marker id="ga${o.id || ''}" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7d8f8a"/></marker></defs>`;
+    const seen = {};
+    g.edges.forEach(([u, v, w], i) => {
+      const key = u < v ? u + '-' + v : v + '-' + u; const k = seen[key] = (seen[key] || 0) + 1; const tot = g.edges.filter(([a, b]) => (a === u && b === v) || (a === v && b === u)).length;
+      const [x1, y1] = g.pos[u], [x2, y2] = g.pos[v]; const col = (o.edgeColor && o.edgeColor(i)) || '#9aa8a4', wd = (o.edgeWidth && o.edgeWidth(i)) || 2.4, op = (o.edgeOpacity && o.edgeOpacity(i)) ?? 1;
+      if (u === v) { s += `<g class="ge" data-e="${i}" style="opacity:${op}"><circle cx="${x1}" cy="${y1 - r - 10}" r="12" fill="none" stroke="${col}" stroke-width="${wd}"/></g>`; return; }
+      const off = tot > 1 ? (k - (tot + 1) / 2) * 28 : 0, mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, cx = mx - dy / L * off * 1.6, cy = my + dx / L * off * 1.6;
+      let ex = x2, ey = y2; if (g.directed) { const tx = x2 - (off ? cx : x1), ty = y2 - (off ? cy : y1), tl = Math.hypot(tx, ty) || 1; ex = x2 - tx / tl * (r + 2); ey = y2 - ty / tl * (r + 2); }
+      s += `<g class="ge" data-e="${i}" style="opacity:${op}"><path d="M${x1},${y1} Q${cx},${cy} ${ex},${ey}" fill="none" stroke="transparent" stroke-width="14"/><path d="M${x1},${y1} Q${cx},${cy} ${ex},${ey}" fill="none" stroke="${col}" stroke-width="${wd}" ${g.directed ? `marker-end="url(#ga${o.id || ''})"` : ''} stroke-linecap="round"/>`;
+      if (w !== undefined && o.weights !== false) s += `<rect x="${(mx + cx) / 2 - 13}" y="${(my + cy) / 2 - 10}" width="26" height="19" rx="6" fill="#fffdf8" stroke="${col}"/><text x="${(mx + cx) / 2}" y="${(my + cy) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#24403b">${w}</text>`;
+      if (o.edgeLabel && o.edgeLabel(i)) s += `<text x="${(mx + cx) / 2}" y="${(my + cy) / 2 - 8}" text-anchor="middle" font-size="11" font-weight="800" fill="#a77d2e">${o.edgeLabel(i)}</text>`;
+      s += '</g>';
+    });
+    g.pos.forEach(([x, y], v) => {
+      const fill = (o.nodeColor && o.nodeColor(v)) || '#345a53', ring = o.nodeRing && o.nodeRing(v);
+      const lab = g.labels ? g.labels[v] : String(v + 1), sub = o.nodeSub && o.nodeSub(v);
+      s += `<g class="gv" data-v="${v}">${ring ? `<circle cx="${x}" cy="${y}" r="${r + 5}" fill="none" stroke="${ring}" stroke-width="3"/>` : ''}<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#fff" stroke-width="2.5"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="${lab.length > 3 ? 9.5 : 13}" font-weight="800" fill="#fff" pointer-events="none">${esc(lab)}</text>${sub !== undefined && sub !== null ? `<text x="${x}" y="${y + r + 15}" text-anchor="middle" font-size="11" font-weight="800" fill="#a77d2e" pointer-events="none">${esc(String(sub))}</text>` : ''}</g>`;
+    });
+    return s + '</svg>';
+  },
+  /* редактор: клік по порожньому — вершина; клік по двох вершинах — ребро; перетягування; режим видалення */
+  editor(box, state, onChange, opts = {}) {
+    let sel = -1, drag = null, mode = 'add';
+    const W = opts.W || 460, H = opts.H || 400;
+    const pt = ev => { const svg = $('svg', box), r = svg.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * W, (ev.clientY - r.top) / r.height * H]; };
+    function render() { const st = opts.style ? opts.style() : {}; const ring = st.nodeRing; box.innerHTML = G2.svg(state.g, { ...st, W, H, nodeRing: v => v === sel ? '#ca9d48' : (ring ? ring(v) : null) }); $('svg', box).style.touchAction = 'none'; }
+    const changed = quiet => { render(); onChange(quiet); };
+    box.onpointerdown = ev => {
+      if (!$('svg', box)) return; const gv = ev.target.closest('.gv'), ge = ev.target.closest('.ge');
+      if (mode === 'del') {
+        if (gv) { const v = +gv.dataset.v; state.g.edges = state.g.edges.filter(([x, y]) => x !== v && y !== v).map(e => { const c = e.slice(); c[0] = c[0] > v ? c[0] - 1 : c[0]; c[1] = c[1] > v ? c[1] - 1 : c[1]; return c; }); state.g.pos.splice(v, 1); if (state.g.labels) state.g.labels.splice(v, 1); state.g.n--; sel = -1; changed(); }
+        else if (ge) { state.g.edges.splice(+ge.dataset.e, 1); changed(); }
+        return;
+      }
+      if (gv) { drag = { v: +gv.dataset.v, x0: ev.clientX, y0: ev.clientY, moved: false }; box.setPointerCapture(ev.pointerId); return; }
+      if (!ge && state.g.n < (opts.max || 12)) { const [x, y] = pt(ev); state.g.pos.push([x, y]); if (state.g.labels) state.g.labels.push(String(state.g.n + 1)); state.g.n++; sel = -1; changed(); }
+    };
+    box.onpointermove = ev => { if (!drag) return; if (Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) > 5) drag.moved = true; if (drag.moved) { const [x, y] = pt(ev); state.g.pos[drag.v] = [Math.max(20, Math.min(W - 20, x)), Math.max(20, Math.min(H - 20, y))]; render(); } };
+    box.onpointerup = () => {
+      if (!drag) return; const { v, moved } = drag; drag = null;
+      if (moved) { changed(true); return; }
+      if (sel < 0) { sel = v; render(); } else if (sel === v) { sel = -1; render(); }
+      else { const i = state.g.edges.findIndex(([x, y]) => (x === sel && y === v) || (!state.g.directed && x === v && y === sel)); if (i >= 0 && !opts.multi) state.g.edges.splice(i, 1); else state.g.edges.push(opts.weighted ? [sel, v, 1 + Math.floor(Math.random() * 9)] : [sel, v]); sel = -1; changed(); }
+    };
+    return { render, setMode: m => { mode = m; sel = -1; render(); } };
+  },
+};
+const GP = {
+  'K₄': () => G2.make(4, [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]),
+  'K₅': () => G2.make(5, [[0, 1], [0, 2], [0, 3], [0, 4], [1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]]),
+  'C₆': () => G2.make(6, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 0]]),
+  'C₅': () => G2.make(5, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0]]),
+  'Куб Q₃': () => G2.make(8, [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]], [[130, 110], [330, 110], [330, 310], [130, 310], [190, 170], [270, 170], [270, 250], [190, 250]]),
+  'Петерсен': () => G2.make(10, [[0, 1], [1, 2], [2, 3], [3, 4], [4, 0], [0, 5], [1, 6], [2, 7], [3, 8], [4, 9], [5, 7], [7, 9], [9, 6], [6, 8], [8, 5]], G2.circle(5, 230, 200, 165).concat(G2.circle(5, 230, 200, 75))),
+  'Два трикутники': () => G2.make(6, [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3]], [[90, 130], [190, 130], [140, 230], [270, 170], [370, 170], [320, 270]]),
+  'K₃,₃': () => G2.make(6, [[0, 3], [0, 4], [0, 5], [1, 3], [1, 4], [1, 5], [2, 3], [2, 4], [2, 5]], [[120, 90], [230, 90], [340, 90], [120, 310], [230, 310], [340, 310]]),
+  'Дерево': () => G2.make(7, [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]], [[230, 60], [140, 160], [320, 160], [90, 280], [190, 280], [270, 280], [370, 280]]),
+};
+
+/* ===================== Основні поняття теорії графів ===================== */
+const KONIG = () => G2.make(4, [[0, 2], [0, 2], [1, 2], [1, 2], [0, 3], [1, 3], [2, 3]], [[210, 60], [210, 340], [130, 200], [350, 200]], { labels: ['A', 'B', 'C', 'D'] });
+
+/* ---------- теорія ---------- */
+function initTheory() { $('#thKon').innerHTML = G2.svg(KONIG(), { W: 460, H: 400, nodeSub: v => 'deg ' + [3, 3, 5, 3][v], edgeColor: () => '#5b7ea6' }); }
+
+/* ---------- редактор ---------- */
+function initEditor() {
+  const st = { g: GP['Петерсен']() }; let comp = null, bip = null;
+  const ed = G2.editor($('#edBox'), st, info, { style: () => ({ nodeColor: v => bip && bip.ok ? (bip.col[v] ? '#ca9d48' : '#345a53') : comp && comp.count > 1 ? G2.pal[comp.comp[v] % 8] : '#345a53', nodeSub: v => G2.deg(st.g)[v], edgeColor: i => { if (bip && !bip.ok && bip.cycle.length > 1) { const [u, v] = st.g.edges[i], c = bip.cycle; for (let k = 0; k < c.length; k++) { const a = c[k], b = c[(k + 1) % c.length]; if ((a === u && b === v) || (a === v && b === u)) return '#c0533f'; } } return '#9aa8a4'; }, edgeWidth: i => { if (bip && !bip.ok) { const [u, v] = st.g.edges[i], c = bip.cycle; for (let k = 0; k < c.length; k++) { const a = c[k], b = c[(k + 1) % c.length]; if ((a === u && b === v) || (a === v && b === u)) return 4.5; } } return 2.4; } }) });
+  $('#edPre').innerHTML = Object.keys(GP).map(k => `<span class="chip" data-k="${k}">${k}</span>`).join('');
+  $$('#edPre .chip').forEach(c => c.onclick = () => { st.g = GP[c.dataset.k](); info(); ed.render(); });
+  $$('#edMode .chip').forEach(c => c.onclick = () => { $$('#edMode .chip').forEach(x => x.classList.toggle('on', x === c)); ed.setMode(c.dataset.m); });
+  $('#edClr').onclick = () => { st.g = G2.make(0, [], []); info(); ed.render(); };
+  $('#edK').oninput = () => { $('#edKo').textContent = $('#edK').value; mats(); };
+  function info() {
+    const g = st.g; comp = G2.components(g); bip = g.n ? G2.bipartite(g) : null;
+    const d = G2.deg(g), sum = d.reduce((a, b) => a + b, 0), odd = d.filter(x => x % 2).length;
+    $('#edInfo').innerHTML = `<div class="grid2" style="gap:10px"><div class="stat"><div class="k">Вершин / ребер</div><div class="v">${g.n} / ${g.edges.length}</div></div><div class="stat"><div class="k">Компонент</div><div class="v">${comp.count}</div></div></div>
+      <h4>Лема про рукостискання</h4><p>${tex(`\\sum\\deg v=${d.join('+') || 0}=${sum}=2\\cdot${g.edges.length}`)} ✓ Вершин непарного степеня: <b>${odd}</b> (завжди парна кількість).</p>
+      <h4>Двочастковість</h4>${!g.n ? '' : bip.ok ? `<p><span class="badge t">Граф двочастковий</span> Вершини пофарбовано у дві частки (зелену й золоту): кожне ребро з’єднує різні частки.</p>` : `<p><span class="badge f">Не двочастковий</span> Знайдено непарний цикл довжини ${bip.cycle.length}: <b>${bip.cycle.map(v => v + 1).join(' – ')}</b> (підсвічено червоним). За теоремою Кеніга цього достатньо.</p>`}
+      ${comp.count > 1 ? `<p class="hint">Різні компоненти зв’язності пофарбовано різними кольорами${bip && bip.ok ? ' (зараз показано частки двочасткового графа)' : ''}.</p>` : ''}${g.edges.length >= g.n - 1 || !g.n ? '' : `<p class="hint">Ребер ${g.edges.length} < n − 1 = ${g.n - 1}, тож граф напевно незв’язний.</p>`}`;
+    renderMath($('#edInfo')); mats();
+  }
+  function mats() {
+    const g = st.g, n = g.n, k = +$('#edK').value; if (!n) { $('#edA').innerHTML = $('#edAk').innerHTML = ''; return; }
+    const A = G2.matrix(g); let P = A.map(r => r.map(BigInt)); for (let t = 1; t < k; t++) P = P.map((r, i) => r.map((_, j) => A[i].reduce((s, a, l) => s + BigInt(a) * P[l][j], 0n)));
+    const tbl = (M, cls) => `<div class="tbl-wrap"><table class="mat ${cls}"><tr><th></th>${[...Array(n).keys()].map(j => `<th>${j + 1}</th>`).join('')}</tr>${M.map((r, i) => `<tr><th>${i + 1}</th>${r.map((x, j) => `<td class="${x > 0 ? 'nz' : ''}" data-i="${i}" data-j="${j}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    $('#edA').innerHTML = `<p><b>A</b> — матриця суміжності</p>` + tbl(A, '');
+    $('#edAk').innerHTML = `<p><b>A${sup(k)}</b> — кількість маршрутів довжини ${k} (наведіть на клітинку)</p>` + tbl(P, 'pk') + `<p class="hint" id="edAkH">Діагональ A² — степені вершин; слід A³ дорівнює 6 × кількість трикутників = ${(() => { let A3 = A.map((r, i) => r.map((_, j) => A[i].reduce((s, a, l) => s + a * A.map(rr => rr)[l].reduce((ss, b, m) => ss + b * A[m][j], 0), 0))); return A3.reduce((s, r, i) => s + r[i], 0) / 6; })()} трикутників.</p>`;
+    $$('#edAk td').forEach(td => td.onmouseenter = () => $('#edAkH').textContent = `Маршрутів довжини ${k} з вершини ${+td.dataset.i + 1} у вершину ${+td.dataset.j + 1}: ${td.textContent} (вершини й ребра можуть повторюватися).`);
+  }
+  info(); ed.render();
+}
+
+/* ---------- обходи ---------- */
+function initTrav() {
+  let g = GP['Петерсен'](), alg = 'bfs', s = 0, step = 0, R = null, timer = null;
+  $('#trPre').innerHTML = Object.keys(GP).filter(k => k !== 'Два трикутники').map(k => `<span class="chip" data-k="${k}">${k}</span>`).join('');
+  $$('#trPre .chip').forEach(c => c.onclick = () => { g = GP[c.dataset.k](); s = 0; run(); });
+  $$('#trAlg .chip').forEach(c => c.onclick = () => { alg = c.dataset.a; $$('#trAlg .chip').forEach(x => x.classList.toggle('on', x === c)); run(); });
+  function run() { clearInterval(timer); R = alg === 'bfs' ? G2.bfs(g, s) : G2.dfs(g, s); step = 0; draw(); }
+  function draw() {
+    const S = R.steps.slice(0, step), treeE = new Set(), seen = new Set([s]), done = new Set(); let cur = s, ds = [s];
+    S.forEach(x => { if (x.e !== undefined) { treeE.add(x.e); seen.add(x.v); cur = x.v; } if (x.done !== undefined) done.add(x.done); if (x.enter !== undefined) { seen.add(x.enter); ds.push(x.enter); cur = x.enter; } if (x.leave !== undefined) { done.add(x.leave); ds = ds.filter(v => v !== x.leave); cur = ds[ds.length - 1]; } });
+    const last = S[S.length - 1];
+    const q = alg === 'bfs' ? (last ? last.q : [s]) : ds;
+    const order = alg === 'bfs' ? R.order.filter(v => seen.has(v)) : R.order.filter(v => seen.has(v));
+    $('#trBox').innerHTML = G2.svg(g, { nodeColor: v => done.has(v) ? '#9aa8a4' : seen.has(v) ? (v === (last && last.v !== undefined ? last.v : cur) ? '#ca9d48' : '#345a53') : '#d8d1c3', edgeColor: i => treeE.has(i) ? '#ca9d48' : '#cfc8ba', edgeWidth: i => treeE.has(i) ? 4.5 : 2, nodeSub: v => alg === 'bfs' && seen.has(v) ? 'd=' + R.dist[v] : alg === 'dfs' && seen.has(v) ? '#' + (R.order.indexOf(v) + 1) : null, nodeRing: v => v === s ? '#c0533f' : null });
+    $$('#trBox .gv').forEach(n => n.onclick = () => { s = +n.dataset.v; run(); });
+    $('#trStep').textContent = `крок ${step} з ${R.steps.length}`;
+    $('#trInfo').innerHTML = `<h4 style="margin-top:0">${alg === 'bfs' ? 'Черга (FIFO)' : 'Стек рекурсії (LIFO)'}</h4><div class="queue">${q.map(v => `<span>${v + 1}</span>`).join('') || '<i class="hint">порожньо</i>'}</div><h4>Порядок відвідування</h4><p class="mono">${order.map(v => v + 1).join(' → ')}</p>` +
+      (alg === 'bfs' ? `<p>Число під вершиною — відстань від початкової (червоне кільце). Золоті ребра утворюють <b>дерево BFS</b>: шлях у ньому від кореня до будь-якої вершини найкоротший.</p>` : `<p>Число під вершиною — порядок входу. Золоті ребра утворюють <b>дерево DFS</b>; сірі вершини вже повністю оброблено (рекурсія з них повернулася).</p>`) + `<p class="hint">Обидва обходи працюють за O(n + m). Клацніть на будь-яку вершину, щоб почати з неї.</p>`;
+  }
+  $('#trNext').onclick = () => { clearInterval(timer); step = Math.min(R.steps.length, step + 1); draw(); };
+  $('#trPrev').onclick = () => { clearInterval(timer); step = Math.max(0, step - 1); draw(); };
+  $('#trPlay').onclick = () => { clearInterval(timer); step = 0; draw(); timer = setInterval(() => { step++; draw(); if (step >= R.steps.length) clearInterval(timer); }, 600); };
+  run();
+}
+
+/* ---------- Ейлер ---------- */
+function initEuler() {
+  const pres = { 'Кенігсберг': KONIG, 'Конверт': () => G2.make(5, [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3], [3, 4], [2, 4]], [[120, 330], [340, 330], [340, 160], [120, 160], [230, 50]]), 'K₅': GP['K₅'], 'Куб Q₃': GP['Куб Q₃'], 'Два трикутники': GP['Два трикутники'], 'Октаедр': () => G2.make(6, [[0, 1], [0, 2], [0, 3], [0, 4], [5, 1], [5, 2], [5, 3], [5, 4], [1, 2], [2, 3], [3, 4], [4, 1]], [[230, 40], [110, 200], [230, 240], [350, 200], [230, 160], [230, 360]]) };
+  const st = { g: pres['Кенігсберг']() }; let E = null, shown = Infinity, timer = null;
+  const ed = G2.editor($('#euBox'), st, () => { shown = Infinity; info(); ed.render(); }, { multi: true, style: () => { const pos = new Map(); if (E && E.ok) E.eds.forEach((e, k) => pos.set(e, k)); const d = G2.deg(st.g); return { nodeColor: v => d[v] % 2 ? '#c0533f' : '#345a53', nodeSub: v => 'deg ' + d[v], edgeColor: i => E && E.ok && pos.get(i) < shown ? `hsl(${40 + pos.get(i) / E.eds.length * 120},60%,45%)` : '#b9b2a3', edgeWidth: i => E && E.ok && pos.get(i) < shown ? 4.5 : 2.4, edgeLabel: i => E && E.ok && pos.get(i) < shown ? pos.get(i) + 1 : '' }; } });
+  $('#euPre').innerHTML = Object.keys(pres).map(k => `<span class="chip" data-k="${k}">${k}</span>`).join('');
+  $$('#euPre .chip').forEach(c => c.onclick = () => { st.g = pres[c.dataset.k](); shown = Infinity; clearInterval(timer); info(); ed.render(); });
+  $$('#euMode .chip').forEach(c => c.onclick = () => { $$('#euMode .chip').forEach(x => x.classList.toggle('on', x === c)); ed.setMode(c.dataset.m); });
+  $('#euPlay').onclick = () => { if (!E || !E.ok) return; clearInterval(timer); shown = 0; ed.render(); timer = setInterval(() => { shown++; ed.render(); if (shown >= E.eds.length) clearInterval(timer); }, 450); };
+  function info() {
+    E = G2.euler(st.g); const d = G2.deg(st.g), lab = v => st.g.labels ? st.g.labels[v] : v + 1;
+    $('#euInfo').innerHTML = `<p>Степені: ${d.map((x, v) => `<span class="badge ${x % 2 ? 'f' : 't'}" style="margin:2px">${lab(v)}: ${x}</span>`).join('')}</p>` +
+      (E.ok ? `<p><span class="badge t">${E.cycle ? 'Ейлерів цикл існує' : 'Ейлерів ланцюг існує'}</span> ${E.cycle ? 'Граф зв’язний, усі степені парні.' : `Рівно дві непарні вершини (${E.odd.map(lab).join(' і ')}) — ланцюг починається в одній і закінчується в іншій.`}</p><p class="mono">${E.verts.map(lab).join(' → ')}</p><p class="hint">Натисніть «Намалювати», щоб побачити, як алгоритм Гірхольцера обводить граф. Номери на ребрах — порядок проходження.</p>`
+        : `<p><span class="badge f">Одним розчерком не намалювати</span> Причина: ${E.why}${E.odd.length > 2 ? ` (вершини ${E.odd.map(lab).join(', ')} — червоні)` : ''}.</p><p>${E.odd.length > 2 ? `Ейлерів ланцюг можливий лише при 0 або 2 непарних вершинах. Щоб виправити, потрібно додати щонайменше ${(E.odd.length - 2) / 2} ребр${E.odd.length - 2 === 2 ? 'о' : 'а'} між непарними вершинами — у Кенігсберзі достатньо одного нового моста.` : ''}</p>`);
+  }
+  info(); ed.render();
+}
+
+/* ---------- Гавел–Гакімі та ізоморфізм ---------- */
+function havel(seq) { const steps = [], edges = []; let cur = seq.map((d, i) => [d, i]); while (true) { cur.sort((a, b) => b[0] - a[0] || a[1] - b[1]); steps.push(cur.map(x => x[0])); if (!cur.length || cur[0][0] === 0) return { ok: cur.every(x => x[0] === 0), steps, edges }; const [d, v] = cur.shift(); if (d > cur.length) return { ok: false, steps, edges, why: `d₁ = ${d} більше за кількість інших вершин` }; for (let k = 0; k < d; k++) { cur[k][0]--; edges.push([v, cur[k][1]]); if (cur[k][0] < 0) return { ok: false, steps, edges, why: 'з’явився від’ємний степінь' }; } } }
+function isoSearch(g1, g2) {
+  if (g1.n !== g2.n || g1.edges.length !== g2.edges.length) return { ok: false, why: 'різна кількість вершин або ребер' };
+  const d1 = G2.deg(g1), d2 = G2.deg(g2); if (d1.slice().sort().join() !== d2.slice().sort().join()) return { ok: false, why: 'різні послідовності степенів' };
+  const tri = g => { const M = G2.matrix(g); let t = 0; for (let a = 0; a < g.n; a++) for (let b = a + 1; b < g.n; b++) for (let c = b + 1; c < g.n; c++) if (M[a][b] && M[b][c] && M[a][c]) t++; return t; };
+  const t1 = tri(g1), t2 = tri(g2); if (t1 !== t2) return { ok: false, why: `різна кількість трикутників (${t1} і ${t2}) — степені однакові, але граф не той`, inv: true };
+  const c1 = G2.components(g1).count, c2 = G2.components(g2).count; if (c1 !== c2) return { ok: false, why: `різна кількість компонент (${c1} і ${c2})`, inv: true };
+  const M1 = G2.matrix(g1), M2 = G2.matrix(g2), n = g1.n, map = Array(n).fill(-1), used = Array(n).fill(false); let tries = 0;
+  const go = i => { if (i === n) return true; for (let j = 0; j < n; j++) { if (used[j] || d1[i] !== d2[j]) continue; tries++; let ok = true; for (let k = 0; k < i; k++) if (M1[i][k] !== M2[j][map[k]]) { ok = false; break; } if (!ok) continue; map[i] = j; used[j] = true; if (go(i + 1)) return true; used[j] = false; map[i] = -1; } return false; };
+  const ok = go(0); return ok ? { ok, map, tries } : { ok: false, why: 'перебір усіх бієкцій (з урахуванням степенів) не знайшов ізоморфізму', tries };
+}
+function initHH() {
+  const pre = [['(3,3,2,2,2)', '3,3,2,2,2'], ['(3,3,1,1) ✗', '3,3,1,1'], ['3-регулярний на 6', '3,3,3,3,3,3'], ['3-регулярний на 7 ✗', '3,3,3,3,3,3,3'], ['(4,4,4,1,1) ✗', '4,4,4,1,1'], ['(5,4,3,3,2,2,1)', '5,4,3,3,2,2,1']];
+  $('#hhPre').innerHTML = pre.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#hhPre .chip').forEach(c => c.onclick = () => { $('#hhIn').value = pre[c.dataset.i][1]; hh(); });
+  function hh() {
+    const s = $('#hhIn').value.split(/[,\s]+/).filter(Boolean).map(Number);
+    if (!s.length || s.some(x => !Number.isInteger(x) || x < 0) || s.length > 12) { $('#hhSteps').innerHTML = '<p class="err">Введіть до 12 невід’ємних цілих</p>'; return; }
+    const sum = s.reduce((a, b) => a + b, 0);
+    if (sum % 2) { $('#hhSteps').innerHTML = `<p><span class="badge f">Не графічна</span> Сума степенів ${sum} непарна — суперечить лемі про рукостискання.</p>`; $('#hhSvg').innerHTML = ''; return; }
+    const R = havel(s);
+    $('#hhSteps').innerHTML = `<div class="hhs">${R.steps.map((x, i) => `<div><span class="no">${i}</span>(${x.join(', ')})</div>`).join('')}</div><p>${R.ok ? '<span class="badge t">Графічна</span> Граф побудовано: кожного разу вершину з найбільшим степенем з’єднуємо з наступними d₁ вершинами.' : `<span class="badge f">Не графічна</span> ${R.why || 'залишилися ненульові степені, які не можна реалізувати'}.`}</p>`;
+    if (R.ok) { const g = G2.make(s.length, R.edges, null); $('#hhSvg').innerHTML = G2.svg(g, { nodeSub: v => 'deg ' + G2.deg(g)[v] }); } else $('#hhSvg').innerHTML = '<p class="hint" style="padding:16px">Графа з такими степенями не існує.</p>';
+  }
+  $('#hhIn').addEventListener('input', debounce(hh, 300)); hh();
+  const prism = () => G2.make(6, [[0, 1], [1, 2], [2, 0], [3, 4], [4, 5], [5, 3], [0, 3], [1, 4], [2, 5]], [[230, 60], [110, 280], [350, 280], [230, 150], [170, 240], [290, 240]]);
+  const petAlt = () => { const g = GP['Петерсен'](); const perm = [3, 7, 0, 9, 5, 1, 8, 2, 6, 4]; return G2.make(10, g.edges.map(([u, v]) => [perm[u], perm[v]]), G2.circle(10)); };
+  const ip = [['C₆ і два трикутники', () => [GP['C₆'](), GP['Два трикутники']()]], ['K₃,₃ і призма', () => [GP['K₃,₃'](), prism()]], ['Петерсен і його «перемальовка»', () => [GP['Петерсен'](), petAlt()]], ['Куб і K₃,₃ ✗', () => [GP['Куб Q₃'](), GP['K₃,₃']()]], ['Дерево і перенумероване дерево', () => { const t = GP['Дерево'](); const p = [4, 2, 6, 0, 1, 3, 5]; return [t, G2.make(7, t.edges.map(([u, v]) => [p[u], p[v]]), G2.circle(7))]; }]];
+  $('#isPre').innerHTML = ip.map((p, i) => `<span class="chip" data-i="${i}">${p[0]}</span>`).join('');
+  $$('#isPre .chip').forEach(c => c.onclick = () => iso(+c.dataset.i));
+  function iso(i) {
+    $$('#isPre .chip').forEach((c, k) => c.classList.toggle('on', k === i));
+    const [a, b] = ip[i][1](), R = isoSearch(a, b);
+    $('#isA').innerHTML = G2.svg(a, { nodeColor: v => R.ok ? G2.pal[v % 8] : '#345a53' }); $('#isB').innerHTML = G2.svg(b, { nodeColor: v => R.ok ? G2.pal[R.map.indexOf(v) % 8] : '#345a53', ...(R.ok ? { } : {}) });
+    if (R.ok) b.labels = null;
+    $('#isOut').innerHTML = R.ok ? `<p><span class="badge t">Ізоморфні</span> Знайдено бієкцію (вершини однакового кольору відповідають одна одній): ${R.map.map((j, k) => `${k + 1}→${j + 1}`).join(', ')}. Перевірено ${R.tries} часткових відповідностей.</p>` : `<p><span class="badge f">Не ізоморфні</span> ${R.why}.</p>${R.inv ? '<p class="hint">Інваріант, що відрізняється, — короткий доказ неізоморфності.</p>' : ''}`;
+  }
+  iso(0);
+}
+
+/* ---------- прикладні ---------- */
+function initApps() {
+  // Кенігсберг
+  const B = [[0, 2, 'a'], [0, 2, 'b'], [1, 2, 'c'], [1, 2, 'd'], [0, 3, 'e'], [1, 3, 'f'], [2, 3, 'g']];
+  let path = [], pos = -1;
+  const land = ['Північний берег', 'Південний берег', 'Острів Кнайпгоф', 'Східна частина'];
+  const BR = [[150, 105, 150, 165], [235, 105, 235, 165], [150, 235, 150, 295], [235, 235, 235, 295], [470, 105, 470, 165], [470, 235, 470, 295], [320, 200, 400, 200]];
+  function kb() {
+    const W = 640, H = 400;
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#cfe3ea"/>`;
+    s += `<path d="M0,0 H${W} V100 H0 Z" fill="#e8dfc8"/><path d="M0,300 H${W} V${H} H0 Z" fill="#e8dfc8"/><ellipse cx="200" cy="200" rx="120" ry="38" fill="#e8dfc8"/><path d="M400,100 H${W} V300 H400 Q370,200 400,100 Z" fill="#e8dfc8"/>`;
+    [[320, 50, 0], [320, 355, 1], [200, 205, 2], [540, 205, 3]].forEach(([x, y, i]) => s += `<text x="${x}" y="${y}" text-anchor="middle" font-size="14" font-weight="800" fill="${pos === i ? '#c0533f' : '#5f6d6a'}">${land[i]}${pos === i ? ' 📍' : ''}</text>`);
+    BR.forEach(([x1, y1, x2, y2], i) => { const used = path.includes(i), avail = !used && (pos < 0 || B[i][0] === pos || B[i][1] === pos); const vert = x1 === x2; s += `<g class="br" data-i="${i}" style="cursor:${avail ? 'pointer' : 'default'}"><rect x="${vert ? x1 - 14 : x1}" y="${vert ? y1 : y1 - 14}" width="${vert ? 28 : x2 - x1}" height="${vert ? y2 - y1 : 28}" rx="5" fill="${used ? '#ca9d48' : avail ? '#8a6f4f' : '#a99a86'}" stroke="${avail ? '#24403b' : 'none'}" stroke-width="2"/><text x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${used ? path.indexOf(i) + 1 : B[i][2]}</text></g>`; });
+    $('#kbSvg').innerHTML = s + '</svg>';
+    $$('#kbSvg .br').forEach(g => g.onclick = () => { const i = +g.dataset.i; if (path.includes(i)) return; const [a, b] = B[i]; if (pos < 0) { pos = b; path.push(i); } else if (a === pos) { pos = b; path.push(i); } else if (b === pos) { pos = a; path.push(i); } else return; kb(); });
+    const avail = BR.some((_, i) => !path.includes(i) && (B[i][0] === pos || B[i][1] === pos));
+    $('#kbInfo').innerHTML = !path.length ? 'Оберіть перший міст.' : path.length === 7 ? 'Неймовірно — але це неможливо!' : avail ? `Пройдено мостів: ${path.length} з 7. Продовжуйте з місця 📍.` : `<b>Глухий кут:</b> пройдено ${path.length} з 7 мостів, а з ${land[pos].toLowerCase()} усі мости вже використано. Так буде завжди: усі чотири частини суші мають непарну кількість мостів (5, 3, 3, 3), а для маршруту треба, щоб непарних було не більше двох.`;
+  }
+  $('#kbReset').onclick = () => { path = []; pos = -1; kb(); }; kb();
+  // де Брейн
+  function db() {
+    const a = +$('#dbA').value, k = +$('#dbK').value; $('#dbAo').textContent = a; $('#dbKo').textContent = k;
+    // ейлерів цикл у графі де Брейна (вершини — слова довжини k−1)
+    let seq;
+    if (k === 1) seq = [...Array(a).keys()];
+    else { const N = a ** (k - 1);
+      // Гірхольцер з поверненням символів
+      const used2 = Array(N).fill(0), stack = [[0, -1]], res = []; while (stack.length) { const [v] = stack[stack.length - 1]; if (used2[v] < a) { const c = used2[v]++; stack.push([(v * a + c) % N, c]); } else { const [, c] = stack.pop(); if (c >= 0) res.push(c); } }
+      res.reverse(); seq = Array(k - 1).fill(0).concat(res); }
+    const str = seq.join(''), total = a ** k;
+    $('#dbOut').innerHTML = `<div class="dbs mono">${str.length > 300 ? str.slice(0, 300) + '…' : str}</div><p>Довжина ${str.length} = ${a}${sup(k)} + ${k} − 1 натискань містить усі ${total} кодів як підрядки — проти ${k * total} натискань, якщо вводити коди по черзі (у ${(k * total / str.length).toFixed(1)} раза довше).</p>`;
+  }
+  ['#dbA', '#dbK'].forEach(id => $(id).oninput = db); db();
+  // турнір
+  function tn() {
+    const n = +$('#tnN').value; $('#tnNo').textContent = n; const names = ['Динамо', 'Карпати', 'Металіст', 'Шахтар', 'Зоря', 'Ворскла', 'Дніпро', 'Олімпік'].slice(0, n);
+    const W = [...Array(n)].map(() => Array(n).fill(0)); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { if (Math.random() < .5) W[i][j] = 1; else W[j][i] = 1; }
+    let path = []; for (let v = 0; v < n; v++) { let k = 0; while (k < path.length && W[path[k]][v]) k++; path.splice(k, 0, v); }
+    const wins = W.map(r => r.reduce((a, b) => a + b, 0));
+    $('#tnOut').innerHTML = `<div class="tbl-wrap"><table class="mat"><tr><th></th>${names.map(x => `<th>${x.slice(0, 3)}</th>`).join('')}<th>W</th></tr>${names.map((x, i) => `<tr><th>${x}</th>${W[i].map((w, j) => `<td class="${i === j ? '' : w ? 'nz' : ''}">${i === j ? '—' : w ? '✓' : ''}</td>`).join('')}<td><b>${wins[i]}</b></td></tr>`).join('')}</table></div><p style="margin-top:8px"><b>Гамільтонів шлях:</b> ${path.map(v => names[v]).join(' → ')}</p><p class="hint">Кожна команда в ланцюжку перемогла наступну. Алгоритм вставляє нову команду перед першою, яку вона перемогла. Зверніть увагу: такий «рейтинг» може не збігатися з кількістю перемог — турніри бувають нетранзитивними (А перемогла Б, Б перемогла В, а В перемогла А).</p>`;
+  }
+  $('#tnN').oninput = tn; $('#tnGo').onclick = tn; tn();
+}
+
+/* ---------- анімація ---------- */
+function initAnim() {
+  const cv = $('#anCv'); let ctx, W, H, t = 0, last = performance.now(), G = null, E = null, name = 'K₇';
+  const resize = () => { const r = fitCanvas(cv, w => Math.min(560, Math.max(380, w * .62))); ctx = r.ctx; W = r.w; H = r.h; };
+  resize(); window.addEventListener('resize', resize); App.onShow('anim', () => { resize(); t = 0; });
+  const full = n => { const e = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) e.push([i, j]); return e; };
+  const opts = { 'K₅': () => G2.make(5, full(5), null), 'K₇': () => G2.make(7, full(7), null), 'K₉': () => G2.make(9, full(9), null), 'K₁₁': () => G2.make(11, full(11), null), 'Октаедр': () => G2.make(6, [[0, 1], [0, 2], [0, 3], [0, 4], [5, 1], [5, 2], [5, 3], [5, 4], [1, 2], [2, 3], [3, 4], [4, 1]], null) };
+  $('#anG').innerHTML = Object.keys(opts).map(k => `<span class="chip ${k === name ? 'on' : ''}" data-k="${k}">${k}</span>`).join('');
+  $$('#anG .chip').forEach(c => c.onclick = () => { name = c.dataset.k; $$('#anG .chip').forEach(x => x.classList.toggle('on', x === c)); load(); });
+  function load() { G = opts[name](); E = G2.euler(G); t = 0; }
+  load();
+  function frame(now) {
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; t += dt * (+$('#anS').value) * .8;
+    ctx.fillStyle = '#12211d'; ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H / 2, R = Math.min(W, H) * .4, P = [...Array(G.n).keys()].map(i => [cx + R * Math.cos(-Math.PI / 2 + 2 * Math.PI * i / G.n + now / 30000), cy + R * Math.sin(-Math.PI / 2 + 2 * Math.PI * i / G.n + now / 30000)]);
+    const m = E.eds.length, k = Math.min(m, Math.floor(t)), fr = t - Math.floor(t);
+    ctx.strokeStyle = 'rgba(160,200,190,.12)'; ctx.lineWidth = 1; G.edges.forEach(([u, v]) => { ctx.beginPath(); ctx.moveTo(...P[u]); ctx.lineTo(...P[v]); ctx.stroke(); });
+    for (let i = 0; i < k; i++) { const a = P[E.verts[i]], b = P[E.verts[i + 1]]; ctx.strokeStyle = `hsl(${40 + 200 * i / m},75%,${55 + 10 * Math.sin(i)}%)`; ctx.lineWidth = 2.6; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 8; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); }
+    ctx.shadowBlur = 0;
+    if (k < m) { const a = P[E.verts[k]], b = P[E.verts[k + 1]], x = a[0] + (b[0] - a[0]) * fr, y = a[1] + (b[1] - a[1]) * fr; ctx.strokeStyle = `hsl(${40 + 200 * k / m},75%,60%)`; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = '#fff3d0'; ctx.shadowColor = '#f3c96b'; ctx.shadowBlur = 24; ctx.beginPath(); ctx.arc(x, y, 6, 0, 7); ctx.fill(); ctx.shadowBlur = 0; }
+    P.forEach(p => { ctx.fillStyle = '#e8d5a6'; ctx.beginPath(); ctx.arc(p[0], p[1], 6, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#e8d5a6'; ctx.font = '700 14px Manrope, system-ui'; ctx.textAlign = 'left'; ctx.fillText(`${name}: пройдено ребер ${k} з ${m}`, 14, 24);
+    if (k >= m) { ctx.textAlign = 'center'; ctx.fillStyle = '#9ee6c8'; ctx.fillText('Готово: кожне ребро пройдено рівно один раз, і перо повернулося в початкову вершину', cx, H - 16); if (t > m + 3) t = 0; }
+    $('#anInfo').textContent = `${name}: ${G.n} вершин, ${m} ребер, кожна вершина має степінь ${G2.deg(G)[0]} — парний, тож ейлерів цикл існує.`;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- тест ---------- */
+const QUIZ = [
+  { q: R`Сума степенів вершин графа з 12 ребрами дорівнює…`, opts: [R`\(24\)`, R`\(12\)`, R`\(6\)`, R`залежить від графа`], a: 0, e: R`Лема про рукостискання: \(\sum\deg v=2|E|\).` },
+  { q: R`Чи існує 3-регулярний граф на 7 вершинах?`, opts: [R`ні: сума степенів 21 непарна`, R`так, наприклад \(K_7\)`, R`так, цикл \(C_7\)`, R`так, але лише мультиграф`], a: 0, e: R`Кількість вершин непарного степеня завжди парна.` },
+  { q: R`Чи графічна послідовність \((3,3,1,1)\)?`, opts: [R`ні`, R`так`, R`лише для мультиграфів`, R`так, це \(C_4\)`], a: 0, e: R`Гавел–Гакімі: \((3,3,1,1)\to(2,0,0)\) — вершині степеня 2 бракує сусідів.` },
+  { q: R`Графи \(C_6\) і «два трикутники» мають однакові степені. Вони ізоморфні?`, opts: [R`ні: один зв’язний, другий — ні`, R`так`, R`так, бо збігаються степені`, R`неможливо визначити`], a: 0, e: R`Збіг деяких інваріантів не доводить ізоморфізму.` },
+  { q: R`Чим ланцюг відрізняється від шляху?`, opts: [R`у ланцюгу можуть повторюватися вершини, а в шляху — ні`, R`у шляху можуть повторюватися ребра`, R`нічим`, R`ланцюг завжди замкнений`], a: 0, e: R`Маршрут → ланцюг (без повторення ребер) → шлях (без повторення вершин).` },
+  { q: R`Що рахує елемент \((A^3)_{ij}\) матриці суміжності?`, opts: [R`маршрути довжини 3 з \(v_i\) у \(v_j\)`, R`шляхи довжини 3`, R`трикутники`, R`відстань між \(v_i\) і \(v_j\)`], a: 0, e: R`Маршрути можуть повторювати вершини; трикутників \(\frac16\operatorname{tr}A^3\).` },
+  { q: R`Граф двочастковий тоді й лише тоді, коли…`, opts: [R`він не має циклів непарної довжини`, R`він не має циклів`, R`усі степені парні`, R`він зв’язний`], a: 0, e: R`Теорема Кеніга; BFS-розфарбування знаходить або частки, або непарний цикл.` },
+  { q: R`Скільки найменше ребер має зв’язний граф на \(n\) вершинах?`, opts: [R`\(n-1\)`, R`\(n\)`, R`\(n/2\)`, R`\(\binom n2\)`], a: 0, e: R`Додавання ребра зменшує кількість компонент щонайбільше на 1.` },
+  { q: R`Чому не можна обійти кенігсберзькі мости?`, opts: [R`усі чотири вершини мають непарний степінь`, R`граф незв’язний`, R`мостів непарна кількість`, R`є петля`], a: 0, e: R`Степені 5, 3, 3, 3; ейлерів ланцюг можливий лише при 0 або 2 непарних вершинах.` },
+  { q: R`Чи має \(K_5\) ейлерів цикл?`, opts: [R`так: зв’язний, усі степені 4`, R`ні: степені непарні`, R`ні: \(K_5\) не планарний`, R`лише ланцюг`], a: 0, e: R`\(K_n\) з непарним \(n\) має всі степені \(n-1\) парні.` },
+  { q: R`Яка структура даних використовується в BFS?`, opts: [R`черга`, R`стек`, R`купа`, R`хеш-таблиця`], a: 0, e: R`Черга (FIFO) обробляє вершини за зростанням відстані; DFS використовує стек.` },
+  { q: R`Що стверджує теорема Редеї?`, opts: [R`кожен турнір має орієнтований гамільтонів шлях`, R`кожен турнір має гамільтонів цикл`, R`кожен турнір транзитивний`, R`у турнірі є переможець усіх`], a: 0, e: R`Доведення індукцією — алгоритм вставки нової вершини в шлях.` },
+];
+
+whenReady(() => {
+  buildNav();
+  initTheory(); initEditor(); initTrav(); initEuler(); initHH(); initApps(); initAnim();
+  mountQuiz($('#quizBox'), QUIZ);
+});
+
+</script>
+</body>
+</html>
