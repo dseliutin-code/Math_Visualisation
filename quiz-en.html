@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths Quiz</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/old-standard-tt@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/old-standard-tt@5/700.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<style>
+:root{--green:#345a53;--deep:#27453f;--gold:#ca9d48;--pale:#f0dcb2;--white:#fff;--ink:#20332f;--tint:#eef3f1;--line:#b9c9c4;--bad:#9c3b2c}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--white);color:var(--ink);font:400 18px/1.4 "Old Standard TT",Georgia,"Times New Roman",serif}
+.katex{font-size:1.08em}
+.short{white-space:nowrap}
+.katex-display{margin:.45em 0 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+#game{min-height:100%;max-width:1000px;margin:0 auto;display:flex;flex-direction:column}
+.board{background:var(--green);color:var(--white);border-bottom:5px solid var(--gold);padding:16px 26px 18px}
+.top{display:flex;justify-content:space-between;gap:16px;font-size:16px;color:var(--pale)}
+.plot{display:block;width:100%;height:auto;max-height:92px;margin:4px 0 8px}
+.plot text{font:italic 15px "Old Standard TT",Georgia,serif;fill:var(--pale)}
+.dot{transition:cy .5s cubic-bezier(.2,.8,.3,1)}
+.q{font-size:24px;line-height:1.32;min-height:96px;display:flex;flex-direction:column;justify-content:center;text-wrap:pretty}
+.q:focus,h1:focus{outline:none}
+.below{padding:16px 26px 18px;flex:1;display:flex;flex-direction:column;gap:14px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;text-align:left;color:var(--ink);background:var(--white);border:1.5px solid var(--line);border-radius:6px}
+.opt .n{flex:none;width:1.2em;color:var(--green);font-weight:700;text-align:center}
+.opt .t{min-width:0}
+.opt:hover:enabled{background:var(--tint);border-color:var(--green)}
+.opt:disabled{cursor:default}
+.opt.off{color:#5d6f6a}
+.opt.ok{background:var(--green);border-color:var(--green);color:var(--white)}
+.opt.ok .n{color:var(--white)}
+.opt.no{border-color:var(--bad);color:var(--bad)}
+.opt.no .n{color:var(--bad)}
+.after{min-height:104px;display:flex;gap:22px;align-items:flex-start;justify-content:space-between}
+.after p{max-width:62ch;text-wrap:pretty}
+.after b{color:var(--green)}
+.after b.bad{color:var(--bad)}
+.hint{color:#5d6f6a;font-size:16px}
+.go{flex:none;background:var(--gold);color:#1d2b28;border:0;border-radius:6px;padding:11px 24px;font-weight:700;white-space:nowrap}
+.go:hover{background:#d9ae5c}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.1;font-weight:700;text-wrap:balance}
+.screen{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:34px 40px}
+.screen p{max-width:58ch;font-size:20px;text-wrap:pretty}
+.screen .plot{max-height:130px;margin:6px 0}
+.screen .go{align-self:flex-start;font-size:20px;padding:13px 30px}
+.screen .go:focus-visible{outline-color:#fff}
+@media(max-width:620px){
+ .board,.below{padding-left:16px;padding-right:16px}
+ .screen{padding:24px 18px}
+ .q{font-size:21px;min-height:84px}
+ .opts{grid-template-columns:1fr;gap:8px}
+ .opt{min-height:50px}
+ .after{flex-direction:column;gap:12px}
+ .after .go{width:100%}
+ .plot text{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){.dot{transition:none}}
+</style>
+</head>
+<body>
+<main id="game"></main>
+<script>
+/* ===== QUESTIONS =====
+   d: level (1 easy, 2 medium, 3 hard); q: question;
+   a: options, the FIRST one is always correct (the game shuffles them);
+   e: explanation. Formulas: $...$ inline, $$...$$ on a separate line. */
+const r = String.raw;
+const QUESTIONS = [
+{d:1,q:r`What is $0{.}999\ldots$ (the digit $9$ repeating forever)?`,
+ a:[r`Exactly $1$`,r`Slightly less than $1$`,r`The largest number less than $1$`,r`No such number exists`],
+ e:r`It is the sum of a geometric series: $\sum_{k=1}^{\infty}\frac{9}{10^k}=1$. A largest number less than $1$ does not exist at all.`},
+{d:1,q:r`How many people are enough for the probability that at least two of them share a birthday to exceed $\frac12$?`,
+ a:[r`$23$`,r`$57$`,r`$183$`,r`$366$`],
+ e:r`What matters is the number of pairs: $\binom{23}{2}=253$. For $23$ people the probability of a match is about $0{.}507$.`},
+{d:1,q:r`What is $i^{\,2026}$ if $i^2=-1$?`,
+ a:[r`$-1$`,r`$1$`,r`$i$`,r`$-i$`],
+ e:r`Powers of $i$ repeat with period $4$, and $2026=4\cdot 506+2$, so $i^{2026}=i^2=-1$.`},
+{d:1,q:r`Imagine folding a sheet of paper $0{.}1$ mm thick in half $42$ times. How thick would the stack be?`,
+ a:[r`Thicker than the distance to the Moon`,r`About $4$ m`,r`About $4$ km`,r`About the height of Everest`],
+ e:r`$0{.}1\text{ mm}\cdot 2^{42}\approx 440\,000$ km, while the Moon is on average $384\,000$ km away. That is exponential growth.`},
+{d:1,q:r`A rope is stretched tightly around the equator and then lengthened by $1$ m. How high above the Earth will it rise if the gap is the same everywhere?`,
+ a:[r`About $16$ cm`,r`About $16$ µm`,r`About $1{.}6$ mm`,r`About $1$ m`],
+ e:r`$\Delta R=\frac{1}{2\pi}\approx 0{.}16$ m. The Earth’s radius cancels out, so the answer for a football is the same.`},
+{d:1,q:r`A price was raised by $20\,\%$ and then cut by $20\,\%$. How does it compare with the original price?`,
+ a:[r`It is $4\,\%$ lower`,r`It is the same`,r`It is $4\,\%$ higher`,r`It is $2\,\%$ lower`],
+ e:r`$1{.}2\cdot 0{.}8=0{.}96$. The cut is taken from the larger, already raised price.`},
+{d:1,q:r`A prize is behind one of three doors. You pick one, and the host, who knows where the prize is, opens another, empty one. What is the probability of winning if you switch?`,
+ a:[r`$\dfrac23$`,r`$\dfrac12$`,r`$\dfrac13$`,r`$\dfrac34$`],
+ e:r`Your first choice is right with probability $\frac13$. In all other cases switching leads to the prize: $1-\frac13=\frac23$.`},
+{d:1,q:r`There are $10$ people at a meeting, and everyone shakes hands with everyone else once. How many handshakes are there?`,
+ a:[r`$45$`,r`$90$`,r`$100$`,r`$55$`],
+ e:r`A handshake is a pair of people: $\binom{10}{2}=\frac{10\cdot 9}{2}=45$.`},
+{d:1,q:r`What is $0!$ ?`,
+ a:[r`$1$`,r`$0$`,r`Undefined`,r`$\infty$`],
+ e:r`The empty set can be ordered in exactly one way. This also agrees with the rule $n!=n\cdot(n-1)!$ at $n=1$.`},
+{d:1,q:r`Find the sum of the first fifty odd numbers: $$1+3+5+\dots+99$$`,
+ a:[r`$2500$`,r`$2450$`,r`$5050$`,r`$4950$`],
+ e:r`$1+3+\dots+(2n-1)=n^2$: each new odd number wraps around a square like a corner. Here $n=50$.`},
+{d:1,q:r`What is the last digit of $7^{2026}$?`,
+ a:[r`$9$`,r`$7$`,r`$3$`,r`$1$`],
+ e:r`The last digits of powers of seven go in a cycle: $7,9,3,1$. Since $2026\equiv 2\pmod 4$, we get $9$.`},
+{d:1,q:r`How many types of regular convex polyhedra are there?`,
+ a:[r`$5$`,r`$3$`,r`$6$`,r`Infinitely many`],
+ e:r`The tetrahedron, cube, octahedron, dodecahedron and icosahedron. Euclid’s Elements already contains a proof that there are no others.`},
+{d:2,q:r`What is the sum of this series? $$\sum_{n=1}^{\infty}\frac{1}{n^2}$$`,
+ a:[r`$\dfrac{\pi^2}{6}$`,r`$2$`,r`$\dfrac{\pi}{2}$`,r`$e-1$`],
+ e:r`This is the Basel problem, solved by Leonhard Euler in 1734. Here $\pi$ appears where no circle is in sight.`},
+{d:2,q:r`Which of these series diverges?`,
+ a:[r`$\displaystyle\sum_{n=1}^{\infty}\frac1n$`,r`$\displaystyle\sum_{n=1}^{\infty}\frac1{n^2}$`,r`$\displaystyle\sum_{n=1}^{\infty}\frac1{2^n}$`,r`$\displaystyle\sum_{n=1}^{\infty}\frac1{n!}$`],
+ e:r`The harmonic series diverges, though very slowly: it takes $12\,367$ terms for the sum to exceed $10$.`},
+{d:2,q:r`Find the limit: $$\lim_{n\to\infty}\left(1+\frac1n\right)^{n}$$`,
+ a:[r`$e$`,r`$1$`,r`$\infty$`,r`$\pi$`],
+ e:r`This is one of the definitions of $e\approx 2{.}71828$. Jacob Bernoulli came across it while studying compound interest.`},
+{d:2,q:r`Which of these sets is uncountable?`,
+ a:[r`The interval $(0,1)$`,r`The rational numbers $\mathbb{Q}$`,r`The set $\mathbb{Z}\times\mathbb{Z}$`,r`All algebraic numbers`],
+ e:r`Cantor’s diagonal argument: given any list of numbers from $(0,1)$, you can construct a number that is not on it.`},
+{d:2,q:r`A dodecahedron has $12$ faces and $30$ edges. How many vertices does it have?`,
+ a:[r`$20$`,r`$18$`,r`$24$`,r`$12$`],
+ e:r`By Euler’s formula $V-E+F=2$, so $V=2+30-12=20$.`},
+{d:2,q:r`Are there positive irrational numbers $a$ and $b$ such that $a^b$ is rational?`,
+ a:[r`Yes, there are`,r`No, that is impossible`,r`This is an open problem`,r`Only if $a=b$`],
+ e:r`For example, $a=\sqrt2$ and $b=\log_2 9$: both are irrational, yet $a^b=2^{\frac12\log_2 9}=3$.`},
+{d:2,q:r`Which statement is the negation of the following? $$\forall\,\varepsilon>0\;\;\exists\,\delta>0:\;P(\varepsilon,\delta)$$`,
+ a:[r`$\exists\,\varepsilon>0\;\forall\,\delta>0:\;\neg P(\varepsilon,\delta)$`,r`$\forall\,\varepsilon>0\;\exists\,\delta>0:\;\neg P(\varepsilon,\delta)$`,r`$\exists\,\delta>0\;\forall\,\varepsilon>0:\;\neg P(\varepsilon,\delta)$`,r`$\forall\,\varepsilon>0\;\forall\,\delta>0:\;\neg P(\varepsilon,\delta)$`],
+ e:r`The quantifiers are swapped, the order of the variables stays the same, and $P$ is negated. By the way, $\forall,\varepsilon,\exists,\delta$ are the symbols in our department’s logo.`},
+{d:2,q:r`What is the value of this integral? $$\int_{-\infty}^{\infty}e^{-x^2}\,dx$$`,
+ a:[r`$\sqrt{\pi}$`,r`$\pi$`,r`$1$`,r`$\sqrt{2\pi}$`],
+ e:r`Square the integral and switch to polar coordinates: $I^2=2\pi\int_0^\infty e^{-\rho^2}\rho\,d\rho=\pi$.`},
+{d:2,q:r`In Hilbert’s hotel, rooms $1,2,3,\ldots$ are all occupied. A bus arrives with countably many new guests. Is there room for them?`,
+ a:[r`Yes, if guests move from $n$ to $2n$`,r`No, the hotel is full`,r`Only for finitely many`,r`Only for one guest`],
+ e:r`After the move $n\mapsto 2n$ all odd-numbered rooms are free, and there are countably many of them: $\aleph_0+\aleph_0=\aleph_0$.`},
+{d:2,q:r`In 2016 the Ukrainian mathematician Maryna Viazovska solved the sphere packing problem. In which dimension?`,
+ a:[r`$8$`,r`$3$`,r`$4$`,r`$11$`],
+ e:r`The $E_8$ lattice is optimal, with density $\frac{\pi^4}{384}\approx 0{.}254$. Viazovska received the Fields Medal in 2022.`},
+{d:2,q:r`A Banach space, named after the Lviv mathematician Stefan Banach, is…`,
+ a:[r`a complete normed space`,r`any metric space`,r`a finite-dimensional space`,r`a compact topological space`],
+ e:r`Completeness means that every Cauchy sequence has a limit. An example is $C[0,1]$ with the norm $\|f\|=\max|f(x)|$.`},
+{d:2,q:r`The curve $y=\frac1x$, $x\ge 1$, is rotated about the $Ox$ axis. What is true of the resulting “Gabriel’s horn”?`,
+ a:[r`Finite volume, infinite surface area`,r`Finite volume and surface area`,r`Infinite volume and surface area`,r`Infinite volume, finite surface area`],
+ e:r`The volume is $\pi\int_1^\infty\frac{dx}{x^2}=\pi$, while the area is at least $2\pi\int_1^\infty\frac{dx}{x}=\infty$.`},
+{d:3,q:r`What is the principal value of $i^{\,i}$?`,
+ a:[r`$e^{-\pi/2}$`,r`$-1$`,r`$e^{i\pi/2}$`,r`$i$`],
+ e:r`$i=e^{i\pi/2}$, so $i^i=e^{i\cdot i\pi/2}=e^{-\pi/2}\approx 0{.}208$. An imaginary number to an imaginary power turned out to be real!`},
+{d:3,q:r`What is the smallest positive integer that is a sum of two positive cubes in two different ways?`,
+ a:[r`$1729$`,r`$4104$`,r`$1331$`,r`$1000$`],
+ e:r`$1729=1^3+12^3=9^3+10^3$. Ramanujan spotted this at once when Hardy called the number of his taxi “rather dull”.`},
+{d:3,q:r`By the Banach–Tarski theorem, a ball can be split into finitely many pieces that reassemble into two identical balls. What does the proof essentially rely on?`,
+ a:[r`The axiom of choice`,r`The continuum hypothesis`,r`The parallel postulate`,r`Fermat’s Last Theorem`],
+ e:r`It allows us to build non-measurable pieces: they have no volume, so there is nothing to preserve. Just five pieces are enough.`},
+{d:3,q:r`What is true of the Cantor set in the interval $[0,1]$?`,
+ a:[r`Uncountable, Lebesgue measure $0$`,r`Countable, Lebesgue measure $0$`,r`Uncountable, Lebesgue measure $1$`,r`Finite`],
+ e:r`The removed intervals have total length $\sum_{n=1}^\infty\frac{2^{n-1}}{3^n}=1$, yet as many points remain as there are in the whole interval.`},
+{d:3,q:r`Which “hairy” surface can be combed smoothly without leaving a cowlick anywhere?`,
+ a:[r`A torus (doughnut)`,r`A sphere`,r`An ellipsoid`,r`No closed surface`],
+ e:r`A continuous tangent field without zeros requires Euler characteristic $0$. For the torus $\chi=0$, while for the sphere $\chi=2$.`},
+{d:3,q:r`Which Millennium Prize Problem was solved first?`,
+ a:[r`The Poincaré conjecture`,r`The Riemann hypothesis`,r`The $P$ versus $NP$ problem`,r`The Hodge conjecture`],
+ e:r`Grigori Perelman proved it in 2002–2003: a simply connected closed three-dimensional manifold is homeomorphic to the sphere $S^3$.`},
+{d:3,q:r`Let $V_n$ be the volume of the unit ball in $\mathbb{R}^n$. What is $\lim\limits_{n\to\infty}V_n$?`,
+ a:[r`$0$`,r`$\infty$`,r`$1$`,r`$\pi$`],
+ e:r`$V_n=\frac{\pi^{n/2}}{\Gamma(n/2+1)}$, and the gamma function outgrows the power. The volume is largest in dimension $5$.`},
+{d:3,q:r`A series of real numbers converges conditionally. What can happen if its terms are rearranged?`,
+ a:[r`The sum can become any number`,r`The sum never changes`,r`The series always diverges`,r`Only the sign of the sum changes`],
+ e:r`This is Riemann’s theorem. For example, $1-\frac12+\frac13-\dots=\ln 2$, but another order can give $2026$ or even $\infty$.`},
+{d:3,q:r`In Kharkiv in 1912, Serhii Bernstein considered the polynomials $$B_n(x)=\sum_{k=0}^{n}f\!\left(\tfrac kn\right)\tbinom nk x^k(1-x)^{n-k}$$ For which $f$ do they converge to $f$ uniformly on $[0,1]$?`,
+ a:[r`For all continuous ones`,r`Only for differentiable ones`,r`Only for analytic ones`,r`Only for polynomials`],
+ e:r`This is how Bernstein proved the Weierstrass theorem using probability: the binomial distribution is hidden in the formula.`},
+{d:1,q:r`How many diagonals does a convex decagon have?`,
+ a:[r`$35$`,r`$45$`,r`$70$`,r`$90$`],
+ e:r`Each vertex is the endpoint of $n-3$ diagonals, so $\frac{n(n-3)}2=\frac{10\cdot7}{2}=35$.`},
+{d:1,q:r`What is the sum of the interior angles of a convex heptagon?`,
+ a:[r`$900^\circ$`,r`$720^\circ$`,r`$1080^\circ$`,r`$1260^\circ$`],
+ e:r`Diagonals from one vertex split it into $5$ triangles: $5\cdot180^\circ=900^\circ$.`},
+{d:1,q:r`How many zeros does $100!$ end with?`,
+ a:[r`$24$`,r`$20$`,r`$10$`,r`$25$`],
+ e:r`Count the factors of $5$: $\lfloor\frac{100}{5}\rfloor+\lfloor\frac{100}{25}\rfloor=20+4=24$. There are more than enough twos.`},
+{d:1,q:r`Which of these numbers is prime?`,
+ a:[r`$97$`,r`$91$`,r`$87$`,r`$57$`],
+ e:r`$91=7\cdot13$, $87=3\cdot29$, $57=3\cdot19$. The number $57$ is jokingly called the “Grothendieck prime”: he is said to have given it as an example of a prime.`},
+{d:1,q:r`How many subsets does a set of $10$ elements have?`,
+ a:[r`$1024$`,r`$100$`,r`$1000$`,r`$20$`],
+ e:r`Each element is either in or out: $2^{10}=1024$. The empty set and the whole set are included.`},
+{d:1,q:r`The edge of a cube was doubled. By what factor did the volume grow?`,
+ a:[r`By $8$`,r`By $2$`,r`By $4$`,r`By $6$`],
+ e:r`Volume is proportional to the cube of the edge: $2^3=8$. The surface area grows only fourfold.`},
+{d:1,q:r`Which is more pizza: one $40$ cm in diameter or two $25$ cm in diameter?`,
+ a:[r`The one large pizza`,r`The two smaller ones`,r`They are equal`,r`It depends on the crust`],
+ e:r`Area is proportional to the square of the diameter: $40^2=1600$, but $2\cdot25^2=1250$.`},
+{d:1,q:r`A car drove there at $40$ km/h and back along the same road at $60$ km/h. What was its average speed?`,
+ a:[r`$48$ km/h`,r`$50$ km/h`,r`$52$ km/h`,r`$45$ km/h`],
+ e:r`You need the harmonic mean: $\frac{2\cdot40\cdot60}{40+60}=48$. More time was spent at the slower speed.`},
+{d:1,q:r`A bat and a ball cost $110$ hryvnias together. The bat costs $100$ hryvnias more than the ball. How much is the ball?`,
+ a:[r`$5$ hryvnias`,r`$10$ hryvnias`,r`$15$ hryvnias`,r`$1$ hryvnia`],
+ e:r`If the ball costs $x$, then $x+(x+100)=110$, so $x=5$. Intuition often suggests $10$.`},
+{d:1,q:r`Five machines make $5$ parts in $5$ minutes. How many minutes do $100$ machines need to make $100$ parts?`,
+ a:[r`$5$`,r`$100$`,r`$20$`,r`$1$`],
+ e:r`One machine makes one part in $5$ minutes, so a hundred machines make a hundred parts in the same time.`},
+{d:1,q:r`A patch of lily pads doubles in area every day. It covered the whole pond in $48$ days. On which day was half of the pond covered?`,
+ a:[r`Day $47$`,r`Day $24$`,r`Day $36$`,r`Day $12$`],
+ e:r`Exactly half was covered one day before the end. Exponential growth goes unnoticed for a long time.`},
+{d:1,q:r`One grain is placed on the first square of a chessboard, and twice as many on each next square. How many grains are there on all $64$ squares?`,
+ a:[r`$2^{64}-1$`,r`$2^{64}$`,r`$2^{63}$`,r`$64^2$`],
+ e:r`This is the sum $1+2+4+\dots+2^{63}=2^{64}-1\approx1{.}8\cdot10^{19}$.`},
+{d:1,q:r`How many squares (of all sizes) are there on an $8\times8$ chessboard?`,
+ a:[r`$204$`,r`$64$`,r`$65$`,r`$256$`],
+ e:r`There are $(9-k)^2$ squares with side $k$, so the total is $1^2+2^2+\dots+8^2=204$.`},
+{d:1,q:r`What is the sum $\frac12+\frac14+\frac18+\dots$?`,
+ a:[r`$1$`,r`$2$`,r`$\infty$`,r`$\dfrac{99}{100}$`],
+ e:r`Each step halves what remains to one. The partial sums $1-\frac1{2^n}$ tend to $1$.`},
+{d:1,q:r`Evaluate $\log_{10}2+\log_{10}5$.`,
+ a:[r`$1$`,r`$\log_{10}7$`,r`$0$`,r`$10$`],
+ e:r`A sum of logarithms is the logarithm of the product: $\log_{10}(2\cdot5)=\log_{10}10=1$.`},
+{d:1,q:r`What does the ratio of consecutive Fibonacci numbers $\frac{F_{n+1}}{F_n}$ tend to?`,
+ a:[r`$\dfrac{1+\sqrt5}{2}$`,r`$\dfrac{\pi}{2}$`,r`$\sqrt2$`,r`$\dfrac53$`],
+ e:r`The golden ratio $\varphi\approx1{.}618$, the positive root of $x^2=x+1$.`},
+{d:1,q:r`The legs of a right triangle are $5$ and $12$. What is the hypotenuse?`,
+ a:[r`$13$`,r`$17$`,r`$15$`,r`$\sqrt{119}$`],
+ e:r`$5^2+12^2=25+144=169=13^2$. The triple $(5,12,13)$ is Pythagorean.`},
+{d:1,q:r`How many axes of symmetry does a regular pentagon have?`,
+ a:[r`$5$`,r`$10$`,r`$1$`,r`$2$`],
+ e:r`Exactly one axis passes through each vertex and the midpoint of the opposite side.`},
+{d:1,q:r`Two dice are rolled. What is the probability that the sum is $7$?`,
+ a:[r`$\dfrac16$`,r`$\dfrac1{12}$`,r`$\dfrac17$`,r`$\dfrac1{11}$`],
+ e:r`There are $6$ favourable outcomes out of $36$. Seven is the most likely sum of two dice.`},
+{d:1,q:r`A coin is tossed three times. What is the probability of getting heads at least once?`,
+ a:[r`$\dfrac78$`,r`$\dfrac12$`,r`$\dfrac38$`,r`$\dfrac34$`],
+ e:r`It is easier to count the opposite: no heads at all has probability $\left(\frac12\right)^3=\frac18$, so the answer is $1-\frac18$.`},
+{d:1,q:r`A fair coin has landed heads five times in a row. What is the probability of heads on the next toss?`,
+ a:[r`$\dfrac12$`,r`$\dfrac1{64}$`,r`$\dfrac16$`,r`$\dfrac{1}{32}$`],
+ e:r`The tosses are independent; a coin has no memory. Thinking that tails is “due” is the gambler’s fallacy.`},
+{d:1,q:r`Which number is written in binary as $101010_2$?`,
+ a:[r`$42$`,r`$21$`,r`$84$`,r`$52$`],
+ e:r`$32+8+2=42$.`},
+{d:1,q:r`What is the smallest perfect number, that is, one equal to the sum of its divisors smaller than itself?`,
+ a:[r`$6$`,r`$12$`,r`$28$`,r`$8$`],
+ e:r`$6=1+2+3$. The next is $28=1+2+4+7+14$, and then comes $496$.`},
+{d:1,q:r`What is the greatest common divisor of $2025$ and $2026$?`,
+ a:[r`$1$`,r`$2$`,r`$5$`,r`$3$`],
+ e:r`A common divisor of consecutive numbers also divides their difference, which is $1$.`},
+{d:1,q:r`Which of these numbers is divisible by $9$?`,
+ a:[r`$123456789$`,r`$123456788$`,r`$987654320$`,r`$111111112$`],
+ e:r`The digit sum $1+2+\dots+9=45$ is divisible by $9$, so the number is too.`},
+{d:1,q:r`How many digits does $2^{10}\cdot5^{10}$ have?`,
+ a:[r`$11$`,r`$10$`,r`$20$`,r`$7$`],
+ e:r`$2^{10}\cdot5^{10}=10^{10}$: a one followed by ten zeros.`},
+{d:1,q:r`In how many ways can $5$ different books be arranged on a shelf?`,
+ a:[r`$120$`,r`$25$`,r`$60$`,r`$5^5$`],
+ e:r`$5!=5\cdot4\cdot3\cdot2\cdot1=120$.`},
+{d:1,q:r`A dark drawer holds $10$ black and $10$ white socks. How many must you take out at random to be sure of a matching pair?`,
+ a:[r`$3$`,r`$11$`,r`$2$`,r`$12$`],
+ e:r`The pigeonhole principle: there are two colours, so among three socks two must match.`},
+{d:1,q:r`A pole is $10$ m high. A snail climbs $3$ m each day and slides down $2$ m each night. On which day does it reach the top?`,
+ a:[r`Day $8$`,r`Day $10$`,r`Day $9$`,r`Day $7$`],
+ e:r`After seven days and nights it is at $7$ m, and on the eighth day it climbs the last $3$ m and no longer slides back.`},
+{d:1,q:r`How many times a day do the hour and minute hands of a clock coincide?`,
+ a:[r`$22$`,r`$24$`,r`$12$`,r`$23$`],
+ e:r`In $12$ hours the minute hand overtakes the hour hand $11$ times, so in a full day it happens $22$ times.`},
+{d:1,q:r`What is the angle between the hands of a clock at $3{:}30$?`,
+ a:[r`$75^\circ$`,r`$90^\circ$`,r`$80^\circ$`,r`$60^\circ$`],
+ e:r`The minute hand is at $180^\circ$, but the hour hand is already at $3{.}5\cdot30^\circ=105^\circ$.`},
+{d:1,q:r`Which of these numbers is irrational?`,
+ a:[r`$\sqrt2$`,r`$\dfrac{22}{7}$`,r`$3{.}14$`,r`$0{.}101010\ldots$ (with period $10$)`],
+ e:r`If $\sqrt2=\frac pq$ in lowest terms, then both $p$ and $q$ would be even, a contradiction.`},
+{d:1,q:r`How many prime numbers are there?`,
+ a:[r`Infinitely many`,r`Exactly a billion`,r`Finitely many, number unknown`,r`This is an open problem`],
+ e:r`Euclid’s proof: the number $p_1p_2\cdots p_n+1$ is not divisible by any of the primes $p_1,\dots,p_n$.`},
+{d:1,q:r`What is the sum $1+2+3+\dots+100$?`,
+ a:[r`$5050$`,r`$5000$`,r`$5100$`,r`$10100$`],
+ e:r`The pairs $1+100$, $2+99$, … give $50\cdot101=5050$. Legend has it that young Gauss did it this way.`},
+{d:1,q:r`What is the area of a triangle with sides $7$, $10$ and $17$?`,
+ a:[r`There is no such triangle`,r`$35$`,r`$59{.}5$`,r`$34$`],
+ e:r`$7+10=17$, so the strict triangle inequality fails: the “triangle” collapses into a line segment.`},
+{d:1,q:r`How many sides (surfaces) does a Möbius strip have?`,
+ a:[r`One`,r`Two`,r`None`,r`Four`],
+ e:r`An ant can walk all over it without crossing the edge. It has only one edge, too.`},
+{d:1,q:r`What do you get if you cut a Möbius strip along its centre line?`,
+ a:[r`One long twisted strip`,r`Two Möbius strips`,r`Two ordinary strips`,r`Two linked rings`],
+ e:r`It does not fall apart! The strip becomes twice as long and now has two sides. Try it with paper.`},
+{d:1,q:r`How many colours are always enough to colour a map in the plane so that neighbouring countries differ?`,
+ a:[r`$4$`,r`$3$`,r`$5$`,r`$7$`],
+ e:r`The four colour theorem was proved in 1976 by Appel and Haken with substantial help from a computer.`},
+{d:1,q:r`Evaluate $1111^2$.`,
+ a:[r`$1234321$`,r`$1111111$`,r`$1212121$`,r`$1233321$`],
+ e:r`In long multiplication the ones add up in steps: $1,2,3,4,3,2,1$.`},
+{d:1,q:r`How long is the repeating block in the decimal expansion of $\frac17$?`,
+ a:[r`$6$`,r`$7$`,r`$3$`,r`$1$`],
+ e:r`$\frac17=0{.}\overline{142857}$. Multiply $142857$ by $2,3,4,5,6$ and the digits go round in a circle.`},
+{d:1,q:r`Which is greater: $2^{300}$ or $3^{200}$?`,
+ a:[r`$3^{200}$`,r`$2^{300}$`,r`They are equal`,r`Impossible to tell without a computer`],
+ e:r`$2^{300}=8^{100}$, while $3^{200}=9^{100}$.`},
+{d:1,q:r`Which is greater: $16\,\%$ of $50$ or $50\,\%$ of $16$?`,
+ a:[r`They are equal`,r`$16\,\%$ of $50$`,r`$50\,\%$ of $16$`,r`They cannot be compared`],
+ e:r`$\frac{16\cdot50}{100}=\frac{50\cdot16}{100}=8$. A handy trick for mental arithmetic.`},
+{d:1,q:r`Cucumbers weighing $100$ kg were $99\,\%$ water. After drying out they are $98\,\%$ water. How much do they weigh now?`,
+ a:[r`$50$ kg`,r`$99$ kg`,r`$98$ kg`,r`$90$ kg`],
+ e:r`The dry matter weighs $1$ kg. It used to be $1\,\%$ of the mass and is now $2\,\%$, so the mass is $50$ kg.`},
+{d:1,q:r`A knockout tournament has $64$ players. How many matches are needed to find the winner?`,
+ a:[r`$63$`,r`$64$`,r`$32$`,r`$127$`],
+ e:r`Each match eliminates exactly one player, and $63$ must be eliminated.`},
+{d:1,q:r`A $4\times6$ chocolate bar is broken into single squares, one piece at a time. How many breaks are needed?`,
+ a:[r`$23$`,r`$24$`,r`$10$`,r`$8$`],
+ e:r`Each break increases the number of pieces by $1$: from $1$ to $24$. The order does not matter.`},
+{d:1,q:r`A $3\times3\times3$ cube is painted on the outside and cut into $27$ small cubes. How many of them have exactly two painted faces?`,
+ a:[r`$12$`,r`$8$`,r`$6$`,r`$24$`],
+ e:r`These small cubes sit in the middle of the edges, and a cube has $12$ edges.`},
+{d:1,q:r`What is $\sqrt{x^2}$ for an arbitrary real $x$?`,
+ a:[r`$\lvert x\rvert$`,r`$x$`,r`$-x$`,r`$\pm x$`],
+ e:r`The principal square root is non-negative: $\sqrt{(-3)^2}=3$, not $-3$.`},
+{d:1,q:r`What is the sum of the exterior angles of a convex $100$-gon, taking one at each vertex?`,
+ a:[r`$360^\circ$`,r`$17640^\circ$`,r`$18000^\circ$`,r`$180^\circ$`],
+ e:r`Walking around any convex polygon, you make exactly one full turn.`},
+{d:1,q:r`What is the inscribed angle in a circle that subtends a diameter?`,
+ a:[r`$90^\circ$`,r`$180^\circ$`,r`$60^\circ$`,r`It depends on the choice of vertex`],
+ e:r`An inscribed angle is half the central angle, that is, $\frac{180^\circ}{2}$. The result is attributed to Thales.`},
+{d:1,q:r`What is $2^{3^2}$?`,
+ a:[r`$512$`,r`$64$`,r`$36$`,r`$81$`],
+ e:r`Towers of powers are evaluated from the top down: $2^{(3^2)}=2^9=512$. By contrast, $(2^3)^2=64$.`},
+{d:1,q:r`What is the sum of each row in a $3\times3$ magic square made of the numbers from $1$ to $9$?`,
+ a:[r`$15$`,r`$12$`,r`$18$`,r`$45$`],
+ e:r`All the numbers add up to $45$, and there are three rows. The Chinese Lo Shu square has been known for over two thousand years.`},
+{d:1,q:r`How many zeros are there in a googol?`,
+ a:[r`$100$`,r`$10$`,r`$1000$`,r`$64$`],
+ e:r`A googol is $10^{100}$. The name Google comes from it.`},
+{d:1,q:r`What is the median of $1,\,2,\,3,\,4,\,100$?`,
+ a:[r`$3$`,r`$22$`,r`$50$`,r`$4$`],
+ e:r`The median is the middle value in order. It is robust to outliers, whereas the mean here is as large as $22$.`},
+{d:1,q:r`How many people guarantee that at least two of them were born in the same month?`,
+ a:[r`$13$`,r`$12$`,r`$24$`,r`$367$`],
+ e:r`The pigeonhole principle: $12$ months and $13$ people, so two must share a month.`},
+{d:1,q:r`What is the sum of the row of Pascal’s triangle that starts with $1,\,10,\,45,\ldots$?`,
+ a:[r`$1024$`,r`$1000$`,r`$512$`,r`$100$`],
+ e:r`$\sum_{k=0}^{n}\binom nk=2^n$, and this row corresponds to $n=10$.`},
+{d:1,q:r`What is $\lvert 3+4i\rvert$?`,
+ a:[r`$5$`,r`$7$`,r`$25$`,r`$\sqrt7$`],
+ e:r`The modulus is the distance to zero in the complex plane: $\sqrt{3^2+4^2}=5$.`},
+{d:2,q:r`Find the derivative of $x^x$ for $x>0$.`,
+ a:[r`$x^x(\ln x+1)$`,r`$x\cdot x^{x-1}$`,r`$x^x\ln x$`,r`$x^{x-1}$`],
+ e:r`Write $x^x=e^{x\ln x}$ and use the chain rule.`},
+{d:2,q:r`What is $\lim\limits_{x\to\infty}\dfrac{\sin x}{x}$?`,
+ a:[r`$0$`,r`$1$`,r`It does not exist`,r`$\infty$`],
+ e:r`The numerator is bounded and the denominator tends to $\infty$. As $x\to0$, however, the limit is $1$.`},
+{d:2,q:r`What is the sum $\displaystyle\sum_{n=0}^{\infty}\frac1{n!}$?`,
+ a:[r`$e$`,r`$2$`,r`$\pi$`,r`$3$`],
+ e:r`It is the Taylor series of $e^x$ at $x=1$. It converges extremely fast.`},
+{d:2,q:r`What is the sum $1-\frac13+\frac15-\frac17+\dots$?`,
+ a:[r`$\dfrac\pi4$`,r`$\ln2$`,r`$\dfrac{\pi^2}{12}$`,r`$\dfrac34$`],
+ e:r`It is the series for $\arctan x$ at $x=1$. Leibniz knew it and, even earlier, so did the Indian mathematician Madhava.`},
+{d:2,q:r`What is $\lim\limits_{n\to\infty}\sqrt[n]{n}$?`,
+ a:[r`$1$`,r`$0$`,r`$\infty$`,r`$e$`],
+ e:r`$\sqrt[n]n=e^{\frac{\ln n}{n}}$, and $\frac{\ln n}{n}\to0$.`},
+{d:2,q:r`Evaluate $\displaystyle\int_{-1}^{1}x^{2025}\cos x\,dx$.`,
+ a:[r`$0$`,r`$\dfrac1{2026}$`,r`$2\sin1$`,r`$1$`],
+ e:r`The integrand is odd and the interval is symmetric. There is nothing to calculate.`},
+{d:2,q:r`Evaluate $\displaystyle\int_0^1\ln x\,dx$.`,
+ a:[r`$-1$`,r`$-\infty$`,r`$0$`,r`$1$`],
+ e:r`An antiderivative is $x\ln x-x$, and $x\ln x\to0$ as $x\to0^+$. The function is unbounded, yet the integral is finite.`},
+{d:2,q:r`What is the sum $\displaystyle\sum_{n=1}^{\infty}\frac1{n(n+1)}$?`,
+ a:[r`$1$`,r`$2$`,r`$\dfrac{\pi^2}{6}$`,r`$\infty$`],
+ e:r`$\frac1{n(n+1)}=\frac1n-\frac1{n+1}$, and almost all the terms cancel.`},
+{d:2,q:r`What is the sum $\displaystyle\sum_{n=1}^{\infty}\frac n{2^n}$?`,
+ a:[r`$2$`,r`$1$`,r`$\infty$`,r`$e$`],
+ e:r`Differentiate the geometric series to get $\sum nx^n=\frac{x}{(1-x)^2}$, then substitute $x=\frac12$.`},
+{d:2,q:r`In terms of cardinality, which are there more of: natural numbers or even natural numbers?`,
+ a:[r`Equally many`,r`Twice as many natural numbers`,r`Infinitely more natural numbers`,r`They cannot be compared`],
+ e:r`The correspondence $n\leftrightarrow2n$ is one-to-one. An infinite set can have the same cardinality as a proper part of itself.`},
+{d:2,q:r`What is the cardinality of the set of all subsets of $\mathbb N$?`,
+ a:[r`The continuum, like $\mathbb R$`,r`Countable, like $\mathbb N$`,r`Greater than that of $\mathbb R$`,r`Finite`],
+ e:r`A subset is a sequence of $0$s and $1$s, that is, a real number in binary: $2^{\aleph_0}=\mathfrak c$.`},
+{d:2,q:r`Which has more points: the interval $[0,1]$ or the square $[0,1]^2$?`,
+ a:[r`Equally many`,r`The square`,r`The interval`,r`It depends on the axioms`],
+ e:r`Cantor proved that they have the same cardinality and wrote to Dedekind: “I see it, but I don’t believe it.”`},
+{d:2,q:r`What is true of the function $\lvert x\rvert$ at the point $0$?`,
+ a:[r`Continuous but not differentiable`,r`Differentiable`,r`Discontinuous`,r`Undefined`],
+ e:r`The left derivative is $-1$ and the right one is $1$: the graph has a corner.`},
+{d:2,q:r`A matrix $A$ has size $3\times3$ and $\det A=5$. What is $\det(2A)$?`,
+ a:[r`$40$`,r`$10$`,r`$30$`,r`$80$`],
+ e:r`The factor $2$ comes out of each of the three rows: $2^3\cdot5=40$.`},
+{d:2,q:r`Find the eigenvalues of the matrix $\begin{pmatrix}2&1\\1&2\end{pmatrix}$.`,
+ a:[r`$1$ and $3$`,r`$2$ and $2$`,r`$1$ and $2$`,r`$0$ and $4$`],
+ e:r`Their sum equals the trace, $4$, and their product equals the determinant, $3$.`},
+{d:2,q:r`What is the rank of the matrix $\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}$?`,
+ a:[r`$2$`,r`$3$`,r`$1$`,r`$0$`],
+ e:r`The sum of the first and third rows is twice the second, so the rows are linearly dependent.`},
+{d:2,q:r`A nonzero square matrix satisfies $A^2=0$. What follows?`,
+ a:[r`All its eigenvalues are zero`,r`No such matrix exists`,r`The matrix $A$ is invertible`,r`The matrix $A$ is diagonal`],
+ e:r`If $Av=\lambda v$, then $0=A^2v=\lambda^2v$. An example is $\begin{pmatrix}0&1\\0&0\end{pmatrix}$.`},
+{d:2,q:r`How many numbers from $1$ to $100$ are coprime to $100$?`,
+ a:[r`$40$`,r`$50$`,r`$25$`,r`$60$`],
+ e:r`Euler’s totient function: $\varphi(100)=100\left(1-\frac12\right)\left(1-\frac15\right)=40$.`},
+{d:2,q:r`What is the remainder when $2^{100}$ is divided by the prime $101$?`,
+ a:[r`$1$`,r`$2$`,r`$100$`,r`$0$`],
+ e:r`Fermat’s little theorem: $a^{p-1}\equiv1\pmod p$ if $p$ does not divide $a$.`},
+{d:2,q:r`What is the remainder when $16!$ is divided by $17$?`,
+ a:[r`$16$`,r`$1$`,r`$0$`,r`$15$`],
+ e:r`Wilson’s theorem: $(p-1)!\equiv-1\pmod p$ for a prime $p$.`},
+{d:2,q:r`How many positive divisors does $360$ have?`,
+ a:[r`$24$`,r`$12$`,r`$18$`,r`$36$`],
+ e:r`$360=2^3\cdot3^2\cdot5$, so the number of divisors is $(3+1)(2+1)(1+1)=24$.`},
+{d:2,q:r`How many integer squares are always enough to write any natural number as their sum?`,
+ a:[r`$4$`,r`$2$`,r`$3$`,r`$9$`],
+ e:r`Lagrange’s theorem of 1770. Three are not enough even for $7=4+1+1+1$.`},
+{d:2,q:r`Who proved Fermat’s Last Theorem?`,
+ a:[r`Andrew Wiles`,r`Leonhard Euler`,r`Carl Gauss`,r`Henri Poincaré`],
+ e:r`The proof was published in 1995, about $358$ years after Fermat’s note in the margin of a book.`},
+{d:2,q:r`What does Goldbach’s conjecture state?`,
+ a:[r`Every even number above $2$ is a sum of two primes`,r`There are infinitely many twin primes`,r`There is a prime between $n^2$ and $(n+1)^2$`,r`There are no odd perfect numbers`],
+ e:r`It was formulated in 1742 in letters between Goldbach and Euler. For example, $100=47+53$.`},
+{d:2,q:r`Approximately how many primes do not exceed a large $n$?`,
+ a:[r`$\dfrac{n}{\ln n}$`,r`$\sqrt n$`,r`$\dfrac n2$`,r`$\ln n$`],
+ e:r`This is the prime number theorem, proved in 1896 by Hadamard and de la Vallée Poussin.`},
+{d:2,q:r`Are there a million consecutive natural numbers with no primes among them?`,
+ a:[r`Yes, there are`,r`No, primes occur more often`,r`This is an open problem`,r`Only if the Riemann hypothesis is false`],
+ e:r`Let $N=1\,000\,001$. The numbers $N!+2,\,N!+3,\dots,N!+N$ are divisible by $2,3,\dots,N$ respectively.`},
+{d:2,q:r`A group has prime order $p$. What must it be?`,
+ a:[r`Cyclic`,r`Infinite`,r`Non-commutative`,r`Trivial`],
+ e:r`By Lagrange’s theorem the order of an element divides $p$, so any non-identity element generates the whole group.`},
+{d:2,q:r`What is the order of the smallest non-commutative group?`,
+ a:[r`$6$`,r`$4$`,r`$8$`,r`$5$`],
+ e:r`It is the permutation group $S_3$, which is also the symmetry group of an equilateral triangle.`},
+{d:2,q:r`How many symmetries (rotations and reflections) does a square have?`,
+ a:[r`$8$`,r`$4$`,r`$6$`,r`$16$`],
+ e:r`Four rotations, including the identity, and four reflections form a dihedral group.`},
+{d:2,q:r`How many rotations map a cube onto itself, counting the identity?`,
+ a:[r`$24$`,r`$12$`,r`$8$`,r`$48$`],
+ e:r`Any of the $6$ faces can be on top, and then the cube can be turned in $4$ ways.`},
+{d:2,q:r`What is the sum of all complex roots of $z^5=1$?`,
+ a:[r`$0$`,r`$1$`,r`$5$`,r`$-1$`],
+ e:r`By Vieta’s formulas the sum is minus the coefficient of $z^4$. Geometrically, it is the centre of a regular pentagon.`},
+{d:2,q:r`From which degree on is there no general formula in radicals for the roots of an equation?`,
+ a:[r`$5$`,r`$4$`,r`$3$`,r`$7$`],
+ e:r`This is the Abel–Ruffini theorem. Galois theory explains when a particular equation can be solved in radicals.`},
+{d:2,q:r`How many edges does a tree with $100$ vertices have?`,
+ a:[r`$99$`,r`$100$`,r`$50$`,r`$4950$`],
+ e:r`A tree with $n$ vertices always has $n-1$ edges: each new edge attaches one new vertex.`},
+{d:2,q:r`Which of these graphs cannot be drawn in the plane without crossing edges?`,
+ a:[r`The complete graph $K_5$`,r`The complete graph $K_4$`,r`The cube graph`,r`Any tree`],
+ e:r`In a planar graph $E\le3V-6$, but for $K_5$ we get $10>9$.`},
+{d:2,q:r`Is there a graph with $5$ vertices, each of degree $3$?`,
+ a:[r`No, the degree sum would be odd`,r`Yes, exactly one`,r`Yes, several`,r`Yes, but only a non-planar one`],
+ e:r`The sum of degrees is twice the number of edges, while $5\cdot3=15$ is odd.`},
+{d:2,q:r`Why is it impossible to cross each of the seven bridges of Königsberg exactly once in one walk?`,
+ a:[r`More than two vertices have odd degree`,r`The number of bridges is odd`,r`The graph is non-planar`,r`The graph is disconnected`],
+ e:r`An Euler path exists only if the number of odd vertices is $0$ or $2$. Königsberg has four.`},
+{d:2,q:r`How many people guarantee that three of them all know each other or three are all strangers?`,
+ a:[r`$6$`,r`$5$`,r`$9$`,r`$3$`],
+ e:r`This is the Ramsey number $R(3,3)=6$. For five people there is a counterexample: acquaintances around a circle.`},
+{d:2,q:r`In how many ways can diagonals split a convex hexagon into triangles?`,
+ a:[r`$14$`,r`$6$`,r`$9$`,r`$12$`],
+ e:r`It is the Catalan number $C_4=\frac1{5}\binom84=14$.`},
+{d:2,q:r`Four letters are placed at random into four addressed envelopes. In how many cases is no letter in its own envelope?`,
+ a:[r`$9$`,r`$6$`,r`$12$`,r`$23$`],
+ e:r`The number of derangements is $4!\left(1-1+\frac1{2!}-\frac1{3!}+\frac1{4!}\right)=9$.`},
+{d:2,q:r`A needle of length $1$ is dropped on a floor with parallel lines $1$ apart. What is the probability that it crosses a line?`,
+ a:[r`$\dfrac2\pi$`,r`$\dfrac1\pi$`,r`$\dfrac12$`,r`$\dfrac\pi4$`],
+ e:r`This is Buffon’s needle problem. You can approximate $\pi$ just by dropping a needle!`},
+{d:2,q:r`Of all parts, $1\,\%$ are defective. A device errs in $1\,\%$ of checks on any part. It reports a defect. What is the probability that the defect is real?`,
+ a:[r`$50\,\%$`,r`$99\,\%$`,r`$1\,\%$`,r`$98\,\%$`],
+ e:r`Bayes’ formula: $\frac{0{.}01\cdot0{.}99}{0{.}01\cdot0{.}99+0{.}99\cdot0{.}01}=\frac12$.`},
+{d:2,q:r`On average, how many rolls of a die does it take to get the first six?`,
+ a:[r`$6$`,r`$3$`,r`$3{.}5$`,r`$12$`],
+ e:r`A geometric distribution with success probability $p$ has expected value $\frac1p=6$.`},
+{d:2,q:r`What is the area of an ellipse with semi-axes $a$ and $b$?`,
+ a:[r`$\pi ab$`,r`$\pi(a+b)$`,r`$\pi(a^2+b^2)$`,r`$\dfrac{\pi(a+b)^2}{4}$`],
+ e:r`An ellipse is a squashed circle, and area scales proportionally. Its perimeter, however, has no elementary formula.`},
+{d:2,q:r`Two meridians at an angle of $90^\circ$ run from the pole to the equator of a sphere. What is the angle sum of the resulting triangle?`,
+ a:[r`$270^\circ$`,r`$180^\circ$`,r`$360^\circ$`,r`$90^\circ$`],
+ e:r`All three angles are right angles. On a sphere the angle sum of a triangle is always greater than $180^\circ$.`},
+{d:2,q:r`What is the angle sum of a triangle in hyperbolic (Lobachevsky) geometry?`,
+ a:[r`Less than $180^\circ$`,r`Exactly $180^\circ$`,r`Greater than $180^\circ$`,r`Exactly $360^\circ$`],
+ e:r`The difference $\pi-(\alpha+\beta+\gamma)$ is proportional to the area of the triangle.`},
+{d:2,q:r`A ball is inscribed in a cylinder. What fraction of the cylinder’s volume does it occupy?`,
+ a:[r`$\dfrac23$`,r`$\dfrac12$`,r`$\dfrac34$`,r`$\dfrac\pi4$`],
+ e:r`$\frac43\pi R^3:2\pi R^3=\frac23$. Archimedes was so proud of this that he asked for these shapes to be shown on his tombstone.`},
+{d:2,q:r`Along which curve does a bead slide fastest from one point to a lower one that is not directly beneath it?`,
+ a:[r`A cycloid`,r`A straight line`,r`A parabola`,r`A circular arc`],
+ e:r`This is the brachistochrone problem, posed by Johann Bernoulli in 1696. The shortest path is not the fastest.`},
+{d:2,q:r`What shape does a chain take when hanging freely between two supports?`,
+ a:[r`The graph of $\cosh x$`,r`A parabola`,r`A circular arc`,r`A semi-ellipse`],
+ e:r`It is the catenary $y=a\cosh\frac xa$. Galileo thought it was close to a parabola, but it is a different curve.`},
+{d:2,q:r`Which plane figure has the largest area for a given perimeter?`,
+ a:[r`The disc`,r`The square`,r`The equilateral triangle`,r`The regular hexagon`],
+ e:r`The isoperimetric inequality: $4\pi S\le P^2$, with equality only for a disc.`},
+{d:2,q:r`Which regular polygon cannot be constructed with compass and straightedge?`,
+ a:[r`The $7$-gon`,r`The $5$-gon`,r`The $6$-gon`,r`The $17$-gon`],
+ e:r`Gauss discovered that the $17$-gon can be constructed when he was $18$. Seven is not a Fermat prime.`},
+{d:2,q:r`Why can’t a cube be doubled with compass and straightedge?`,
+ a:[r`$\sqrt[3]2$ cannot be constructed`,r`$\sqrt2$ cannot be constructed`,r`The number $\pi$ is transcendental`,r`It can be done`],
+ e:r`Constructible numbers have degree $2^k$ over $\mathbb Q$, while $\sqrt[3]2$ has degree $3$.`},
+{d:2,q:r`Which statement is the negation of “if $A$, then $B$”?`,
+ a:[r`$A$ and not $B$`,r`If not $A$, then not $B$`,r`If $B$, then $A$`,r`Not $A$ and not $B$`],
+ e:r`An implication is false only when the condition holds and the conclusion does not.`},
+{d:2,q:r`Is the implication “if $2\cdot2=5$, then the Moon is made of cheese” true?`,
+ a:[r`Yes`,r`No`,r`It has no truth value`,r`It depends on what the Moon is made of`],
+ e:r`An implication with a false condition is always true: from a falsehood, anything follows.`},
+{d:2,q:r`The set $R$ consists of all sets that are not elements of themselves. Is it true that $R\in R$?`,
+ a:[r`Either answer gives a contradiction`,r`Yes`,r`No`,r`Only if $R$ is empty`],
+ e:r`This is Russell’s paradox. Because of it, set theory had to be rebuilt on axioms.`},
+{d:2,q:r`How many equivalence relations are there on a set of three elements?`,
+ a:[r`$5$`,r`$3$`,r`$8$`,r`$6$`],
+ e:r`This is the number of partitions of the set, the Bell number $B_3=5$.`},
+{d:2,q:r`What is $\lim\limits_{x\to0}\dfrac{1-\cos x}{x^2}$?`,
+ a:[r`$\dfrac12$`,r`$0$`,r`$1$`,r`$\infty$`],
+ e:r`By Taylor’s formula $\cos x=1-\frac{x^2}2+o(x^2)$.`},
+{d:2,q:r`The Dirichlet function equals $1$ at rational points and $0$ at irrational ones. Where is it continuous?`,
+ a:[r`Nowhere`,r`At irrational points`,r`At rational points`,r`Only at zero`],
+ e:r`Every neighbourhood contains points of both kinds, so the function jumps between $0$ and $1$ everywhere.`},
+{d:2,q:r`What is $\sqrt{2+\sqrt{2+\sqrt{2+\dots}}}$?`,
+ a:[r`$2$`,r`$\infty$`,r`$\sqrt6$`,r`$\dfrac{1+\sqrt5}{2}$`],
+ e:r`The sequence is increasing and bounded, and its limit satisfies $x=\sqrt{2+x}$, so $x=2$.`},
+{d:2,q:r`Which polynomial with real coefficients must have a real root?`,
+ a:[r`One of odd degree`,r`One of even degree`,r`One of any positive degree`,r`One with positive coefficients`],
+ e:r`It has opposite signs at $\pm\infty$, so by the intermediate value theorem it is zero somewhere.`},
+{d:2,q:r`What is linked by the formula named after Gauss and Mykhailo Ostrohradskyi, a native of the Poltava region?`,
+ a:[r`Flux through a surface and the integral of divergence`,r`The angle sum and area of a triangle`,r`The roots and coefficients of a polynomial`,r`Prime numbers and the logarithm`],
+ e:r`$\oiint_{\partial V}\vec F\cdot d\vec S=\iiint_V\operatorname{div}\vec F\,dV$. This is the divergence theorem, essential in electrodynamics and fluid dynamics.`},
+{d:2,q:r`What makes up a cell of the diagram named after Heorhii Voronyi (Voronoi), a mathematician born in the Poltava region?`,
+ a:[r`Points closest to one of the given centres`,r`Points equidistant from all the centres`,r`The shortest path between the centres`,r`The convex hull of the centres`],
+ e:r`Such diagrams are used in cartography, biology and computer graphics.`},
+{d:2,q:r`Which theory was founded by Aleksandr Lyapunov’s work published in Kharkiv in 1892?`,
+ a:[r`The theory of stability of motion`,r`Group theory`,r`Set theory`,r`Game theory`],
+ e:r`“The General Problem of the Stability of Motion” introduced Lyapunov functions. He worked at Kharkiv University.`},
+{d:2,q:r`How many solutions in natural numbers does the equation $x^2-2y^2=1$ have?`,
+ a:[r`Infinitely many`,r`None`,r`One`,r`Two`],
+ e:r`The smallest solution is $(3,2)$, and the rest come from powers: $x+y\sqrt2=(3+2\sqrt2)^n$.`},
+{d:2,q:r`How many ways are there to write $5$ as a sum of natural numbers, ignoring order?`,
+ a:[r`$7$`,r`$5$`,r`$6$`,r`$16$`],
+ e:r`$5,\;4+1,\;3+2,\;3+1+1,\;2+2+1,\;2+1+1+1,\;1+1+1+1+1$.`},
+{d:2,q:r`The arithmetic derivative is defined by $p'=1$ for primes $p$ and $(ab)'=a'b+ab'$. What is $12'$?`,
+ a:[r`$16$`,r`$7$`,r`$1$`,r`$12$`],
+ e:r`$4'=2+2=4$, so $12'=4'\cdot3+4\cdot3'=12+4=16$.`},
+{d:2,q:r`What is the smallest number of clues in a $9\times9$ sudoku with a unique solution?`,
+ a:[r`$17$`,r`$9$`,r`$21$`,r`$8$`],
+ e:r`This was established in 2012 by a huge computer search: no valid sudoku has $16$ clues.`},
+{d:3,q:r`What is $\displaystyle\sum_{n=1}^{\infty}\frac1{n^4}$?`,
+ a:[r`$\dfrac{\pi^4}{90}$`,r`$\dfrac{\pi^4}{36}$`,r`$\dfrac{\pi^3}{32}$`,r`$\dfrac{\pi^2}{6}$`],
+ e:r`Euler found $\zeta(2k)$ for all $k$. No such simple form is known for $\zeta(3)$, though it is known to be irrational.`},
+{d:3,q:r`What is $\Gamma\left(\frac12\right)$?`,
+ a:[r`$\sqrt\pi$`,r`$\dfrac12$`,r`$\pi$`,r`$\dfrac{\sqrt\pi}2$`],
+ e:r`The substitution $t=x^2$ reduces the integral to the Gaussian one. So the “factorial” of $-\frac12$ equals $\sqrt\pi$.`},
+{d:3,q:r`Evaluate $\displaystyle\int_0^\infty\frac{\sin x}{x}\,dx$.`,
+ a:[r`$\dfrac\pi2$`,r`$1$`,r`$\pi$`,r`The integral diverges`],
+ e:r`This is the Dirichlet integral. It converges only conditionally: the integral of $\left\lvert\frac{\sin x}x\right\rvert$ diverges.`},
+{d:3,q:r`Evaluate $\displaystyle\int_0^{\pi}\ln\sin x\,dx$.`,
+ a:[r`$-\pi\ln2$`,r`$0$`,r`$-\infty$`,r`$-\dfrac{\pi}{2}$`],
+ e:r`Euler noticed that it is enough to use $\sin x=2\sin\frac x2\cos\frac x2$ and symmetry.`},
+{d:3,q:r`A function is holomorphic on all of $\mathbb C$ and bounded. What must it be?`,
+ a:[r`Constant`,r`A polynomial of degree $1$`,r`Periodic`,r`Exponential`],
+ e:r`This is Liouville’s theorem. The fundamental theorem of algebra follows from it in one step.`},
+{d:3,q:r`Evaluate $\displaystyle\oint_{\lvert z\rvert=1}\frac{dz}{z}$ (traversed anticlockwise).`,
+ a:[r`$2\pi i$`,r`$0$`,r`$2\pi$`,r`$\pi i$`],
+ e:r`The substitution $z=e^{it}$ gives $\int_0^{2\pi}i\,dt$. This is the simplest case of the residue theorem.`},
+{d:3,q:r`How many complex values can a non-constant entire function miss?`,
+ a:[r`At most one`,r`Infinitely many`,r`At most two`,r`It never misses any`],
+ e:r`Picard’s little theorem. For example, $e^z$ misses only the value $0$.`},
+{d:3,q:r`Which of these sets is compact in $\mathbb R$?`,
+ a:[r`The Cantor set`,r`The interval $(0,1)$`,r`$\mathbb Q\cap[0,1]$`,r`The set $\mathbb Z$`],
+ e:r`By the Heine–Borel theorem the compact sets are exactly the closed and bounded ones.`},
+{d:3,q:r`In which normed spaces is the closed unit ball compact?`,
+ a:[r`Only finite-dimensional ones`,r`All of them`,r`All Banach spaces`,r`All Hilbert spaces`],
+ e:r`This is a theorem of Riesz. In $\ell_2$ the basis vectors are pairwise $\sqrt2$ apart, so they have no convergent subsequence.`},
+{d:3,q:r`Which space is isometric to the dual of $\ell_1$?`,
+ a:[r`$\ell_\infty$`,r`$\ell_1$`,r`$\ell_2$`,r`$c_0$`],
+ e:r`Every functional has the form $x\mapsto\sum x_ky_k$ with a bounded sequence $y$.`},
+{d:3,q:r`For which $p\in[1,\infty]$ does the $\ell_p$ norm come from an inner product?`,
+ a:[r`Only $p=2$`,r`For all $p$`,r`$p=1$ and $p=2$`,r`Only $p=\infty$`],
+ e:r`Only here does the parallelogram law hold: $\|x+y\|^2+\|x-y\|^2=2\|x\|^2+2\|y\|^2$.`},
+{d:3,q:r`What does the Hahn–Banach theorem guarantee for a bounded functional on a subspace?`,
+ a:[r`An extension to the whole space with the same norm`,r`Uniqueness of the extension`,r`Compactness of the functional`,r`That the norm is attained on the ball`],
+ e:r`Hence every nonzero normed space has nonzero continuous functionals.`},
+{d:3,q:r`Can a continuous function on $\mathbb R$ fail to have a derivative at every single point?`,
+ a:[r`Yes`,r`No`,r`Only if it is unbounded`,r`This is unknown`],
+ e:r`The classic example is the Weierstrass function $\sum a^n\cos(b^n\pi x)$. In the sense of Baire category, “most” continuous functions are like this.`},
+{d:3,q:r`The “devil’s staircase” (Cantor function) increases continuously from $0$ to $1$. What is its derivative almost everywhere?`,
+ a:[r`$0$`,r`$1$`,r`$\infty$`,r`$\dfrac32$`],
+ e:r`All the growth is concentrated on a set of measure zero, so $\int_0^1f'(x)\,dx=0\ne f(1)-f(0)$.`},
+{d:3,q:r`What is the Lebesgue integral of the Dirichlet function (the indicator of $\mathbb Q$) over $[0,1]$?`,
+ a:[r`$0$`,r`$1$`,r`$\dfrac12$`,r`It does not exist`],
+ e:r`The set $\mathbb Q$ is countable and has measure $0$. This function has no Riemann integral.`},
+{d:3,q:r`What is the Hausdorff dimension of the classical Cantor set?`,
+ a:[r`$\dfrac{\ln2}{\ln3}$`,r`$0$`,r`$1$`,r`$\dfrac{\ln3}{\ln2}$`],
+ e:r`It consists of $2$ copies of itself, each scaled down by a factor of $3$, so $3^d=2$ and $d\approx0{.}631$.`},
+{d:3,q:r`What is true of the Koch snowflake?`,
+ a:[r`Finite area, infinite perimeter`,r`Finite area and perimeter`,r`Infinite area, finite perimeter`,r`Zero area`],
+ e:r`At each step the length is multiplied by $\frac43$, yet the snowflake stays in a bounded part of the plane.`},
+{d:3,q:r`Is there a continuous map from an interval onto a whole square?`,
+ a:[r`Yes, but not a one-to-one one`,r`Yes, even a one-to-one one`,r`No, the dimensions differ`,r`Only onto the square’s boundary`],
+ e:r`This is the Peano curve. A continuous bijection between these compact sets would be a homeomorphism, which is impossible.`},
+{d:3,q:r`What is the fundamental group of the circle $S^1$?`,
+ a:[r`$\mathbb Z$`,r`Trivial`,r`$\mathbb Z_2$`,r`$\mathbb R$`],
+ e:r`A loop is determined by how many times, and in which direction, it goes around the circle.`},
+{d:3,q:r`What is the smallest dimension of a space in which the Klein bottle embeds without self-intersections?`,
+ a:[r`$4$`,r`$3$`,r`$5$`,r`$2$`],
+ e:r`Closed non-orientable surfaces do not embed in $\mathbb R^3$, which is why glass models intersect themselves.`},
+{d:3,q:r`What does the Borsuk–Ulam theorem imply if temperature and pressure on Earth are continuous?`,
+ a:[r`Two antipodal points share both temperature and pressure`,r`Some point has zero temperature`,r`The pressure is the same everywhere`,r`Some point has no wind`],
+ e:r`For a continuous $f:S^2\to\mathbb R^2$ there is always a point where $f(x)=f(-x)$.`},
+{d:3,q:r`Which set guarantees a fixed point for every continuous map of it into itself?`,
+ a:[r`The closed disc`,r`The circle`,r`The plane`,r`The open disc`],
+ e:r`Brouwer’s theorem. A circle can be rotated, a plane shifted, and in an open disc points can be pushed towards the boundary.`},
+{d:3,q:r`For which number of elements is there no field?`,
+ a:[r`$6$`,r`$4$`,r`$8$`,r`$9$`],
+ e:r`A finite field has $p^n$ elements, where $p$ is prime, and $6$ is not a power of a prime.`},
+{d:3,q:r`How many groups of order $8$ are there up to isomorphism?`,
+ a:[r`$5$`,r`$3$`,r`$2$`,r`$8$`],
+ e:r`Three abelian ones, $\mathbb Z_8$, $\mathbb Z_4\times\mathbb Z_2$, $\mathbb Z_2^3$, plus the symmetry group of the square and the quaternion group.`},
+{d:3,q:r`What is the order of the smallest non-abelian simple group?`,
+ a:[r`$60$`,r`$6$`,r`$24$`,r`$168$`],
+ e:r`It is the alternating group $A_5$, also the rotation group of the icosahedron. Because it is simple, the general equation of degree $5$ cannot be solved in radicals.`},
+{d:3,q:r`What is special about the factorisations $6=2\cdot3=(1+\sqrt{-5})(1-\sqrt{-5})$?`,
+ a:[r`Factorisation in $\mathbb Z[\sqrt{-5}]$ is not unique`,r`The second equality is false`,r`The number $6$ is prime there`,r`The number $2$ is invertible there`],
+ e:r`All four factors are irreducible. Examples like this led Kummer and Dedekind to the notion of an ideal.`},
+{d:3,q:r`What is the degree of the extension $\mathbb Q(\sqrt2,\sqrt3)$ over $\mathbb Q$?`,
+ a:[r`$4$`,r`$2$`,r`$6$`,r`$3$`],
+ e:r`A basis is $1,\sqrt2,\sqrt3,\sqrt6$. The whole extension is generated by the single number $\sqrt2+\sqrt3$.`},
+{d:3,q:r`What is known about the sum of the reciprocals of the primes, $\frac12+\frac13+\frac15+\frac17+\dots$?`,
+ a:[r`It diverges`,r`It equals $\dfrac{\pi^2}{6}$`,r`It equals $2$`,r`It converges to an unknown number`],
+ e:r`Proved by Euler. So there are “more” primes than squares, since $\sum\frac1{n^2}$ converges.`},
+{d:3,q:r`What is the probability that two natural numbers “chosen at random” are coprime?`,
+ a:[r`$\dfrac6{\pi^2}$`,r`$\dfrac12$`,r`$\dfrac1e$`,r`$\dfrac2\pi$`],
+ e:r`$\prod_p\left(1-\frac1{p^2}\right)=\frac1{\zeta(2)}\approx0{.}608$. This means the limit of the proportion for numbers up to $N$.`},
+{d:3,q:r`According to the Riemann hypothesis, where do all the nontrivial zeros of the zeta function lie?`,
+ a:[r`On the line $\operatorname{Re}s=\frac12$`,r`On the line $\operatorname{Re}s=1$`,r`On the real axis`,r`On the circle $\lvert s\rvert=1$`],
+ e:r`This determines how accurately $\int_2^x\frac{dt}{\ln t}$ approximates the number of primes.`},
+{d:3,q:r`What does Gödel’s first incompleteness theorem say about a consistent effective theory containing arithmetic?`,
+ a:[r`Some statements in it can be neither proved nor refuted`,r`It is actually inconsistent`,r`All its truths are provable`,r`It has exactly one model`],
+ e:r`The idea is a statement that essentially says: “I cannot be proved in this theory.”`},
+{d:3,q:r`What is the status of the continuum hypothesis in $ZFC$?`,
+ a:[r`It can be neither proved nor refuted`,r`It has been proved`,r`It has been refuted`,r`It is equivalent to the axiom of choice`],
+ e:r`Gödel (1940) showed that it cannot be refuted, and Cohen (1963) that it cannot be proved, provided $ZFC$ is consistent.`},
+{d:3,q:r`Can there be an algorithm that decides, for any program and input, whether the program will halt?`,
+ a:[r`No`,r`Yes, but a very slow one`,r`Yes, on a quantum computer`,r`This is an open problem`],
+ e:r`Turing, 1936: applied to a specially built program, such an algorithm would contradict itself.`},
+{d:3,q:r`A random walk on the lattice $\mathbb Z^d$ moves between neighbouring nodes. What is the smallest $d$ for which a return to the origin is not certain?`,
+ a:[r`$3$`,r`$2$`,r`$1$`,r`$4$`],
+ e:r`Pólya’s theorem. As the joke goes, a drunk man will find his way home, but a drunk bird may get lost forever.`},
+{d:3,q:r`On average, how many rolls of a die does it take to see all six numbers?`,
+ a:[r`$14{.}7$`,r`$6$`,r`$12$`,r`$36$`],
+ e:r`The coupon collector’s problem: $6\left(1+\frac12+\frac13+\frac14+\frac15+\frac16\right)=14{.}7$.`},
+{d:3,q:r`$n$ guests pick up their hats at random. What does the probability that nobody gets their own hat tend to?`,
+ a:[r`$\dfrac1e$`,r`$0$`,r`$1$`,r`$\dfrac12$`],
+ e:r`$\sum_{k=0}^{n}\frac{(-1)^k}{k!}\to e^{-1}\approx0{.}368$. For ten guests the answer is already almost the same.`},
+{d:3,q:r`The sequence $x_n$ equals $1$ if $n$ is a perfect square and $0$ otherwise. What is its statistical limit?`,
+ a:[r`$0$`,r`$1$`,r`$\dfrac12$`,r`It does not exist`],
+ e:r`There is no ordinary limit, but the squares have density $\lim\frac{\sqrt n}{n}=0$, and statistical convergence ignores them.`},
+{d:3,q:r`How many fixed points does a contraction of a nonempty complete metric space into itself have?`,
+ a:[r`Exactly one`,r`At least two`,r`Possibly none`,r`Infinitely many`],
+ e:r`Banach’s theorem. The iterations $x_{n+1}=f(x_n)$ converge to it from any starting point.`},
+{d:3,q:r`What prize did Per Enflo receive for solving Mazur’s problem from the Lviv “Scottish Book”?`,
+ a:[r`A live goose`,r`A bottle of wine`,r`A million dollars`,r`A dinner in Lviv`],
+ e:r`The problem was written down in 1936, and Mazur presented the goose in Warsaw in 1972. Enflo had built a space without the approximation property.`},
+{d:3,q:r`With respect to which distribution are the polynomials of the Ukrainian mathematician Mykhailo Kravchuk orthogonal?`,
+ a:[r`Binomial`,r`Normal`,r`Uniform on an interval`,r`Exponential`],
+ e:r`He introduced them in 1929. Today Kravchuk polynomials are used in coding theory and quantum mechanics.`},
+{d:3,q:r`Which perfect powers of natural numbers (base and exponent greater than $1$) differ by exactly $1$?`,
+ a:[r`Only $8$ and $9$`,r`There are none`,r`There are infinitely many`,r`There are exactly two such pairs`],
+ e:r`Catalan’s conjecture of 1844 was proved by Preda Mihăilescu in 2002.`},
+{d:3,q:r`How many equal balls can touch another ball of the same size in three-dimensional space?`,
+ a:[r`$12$`,r`$13$`,r`$8$`,r`$14$`],
+ e:r`Newton and Gregory argued about this: Newton said $12$, and he was right. A rigorous proof appeared in 1953.`},
+{d:3,q:r`In which dimension did John Milnor discover exotic spheres in 1956?`,
+ a:[r`$7$`,r`$3$`,r`$5$`,r`$8$`],
+ e:r`They are homeomorphic to the ordinary $S^7$ but not diffeomorphic to it. The discovery launched differential topology.`},
+{d:3,q:r`How many regular convex polytopes are there in four-dimensional space?`,
+ a:[r`$6$`,r`$5$`,r`$3$`,r`Infinitely many`],
+ e:r`One of them is the $24$-cell, which has no three-dimensional analogue. In dimensions $5$ and higher there are only $3$.`},
+{d:3,q:r`How many essentially different symmetry groups of plane ornaments are there?`,
+ a:[r`$17$`,r`$7$`,r`$230$`,r`$12$`],
+ e:r`Yevgraf Fedorov proved this in 1891. There are $230$ crystallographic groups in space if mirror images are counted separately.`}
+];
+
+const PLAN = [1,1,1,1,2,2,2,2,3,3];   // question levels in one game
+const LEVEL = {1:'warm-up',2:'medium',3:'hard'};
+const N = PLAN.length;
+const root = document.getElementById('game');
+let deck = {1:[],2:[],3:[]}, round = [], i = 0, marks = [], answered = false;
+
+const shuffle = a => { a=a.slice(); for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1)); [a[k],a[j]]=[a[j],a[k]];} return a; };
+const el = (tag, cls, txt) => { const n=document.createElement(tag); if(cls)n.className=cls; if(txt!=null)n.textContent=txt; return n; };
+
+// Text with LaTeX formulas -> DOM nodes
+function tex(node, s){
+  s.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).forEach(p=>{
+    if(!p) return;
+    if(p[0]!=='$'){ node.append(p); return; }
+    const big=p.startsWith('$$'), src=p.slice(big?2:1, big?-2:-1), m=el('span', src.length<=16?'short':'');   // keep short formulas on one line
+    if(window.katex) katex.render(src,m,{displayMode:big,throwOnError:false,strict:false}); else m.textContent=src;
+    node.append(m);
+  });
+  return node;
+}
+
+// Plot: answers as terms of a sequence, inside or outside the ε-neighbourhood
+function plot(list, animate){
+  const X=k=>56+k*(600-96)/(N-1), s=k=>k%2?1:-1;
+  const Y=k=>50+s(k)*(list[k] ? 17*Math.pow(.8,k) : 36);
+  let g='<rect x="30" y="28" width="548" height="44" fill="#fff" fill-opacity=".1"/>'+
+    '<path d="M30 50H578" stroke="#ca9d48" stroke-width="1.5"/>'+
+    '<path d="M30 28H578M30 72H578" stroke="#f0dcb2" stroke-opacity=".6" stroke-dasharray="5 5"/>'+
+    '<text x="12" y="55">L</text><text x="583" y="33">ε</text><text x="583" y="77">ε</text>';
+  for(let k=0;k<N;k++){
+    if(k>=list.length){ g+=`<circle cx="${X(k)}" cy="50" r="2" fill="#f0dcb2"/>`; continue; }
+    const last=animate&&k===list.length-1;
+    g+=`<circle class="dot" ${last?'data-y="'+Y(k)+'"':''} cx="${X(k)}" cy="${last?50:Y(k)}" r="6.5" `+
+       (list[k]?'fill="#ca9d48" stroke="#fff" stroke-width="1.5"/>':'fill="#345a53" stroke="#fff" stroke-width="2"/>');
+  }
+  const ok=list.filter(Boolean).length;
+  const w=el('div');
+  w.innerHTML=`<svg class="plot" viewBox="0 0 600 100" role="img" aria-label="Correct answers: ${ok} of ${list.length}">${g}</svg>`;
+  const svg=w.firstChild, d=svg.querySelector('[data-y]');
+  if(d) requestAnimationFrame(()=>requestAnimationFrame(()=>d.setAttribute('cy',d.dataset.y)));
+  return svg;
+}
+
+function screen(title, text, list, label){
+  root.replaceChildren();
+  const b=el('section','board screen'), h=el('h1','',title), go=el('button','go',label);
+  h.tabIndex=-1; go.onclick=start;
+  b.append(h, tex(el('p'),text), plot(list), go);
+  root.append(b);
+  return h;
+}
+
+function start(){
+  round=PLAN.map(d=>{                       // questions do not repeat until the pool is used up
+    if(!deck[d].length) deck[d]=shuffle(QUESTIONS.filter(q=>q.d===d));
+    return deck[d].pop();
+  });
+  i=0; marks=[]; ask();
+}
+
+function ask(){
+  answered=false;
+  const Q=round[i]; root.replaceChildren();
+  const b=el('section','board'), top=el('div','top');
+  top.append(el('span','',`Question ${i+1} of ${N}`), el('span','',LEVEL[Q.d]));
+  const h=tex(el('div','q'),Q.q); h.tabIndex=-1;
+  // a question with a display formula has several nodes; keep them in one block
+  const inner=el('div'); inner.append(...h.childNodes); h.append(inner);
+  b.append(top, plot(marks), h);
+  const low=el('section','below'), box=el('div','opts'), after=el('div','after');
+  after.setAttribute('aria-live','polite');
+  after.append(el('p','hint','Choose an answer with the mouse or keys 1–4.'));
+  shuffle(Q.a.map((t,k)=>({t,ok:k===0}))).forEach((o,k)=>{
+    const x=el('button','opt'); x.append(el('span','n',k+1), tex(el('span','t'),o.t));
+    x.dataset.ok=o.ok?1:''; x.onclick=()=>answer(x,box,after,b); box.append(x);
+  });
+  low.append(box,after); root.append(b,low);
+  h.focus({preventScroll:true}); window.scrollTo(0,0);
+}
+
+function answer(x, box, after, b){
+  if(answered) return; answered=true;
+  const ok=!!x.dataset.ok; marks.push(ok);
+  [...box.children].forEach(o=>{
+    o.disabled=true;
+    if(o.dataset.ok){ o.classList.add('ok'); o.firstChild.textContent='✓'; }
+    else if(o===x){ o.classList.add('no'); o.firstChild.textContent='✗'; }
+    else o.classList.add('off');
+  });
+  b.querySelector('.plot').replaceWith(plot(marks,true));
+  const p=el('p'); p.append(el('b',ok?'':'bad',ok?'Correct. ':'No. ')); tex(p,round[i].e);
+  const go=el('button','go',i<N-1?'Next':'Result');
+  go.onclick=()=>{ i++; i<N?ask():finish(); };
+  after.replaceChildren(p,go); go.focus({preventScroll:true});
+  const doc=document.documentElement;
+  if(doc.scrollHeight>innerHeight) window.scrollTo({top:doc.scrollHeight});
+}
+
+function finish(){
+  const s=marks.filter(Boolean).length;
+  const [t,m]= s===N ? ['Uniform convergence!','Not a single miss. You seem to think like a mathematician.']
+    : s>=7 ? ['Convergence almost everywhere','A great result, with very few exceptions.']
+    : s>=4 ? ['Conditional convergence','Not bad! One more try and the sequence will settle down.']
+    : ['Divergence, for now','Don’t worry: a sequence’s limit does not depend on its first terms. Try again!'];
+  screen(t, `Answers inside the $\\varepsilon$-neighbourhood: ${s} of ${N}. ${m}`, marks, 'Play again').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey) return;
+  const o=root.querySelectorAll('.opt')[+e.key-1];
+  if(o&&!answered){ e.preventDefault(); o.click(); }
+});
+
+screen('Maths Quiz',
+  r`Ten questions, from paradoxes to theorems that defy intuition. Each answer becomes a term of a sequence, and correct ones land in the $\varepsilon$-neighbourhood of the limit $L$. Will yours converge?`,
+  [true,false,true,true,false,true,true,true,true,true], 'Start the game');
+</script>
+</body>
+</html>
