@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Science News · Department of Fundamental Mathematics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Spectral:wght@500;600&display=swap">
+<style>
+:root{--green:#345a53;--deep:#274540;--gold:#ca9d48;--pale:#f0dcb4;--ink:#1f2b29;--soft:#566662;--line:#d5dedb;--mist:#f3f6f5;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Golos Text",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 20px 28px}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+p{margin:0;overflow-wrap:anywhere}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 32px;padding-bottom:14px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;color:var(--green)}
+.issue{text-align:right;color:var(--soft);font-size:15px}
+.issue b{display:block;color:var(--ink);font-weight:600}
+nav{display:flex;gap:26px;border-top:3px solid var(--green);border-bottom:1px solid var(--line);overflow-x:auto}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:11px 0 9px;cursor:pointer;color:var(--soft);white-space:nowrap}
+nav button:hover{color:var(--green)}
+nav button[aria-selected=true]{color:var(--green);font-weight:600;border-color:var(--gold)}
+nav button:focus-visible{outline-offset:-3px}
+main{padding-top:20px}
+.hero{background:var(--green);color:#fff;padding:clamp(22px,3.6vw,42px);display:grid;gap:14px;border-radius:4px}
+.hero h2{font-size:clamp(25px,3.5vw,40px);line-height:1.16;max-width:24em}
+.hero p{max-width:66ch;color:#e6eeec;font-size:17px}
+.hero .meta{color:var(--pale)}
+.hero .src{color:#fff}
+.meta{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.src{font-weight:600;color:var(--green)}
+.title{text-decoration:none}
+.title:hover{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:4px}
+.acts{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}
+.acts a{color:var(--green);font-weight:500;text-decoration-color:var(--gold);text-underline-offset:4px;padding:4px 0}
+.hero .acts{gap:10px 22px;align-items:center}
+.hero .acts a{color:#fff}
+.hero .acts a:first-child{background:var(--gold);color:#1d2b28;text-decoration:none;font-weight:600;padding:10px 18px;border-radius:4px}
+.hero .acts a:first-child:hover{background:#dbb266}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:0 32px;margin-top:8px}
+.item{border-bottom:1px solid var(--line);padding:20px 0 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.item h3{font-size:21px;line-height:1.26}
+.item p{color:#40504d;font-size:15px}
+.item .acts{margin-top:auto}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.tools input{flex:1 1 240px;min-width:0;border:1px solid #93a5a0;border-radius:4px;padding:9px 12px;background:#fff}
+.tools input::placeholder{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{border:1px solid #b5c3bf;background:#fff;border-radius:4px;padding:6px 11px;font-size:14px;cursor:pointer}
+.chips button:hover{border-color:var(--green)}
+.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.bank h3 a{color:var(--green)}
+.status{margin-top:20px;font-size:14px;color:var(--soft)}
+.empty{padding:36px 0;color:var(--soft)}
+.sk{background:var(--mist);border-radius:4px;animation:p 1.4s ease-in-out infinite alternate}
+.hero.sk{height:270px;background:#dfe8e5}.item.sk{height:150px;margin-top:18px;border:0}
+@keyframes p{to{opacity:.5}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+@media(max-width:560px){.issue{text-align:left}.wrap{padding:16px 14px 24px}}
+.katex{font-size:1em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Science News</h1>
+  <p class="issue"><b id="date"></b><span id="issue"></span></p>
+</header>
+<nav role="tablist" aria-label="Sections">
+  <button role="tab" id="t-today" data-tab="today" aria-controls="view">Today</button>
+  <button role="tab" id="t-all" data-tab="all" aria-controls="view">All news</button>
+  <button role="tab" id="t-bank" data-tab="bank" aria-controls="view">Sources</button>
+</nav>
+<main id="view" role="tabpanel" aria-labelledby="t-today"></main>
+<p class="status" id="status" role="status"></p>
+</div>
+
+<script>
+"use strict";
+/* ================= НАЛАШТУВАННЯ =================
+   Щоб додати сайт, допишіть рядок до SOURCES:
+   id – коротка унікальна назва латиницею, feed – адреса RSS-стрічки.
+   API_KEY – необов'язковий безкоштовний ключ rss2json.com.          */
+const API_KEY = "";
+
+/* arXiv щодня показує інший розділ математики (субота й неділя – без випусків) */
+const ARXIV = {1:["math.CA","classical analysis"],2:["math.FA","functional analysis"],3:["math.CO","combinatorics"],
+               4:["math.NT","number theory"],5:["math.GT","geometric topology"]};
+
+const SOURCES = [
+ {id:"quanta",name:"Quanta Magazine",site:"https://www.quantamagazine.org/",feed:"https://www.quantamagazine.org/feed/",
+  about:"In-depth yet accessible writing on mathematics, physics, biology and computer science."},
+ {id:"plus",name:"Plus Magazine",site:"https://plus.maths.org/",feed:"https://plus.maths.org/rss.xml",
+  about:"The University of Cambridge magazine about the maths around us: articles, podcasts and puzzles."},
+ {id:"phys",name:"Phys.org",site:"https://phys.org/",feed:"https://phys.org/rss-feed/science-news/mathematics/",
+  about:"Daily research news. Stories here come from its Mathematics section."},
+ {id:"sd",name:"ScienceDaily",site:"https://www.sciencedaily.com/",feed:"https://www.sciencedaily.com/rss/computers_math/mathematics.xml",
+  about:"Short summaries of new research. Stories here come from its Mathematics section."},
+ {id:"nature",name:"Nature",site:"https://www.nature.com/news",feed:"https://www.nature.com/nature.rss",
+  about:"News, reviews and comment from one of the world’s most influential scientific journals."},
+ {id:"arxiv",name:"arXiv",site:"https://arxiv.org/",feed:"",
+  about:"The preprint archive. Each weekday brings a different field of mathematics, from analysis to number theory."},
+ {id:"aper",name:"The Aperiodical",site:"https://aperiodical.com/",feed:"https://aperiodical.com/feed/rss/",
+  about:"A blog by the maths community: games, puzzles, interesting links and news."},
+ {id:"siam",name:"SIAM News",site:"https://www.siam.org/publications/siam-news/",feed:"https://www.siam.org/rss-feed/siam-news/current-issue",
+  about:"The newspaper of the Society for Industrial and Applied Mathematics: models, computation and applications."},
+ {id:"tao",name:"Terence Tao’s blog",site:"https://terrytao.wordpress.com/",feed:"https://terrytao.wordpress.com/feed/",
+  about:"The Fields medallist writes about his research, open problems and the mathematical community."}
+];
+/* Порядок, у якому джерела стають «новиною дня» */
+const HERO = ["quanta","phys","tao","nature","aper","sd","siam","plus"];
+
+/* Запасна добірка від 17.12.2026: видно лише тоді, коли стрічка недоступна */
+const SPARE = {
+quanta:[["The AI Avalanche Continues to Sweep Over Math","2026-12-11","https://www.quantamagazine.org/the-ai-avalanche-continues-to-sweep-over-math-20261211/","On the wave of mathematical results obtained with the help of artificial intelligence."],
+ ["With a Counterexample, Mathematicians Show That It’s an Unfair World","2026-12-02","https://www.quantamagazine.org/with-a-counterexample-mathematicians-show-that-its-an-unfair-world-20261202/","A counterexample in the theory of fair division: envy can’t always be avoided."]],
+plus:[["The murmuration conjecture: finding new maths with AI","2024-05-16","https://plus.maths.org/murmuration-conjecture-finding-new-maths-ai","How people and machines together spotted patterns that look like flocks of birds."],
+ ["Groups: The basics","2024-08-28","https://plus.maths.org/groups-basics","An introduction to group theory, the language of symmetry."]],
+phys:[["How a math shortcut turns a cylinder into a wing shape and predicts lift","2026-12-14","https://phys.org/news/2026-12-math-shortcut-cylinder-wing.html","Conformal maps and the lift of a wing."],
+ ["In ancient warfare, was Alexander truly great? Let's do the math","2026-11-30","https://phys.org/news/2026-11-ancient-warfare-alexander-great-math.html","A mathematical model of Alexander the Great’s conquests."]],
+sd:[["Scientists find that “perfect” systems may be surprisingly fragile","2026-09-19","https://www.sciencedaily.com/releases/2026/09/260919031022.htm","Why variation can make complex networks more stable."]],
+nature:[["Superconductivity around 0 °C observed in ultra-high-pressure experiments","2026-12-16","https://www.nature.com/articles/d41586-026-03861-y","Three papers describe superconductivity at a record temperature under high pressure."],
+ ["Why we need a science of selection","2026-12-16","https://www.nature.com/articles/d41586-026-04043-6","Thoughts on how to choose when there are too many possibilities."]],
+arxiv:[["When Undergraduates Become Discoverers: Finite Reduction, MSTD Sets, and Fibonacci Numbers","2026-12-17","https://arxiv.org/abs/2612.25432","How students can pose research problems of their own: an example with Fibonacci numbers."]],
+aper:[["Mathematical Monomatching","2026-12-09","https://aperiodical.com/2026/12/mathematical-monomatching/","The finite projective planes hidden inside the card game Dobble."],
+ ["Superdominoes: a MathsJam talk","2026-12-07","https://aperiodical.com/2026/12/superdominoes-a-mathsjam-talk/","MacMahon’s two-dimensional dominoes and counting colourings up to symmetry."]],
+siam:[["Of Starlings, Spin Waves, and Solitons","2026-12-01","https://www.siam.org/publications/siam-news/articles/of-starlings-spin-waves-and-solitons/","How mathematics describes the coordinated flight of starlings."],
+ ["False Advertising","2026-12-01","https://www.siam.org/publications/siam-news/articles/false-advertising/","Mark Levi works through the mathematics of a garden hose."]],
+tao:[["A motivated explanation of the negative solution to the invariant subspace problem","2026-12-15","https://terrytao.wordpress.com/2026/12/15/a-motivated-explanation-of-the-negative-solution-to-the-invariant-subspace-problem/","A paper on the reasoning behind the solution of the invariant subspace problem."]]
+};
+/* ================================================ */
+
+const $ = s => document.querySelector(s);
+const TZ = "Europe/Kyiv";
+function dayKey(d){ try{return new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);}
+  catch(e){return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);} }
+const now = new Date(), TODAY = dayKey(now), DAYNO = Math.round(Date.parse(TODAY+"T00:00Z")/864e5);
+const WEEKDAY = new Date(TODAY+"T00:00Z").getUTCDay();
+const daysAgo = key => DAYNO - Math.round(Date.parse(key+"T00:00Z")/864e5);
+const fmt = (key,o) => new Date(key+"T00:00Z").toLocaleDateString("en-GB",{timeZone:"UTC",...o});
+
+const arx = ARXIV[WEEKDAY];
+const ax = SOURCES.find(s=>s.id==="arxiv");
+if(ax){ ax.feed = arx ? "https://rss.arxiv.org/rss/"+arx[0] : ""; ax.off = !arx; }
+
+/* ---------- пам'ять браузера (може бути недоступна) ---------- */
+const mem = {get(k){try{return JSON.parse(localStorage.getItem("knn:"+k));}catch(e){return null;}},
+             set(k,v){try{localStorage.setItem("knn:"+k,JSON.stringify(v));}catch(e){}}};
+
+/* ---------- завантаження ---------- */
+function jsonp(url){ return new Promise((ok,no)=>{
+  const cb="knn"+Math.random().toString(36).slice(2), s=document.createElement("script");
+  const end=()=>{clearTimeout(t);s.remove();window[cb]=()=>{};};
+  const t=setTimeout(()=>{end();no(Error("timeout"));},12000);
+  window[cb]=d=>{end();ok(d);}; s.onerror=()=>{end();no(Error("network"));};
+  s.src=url+"&callback="+cb; document.head.append(s); }); }
+async function getFeed(feed){
+  const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed)+(API_KEY?"&api_key="+API_KEY:"");
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),12000); let d;
+  try{ const r=await fetch(url,{signal:c.signal}); d=await r.json(); }
+  catch(e){ if(e.name==="AbortError") throw e; d=await jsonp(url); }
+  finally{ clearTimeout(t); }
+  if(!d||d.status!=="ok"||!Array.isArray(d.items)) throw Error("feed");
+  return d.items;
+}
+
+/* ---------- очищення тексту ---------- */
+const plain = h => (new DOMParser().parseFromString(String(h||""),"text/html").body.textContent||"")
+  .replace(/<\/?(?:i|b|em|strong|sub|sup)\s*>/gi,"").replace(/\s+/g," ").trim();
+const ACC={'"':"\u0308","'":"\u0301","`":"\u0300","^":"\u0302","~":"\u0303",c:"\u0327",v:"\u030C",H:"\u030B"};
+function tex(s){ /* діакритика LaTeX поза формулами */
+  return s.split(/(\$\$[\s\S]*?\$\$|\$[^$]*\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/).map((p,i)=>i%2?p:p
+    .replace(/\{?\\(["'`^~])\s*\{?\\?([A-Za-z])\}?\}?/g,(m,a,l)=>(l+ACC[a]).normalize("NFC"))
+    .replace(/\{?\\([cvH])(?:\s+|\{)([A-Za-z])\}?\}?/g,(m,a,l)=>(l+ACC[a]).normalize("NFC"))
+    .replace(/\{?\\l\}?(?![A-Za-z])/g,"ł").replace(/~?\\(?:cite|ref|eqref)\{[^}]*\}/g,"")
+    .replace(/\\(?:emph|textit|textbf|texttt)\{([^}]*)\}/g,"$1").replace(/---/g,"—").replace(/--/g,"–")).join("");
+}
+function cut(s,n){ if(s.length<=n) return s;
+  let t=s.slice(0,n), dot=Math.max(t.lastIndexOf(". "),t.lastIndexOf("? "),t.lastIndexOf("! "));
+  let whole=dot>n*.45; t=whole?t.slice(0,dot+1):t.slice(0,t.lastIndexOf(" "));
+  /* не розрізаємо формулу навпіл */
+  const open=[]; if((t.match(/\$/g)||[]).length%2) open.push(t.lastIndexOf("$"));
+  for(const [a,b] of [["\\(","\\)"],["\\[","\\]"]]) if(t.lastIndexOf(a)>t.lastIndexOf(b)) open.push(t.lastIndexOf(a));
+  if(open.length){ t=t.slice(0,Math.min(...open)); whole=false; }
+  return whole?t:t.replace(/[\s,;:–—.…]+$/,"")+"…"; }
+const SKIP=/correction|retract|erratum|podcast|nature briefing|sexual|suicid|\brape|\bmurder|\babuse/i;
+
+function clean(src,raw){
+  const out=[], seen=new Set();
+  for(const x of raw){
+    let link; try{ link=new URL(x.link); }catch(e){ continue; }
+    if(!/^https?:$/.test(link.protocol)||seen.has(link.href)) continue;
+    const title=tex(plain(plain(x.title))); let h=String(x.description||"");
+    if(!title||SKIP.test(title)) continue;
+    if(src.id==="nature"){ if(!/\/d41586/.test(link.href)) continue; h=h.replace(/^\s*<p>Nature, Published online[\s\S]*?<\/p>/,""); }
+    if(src.id==="arxiv"&&/Announce Type:\s*replace/.test(h)) continue;
+    h=h.replace(/<p>The post [\s\S]*$/,"");
+    let text=plain(h).replace(/^arXiv:\S+ Announce Type: \S+ Abstract:\s*/,"").replace(/\s*\[(…|\.\.\.)\]$/,"…");
+    if(src.id==="arxiv") text=tex(text);
+    if(text===title) text="";
+    const d=new Date(String(x.pubDate||"").replace(" ","T")+"Z");
+    seen.add(link.href);
+    out.push({s:src.id,t:title,u:link.href,x:cut(text,330),d:isNaN(d)?"":dayKey(d)});
+  }
+  return out.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+}
+const spare = id => (SPARE[id]||[]).map(([t,d,u,x])=>({s:id,t,u,x,d}));
+
+/* ---------- стан ---------- */
+const state={tab:"today",items:{},bad:new Set(),ready:false,src:"",q:""};
+
+async function load(list){
+  await Promise.all(list.map(async s=>{
+    try{ const it=clean(s,await getFeed(s.feed));
+      if(!it.length) throw Error("empty");
+      state.items[s.id]=it; state.bad.delete(s.id); mem.set("f:"+s.id,{at:Date.now(),feed:s.feed,it});
+    }catch(e){ const old=mem.get("f:"+s.id); state.items[s.id]=old&&old.it&&old.it.length?old.it:spare(s.id); state.bad.add(s.id); }
+  }));
+}
+/* Новина за сьогодні чи вчора має перевагу; інакше джерело щодня показує наступну зі свого списку */
+function pick(id){ const a=state.items[id]||[]; if(!a.length) return null;
+  const f=a[0].d&&daysAgo(a[0].d)<=1; if(f) return a[0];
+  const n=Math.min(a.length,10); return a[DAYNO%n]; }
+
+/* ---------- показ ---------- */
+function el(tag,cls,...kids){ const e=document.createElement(tag); if(cls) e.className=cls;
+  e.append(...kids.filter(k=>k!=null&&k!=="")); return e; }
+function link(href,text,cls){ const a=el("a",cls,text); a.href=href; a.target="_blank"; a.rel="noopener"; return a; }
+const name = id => SOURCES.find(s=>s.id===id).name;
+function when(k){ if(!k) return ""; const n=daysAgo(k); if(n<=0) return "today"; if(n===1) return "yesterday";
+  return fmt(k,k.slice(0,4)===TODAY.slice(0,4)?{day:"numeric",month:"long"}:{day:"numeric",month:"long",year:"numeric"}); }
+
+function story(n,hero){
+  const extra = n.s==="arxiv" ? "preprint" : "";
+  const h=el(hero?"h2":"h3","",link(n.u,n.t,"title"));
+  const p=n.x?el("p","",n.x):null;
+  return el("article",hero?"hero":"item",
+    el("div","meta",el("span","src",name(n.s)),el("span","",when(n.d)),extra?el("span","",extra):null),
+    h,p,el("div","acts",link(n.u,"Read the article")));
+}
+function grid(list,cls){ const g=el("div","grid"+(cls?" "+cls:"")); g.append(...list); return g; }
+
+function viewToday(){
+  if(!state.ready){ const g=grid(Array.from({length:6},()=>el("div","item sk"))); return [el("div","hero sk"),g]; }
+  let lead=null; for(let i=0;i<HERO.length&&!lead;i++){ const id=HERO[(DAYNO+i)%HERO.length]; if(!state.bad.has(id)) lead=pick(id); }
+  if(!lead) lead=pick(HERO[DAYNO%HERO.length]);
+  const rest=SOURCES.filter(s=>s.id!==lead.s).map(s=>pick(s.id)).filter(Boolean).sort((a,b)=>a.d<b.d?1:-1);
+  return [story(lead,true),grid(rest.map(n=>story(n)))];
+}
+function results(){
+  const q=state.q.trim().toLowerCase();
+  const l=Object.values(state.items).flat().filter(n=>(!state.src||n.s===state.src)&&(!q||(n.t+" "+n.x).toLowerCase().includes(q)))
+    .sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
+  return l.length?grid(l.map(n=>story(n))):el("p","empty","Nothing found. Try another word or choose “All sources”.");
+}
+function viewAll(){
+  if(!state.ready) return [el("p","empty","Loading the news…")];
+  const box=el("div"); const draw=()=>{box.replaceChildren(results());math(box);};
+  const inp=el("input"); inp.type="search"; inp.placeholder="Search, for example prime"; inp.setAttribute("aria-label","Search the news"); inp.value=state.q;
+  inp.oninput=()=>{state.q=inp.value;draw();};
+  const chips=el("div","chips"); chips.setAttribute("role","group"); chips.setAttribute("aria-label","Source");
+  [["","All sources"],...SOURCES.filter(s=>(state.items[s.id]||[]).length).map(s=>[s.id,s.name])].forEach(([id,t])=>{
+    const b=el("button","",t); b.type="button"; b.setAttribute("aria-pressed",state.src===id);
+    b.onclick=()=>{state.src=id;[...chips.children].forEach(c=>c.setAttribute("aria-pressed",c===b));draw();}; chips.append(b); });
+  box.append(results()); return [el("div","tools",inp),chips,box];
+}
+function viewBank(){
+  return [grid(SOURCES.map(s=>{
+    const a=el("div","acts",link(s.site,"Visit site")); const n=(state.items[s.id]||[]).length;
+    if(n){ const b=link("#","Stories available: "+n); b.removeAttribute("target"); b.onclick=e=>{e.preventDefault();state.src=s.id;state.q="";show("all");}; a.append(b); }
+    return el("article","item",el("h3","",link(s.site,s.name,"title")),el("p","",s.about),a); }),"bank")];
+}
+
+let katexP;
+function math(root){ if(!/\$|\\\(|\\\[/.test(root.textContent)) return;
+  const C="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/", js=u=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=C+u;s.onload=ok;s.onerror=no;document.head.append(s);});
+  if(!katexP){ const l=document.createElement("link"); l.rel="stylesheet"; l.href=C+"katex.min.css"; document.head.append(l);
+    katexP=js("katex.min.js").then(()=>js("contrib/auto-render.min.js")); }
+  katexP.then(()=>root.querySelectorAll("h2,h3,p").forEach(e=>{ if(/\$|\\\(|\\\[/.test(e.textContent)) renderMathInElement(e,{throwOnError:false,errorColor:"inherit",delimiters:[
+    {left:"$$",right:"$$",display:false},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:false}]}); })).catch(()=>{});
+}
+
+function show(tab){
+  state.tab=tab; const v=$("#view");
+  document.querySelectorAll("nav button").forEach(b=>{const on=b.dataset.tab===tab;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
+  v.setAttribute("aria-labelledby","t-"+tab);
+  v.replaceChildren(...(tab==="today"?viewToday():tab==="all"?viewAll():viewBank())); math(v);
+}
+function status(){
+  if(!state.ready){ $("#status").textContent="Gathering the latest news…"; return; }
+  const on=SOURCES.filter(s=>!s.off), ok=on.length-state.bad.size;
+  let t = ok===0 ? "The news feeds are unavailable right now, so saved stories are shown."
+    : "Sources updated: "+ok+" of "+on.length+"."+(ok<on.length?" Saved stories are shown for the rest.":"");
+  t += ax&&ax.off ? " arXiv does not announce new preprints at weekends." : arx&&!state.bad.has("arxiv") ? " Today’s arXiv field: "+arx[1]+"." : "";
+  $("#status").textContent=t;
+}
+/* Номер випуску = день року, розкладений на прості множники */
+function issue(){
+  const n=DAYNO-Math.round(Date.parse(TODAY.slice(0,4)+"-01-01T00:00Z")/864e5)+1, sup="⁰¹²³⁴⁵⁶⁷⁸⁹", f=[]; let m=n;
+  for(let p=2;p<=m;p++){ let k=0; while(m%p===0){m/=p;k++;} if(k) f.push(p+(k>1?sup[k]:"")); }
+  const prime=f.length===1&&f[0]===String(n);
+  $("#issue").textContent="Issue "+n+(n===1?"":prime?", a prime number":" = "+f.join(" · "));
+  const d=fmt(TODAY,{weekday:"long",day:"numeric",month:"long",year:"numeric"}); $("#date").textContent=d[0].toUpperCase()+d.slice(1);
+}
+
+document.querySelectorAll("nav button").forEach((b,i,all)=>{ b.onclick=()=>show(b.dataset.tab);
+  b.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key]; if(k){const t=all[(i+k+all.length)%all.length];t.click();t.focus();}}; });
+
+(async()=>{
+  issue(); show("today"); status();
+  const active=SOURCES.filter(s=>s.feed), need=[];
+  for(const s of active){ const c=mem.get("f:"+s.id); /* не турбуємо стрічку частіше, ніж раз на 3 години */
+    if(c&&c.feed===s.feed&&Date.now()-c.at<108e5&&dayKey(new Date(c.at))===TODAY) state.items[s.id]=c.it; else need.push(s); }
+  await load(need); state.ready=true; show(state.tab); status();
+  if(state.bad.size) setTimeout(async()=>{ /* одна повторна спроба, якщо був ліміт запитів */
+    const before=state.bad.size; await load(active.filter(s=>state.bad.has(s.id)));
+    if(state.bad.size<before){ status(); if(state.tab==="today") show("today"); } },61000+Math.random()*2e4);
+  /* вкладку залишили відкритою до завтра */
+  setInterval(()=>{ if(dayKey(new Date())!==TODAY) location.reload(); },6e5);
+})();
+</script>
+</body>
+</html>
